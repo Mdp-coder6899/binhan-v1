@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "note": "15 ảnh PNG riêng lẻ, nền alpha trong suốt. Ảnh là tư liệu tĩnh cho hồ sơ và tham chiếu dựng model/animation; không phải model 3D.",
+  "pets": [
+    {"id":"dog-muc","name":"Mực","species":"dog","file":"cho-muc.png","description":"Chó đen trắng, mõm và chân trắng."},
+    {"id":"dog-vang","name":"Vàng","species":"dog","file":"cho-vang.png","description":"Chó vàng kem, tai cụp."},
+    {"id":"dog-bong","name":"Bông","species":"dog","file":"cho-bong.png","description":"Chó trắng kem, lông bông."},
+    {"id":"dog-dom","name":"Đốm","species":"dog","file":"cho-dom.png","description":"Chó trắng có đốm nâu đậm."},
+    {"id":"dog-nau","name":"Nâu","species":"dog","file":"cho-nau.png","description":"Chó nâu hạt dẻ, ngực màu kem."},
+    {"id":"cat-muop","name":"Mướp","species":"cat","file":"meo-muop.png","description":"Mèo mướp xám nâu có sọc."},
+    {"id":"cat-cam","name":"Cam","species":"cat","file":"meo-cam.png","description":"Mèo vàng cam có sọc."},
+    {"id":"cat-mun","name":"Mun","species":"cat","file":"meo-mun.png","description":"Mèo đen, ngực và đầu chân trắng."},
+    {"id":"cat-tam-the","name":"Tam Thể","species":"cat","file":"meo-tam-the.png","description":"Mèo có mảng lông kem, cam và xám đậm."},
+    {"id":"cat-bac","name":"Bạc","species":"cat","file":"meo-bac.png","description":"Mèo mướp bạc, mắt xanh xám."},
+    {"id":"pigeon-lam","name":"Lam","species":"pigeon","file":"bo-cau-lam.png","description":"Bồ câu trắng, vòng chân xanh nhạt."},
+    {"id":"pigeon-hong","name":"Hồng","species":"pigeon","file":"bo-cau-hong.png","description":"Bồ câu trắng ngà, vòng chân hồng dịu."},
+    {"id":"pigeon-vang","name":"Vàng","species":"pigeon","file":"bo-cau-vang.png","description":"Bồ câu trắng, lông cánh xám nhẹ, vòng chân vàng nhạt."},
+    {"id":"turtle-sen","name":"Sen","species":"turtle","file":"rua-sen.png","description":"Rùa nước xanh lá, mai vàng xanh."},
+    {"id":"turtle-nau","name":"Nâu","species":"turtle","file":"rua-nau.png","description":"Rùa nước xanh ô-liu, mai nâu vàng."}
+  ],
+  "animationHints": {
+    "idle": ["subtleBreath", "blink"],
+    "pet": {"dog": ["wagTail", "tiltHead", "gentleCheekSquish", "lickNose"], "cat": ["rubCheek", "slowBlink", "gentleCheekSquish", "groomPaw"], "pigeon": ["headBob", "ruffleWing", "shortWingFlutter"], "turtle": ["slowNeckExtend", "softShellPat"]},
+    "feed": {"dog": ["walkToBowl", "headDip", "chew"], "cat": ["walkToBowl", "headDip", "chew"], "pigeon": ["peckSeeds"], "turtle": ["extendNeck", "nibbleGreens"]},
+    "note": "Chân dung PNG không chứa animation frames; dựng hành vi bằng model/pivot trong game. Mỗi hoạt ảnh kết thúc về idle."
+  }
+}

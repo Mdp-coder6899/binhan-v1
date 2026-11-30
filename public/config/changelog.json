@@ -1,0 +1,86 @@
+{
+  "_huong_dan": "Bảng 'Có gì mới' hiện MỘT lần cho mỗi người khi có bản cập nhật mới (đợt mới nhất đặt ĐẦU danh sách, id không trùng). Người chơi lần đầu không thấy. Xem lại ở ☰ → Có gì mới. Mỗi dòng ngắn gọn, viết cho người chơi, không nói chuyện kỹ thuật.",
+  "updates": [
+    {
+      "id": "2026-11-13-diem-danh",
+      "date": "13/11/2026",
+      "title": "Điểm danh 7 ngày · Hào quang cấp cao",
+      "items": [
+        { "icon": "📅", "text": "Điểm danh mỗi ngày khi vào chùa: ngày 1 +10, ngày 2 +20 … ngày 6 +60, ngày 7 +120 búp sen. Bỏ một ngày thì đếm lại từ ngày 1. Xem chuỗi ở bảng Nhiệm vụ." },
+        { "icon": "🎯", "text": "5 nhiệm vụ mỗi ngày nay xoay vòng phong phú hơn: lễ Phật, tu tập, vuốt ve – chăm sóc thú cưng, đọc sách, góp Hòm Công Đức, góp sức xây võ đường, quỹ thức ăn cho các bé." },
+        { "icon": "🧘", "text": "Ngồi thiền: +50 búp sen cho mỗi 5 phút. Đọc sách: +10 búp sen mỗi 20 giây đọc một đoạn mới." },
+        { "icon": "✨", "text": "Từ cấp 50, nhân vật có hào quang: sáng quanh đầu ở cấp 50, lan dần mỗi 10 cấp (60, 70, 80, 90) và tỏa sáng toàn thân ở cấp 99. Từ cấp 40 trở lên, mỗi cấp cần nhiều XP hơn (khoảng 1,5 lần)." },
+        { "icon": "🏆", "text": "Bảng xếp hạng: bấm vào một người để xem nhân vật 3D xoay tròn trong ô trang bị. Top 3 có nền hào quang rực rỡ, top 10 sáng dịu, top 20 có viền sáng nhẹ." },
+        { "icon": "👆", "text": "Trong hồ sơ: kéo chuột hoặc vuốt ngang để xoay nhân vật; nút ‹ › xem hồ sơ hạng trước / sau, nút ← quay lại Bảng xếp hạng." }
+      ]
+    },
+    {
+      "id": "2026-11-13-vuon-thu",
+      "date": "13/11/2026",
+      "title": "Bờ bắc · Vườn thú Bình An",
+      "items": [
+        { "icon": "🌉", "text": "Qua cầu sau Chính điện là Bờ bắc: Vườn hoa An Lạc, lối dạo ven sông và Mái ấm thú cưng — nơi nương náu của 15 bạn nhỏ cơ nhỡ, ghé vuốt ve, cho ăn miễn phí." },
+        { "icon": "🐾", "text": "Vườn thú Bình An ngay cạnh Mái ấm (chân cầu đông bắc): nhận nuôi mèo, chó, bồ câu, rùa — 500 đến 1.000 búp sen tùy màu lông, hoa văn. Bé nào cũng là bạn đồng hành như nhau." },
+        { "icon": "🚶", "text": "Chọn một bé theo chân: bé đi cạnh bạn khắp chùa, mọi người cùng thấy; vào Chính điện hay lên thuyền thì bé ngồi chờ bên ngoài. Đặt tên bé ở ☰ → 🐾 Thú cưng." },
+        { "icon": "🎀", "text": "Trang phục cho bé 100–250 búp sen: vòng cổ lục lạc, khăn hoa sen, áo len, vòng chân sen, nơ cổ, hoa trên mai, quai yên. Chỉ để làm đẹp." },
+        { "icon": "🧺", "text": "Chăm sóc các bé ở 4 góc (mèo · chó · bồ câu · rùa): +10 búp sen, tính vào nhiệm vụ công quả, và góp vào quỹ thức ăn chung 100 búp sen mỗi ngày. Không chăm thì các bé vẫn khỏe, vui — không bao giờ tự trừ búp sen." }
+      ]
+    },
+    {
+      "id": "2026-11-12-thu-hien",
+      "date": "12/11/2026",
+      "title": "Thư Hiên Bình An · đọc sách thư giãn",
+      "items": [
+        { "icon": "📚", "text": "Thư Hiên Bình An bên cây đa, phía tây Chính điện: 31 đầu sách Kinh, Thiền, Truyện Phật giáo, Phật giáo & đời sống. Mở nhanh ở ☰ Menu → 📚 Thư viện." },
+        { "icon": "🪑", "text": "Sân đọc có 10 ghế gỗ: làm xong nhiệm vụ, có thời gian rảnh thì ngồi xuống đọc thong thả. Bấm “Đọc tiếp” là về đúng trang đang đọc dở." },
+        { "icon": "🪷", "text": "Mỗi đoạn mới đọc đủ 20 giây được +10 búp sen, tối đa 100 búp sen mỗi ngày." },
+        { "icon": "🔤", "text": "Trang đọc lật từng trang hoặc cuộn, chỉnh cỡ chữ, giãn dòng, nền giấy vàng / kem / trắng / nâu đêm, độ sáng và màu chữ; có mục lục và đánh dấu trang." },
+        { "icon": "📖", "text": "Chính điện: tab Nghi văn lên đầu; ngồi bồ đoàn có sẵn nút mở thẳng Nghi văn, Lễ Phật, Niệm Phật, Chú Đại Bi, Văn khấn." },
+        { "icon": "🎵", "text": "Thêm 3 bài nhạc nền: Tích Đức Hành Thiện, Bát Nhã Tâm Kinh Chú Giác Ngộ, Thuận Theo Tự Nhiên. Bấm 🎵 để chọn." }
+      ]
+    },
+    {
+      "id": "2026-11-12",
+      "date": "12/11/2026",
+      "title": "Cập nhật 12/11",
+      "items": [
+        { "icon": "🌦", "text": "Thời tiết Sài Gòn gần đúng theo dữ liệu thật: trời nắng, nhiều mây hay mưa trong chùa đổi theo thời tiết thành phố. Chạm dòng thời tiết dưới đồng hồ để xem chi tiết hoặc tắt hiệu ứng." },
+        { "icon": "🍃", "text": "Sông chảy vòng quanh chùa, gió thổi nhẹ làm cây cỏ đung đưa, lá rơi lác đác quanh các tán cây." },
+        { "icon": "🕗", "text": "Quầy Lễ Phẩm và hai quầy vé xe điện làm việc từ 07:45 đến 16:30 mỗi ngày." },
+        { "icon": "🚣", "text": "Thuyền vòng quanh Tự: trên thuyền kéo để xoay góc nhìn, đổi camera Theo sau / Trên cao / Vòng quanh và trò chuyện Cộng đồng như bình thường." }
+      ]
+    },
+    {
+      "id": "2026-11-11",
+      "date": "11/11/2026",
+      "title": "Cập nhật 11/11",
+      "items": [
+        { "icon": "🛕", "text": "Chính điện mở rộng: lòng điện rộng và sâu hơn, 56 bồ đoàn để ngồi cùng đồng tu." },
+        { "icon": "🪷", "text": "Dâng lễ: 10 kệ lễ dùng chung — bình hoa sen, mâm quả chay, khay trà, đèn nhỏ; mọi người trong chùa cùng thấy lễ dâng trong 10 phút." },
+        { "icon": "📜", "text": "Nghi văn trong Chính điện: Văn sám hối, Tri ân, Phát nguyện, Cầu an, Bát Nhã Tâm Kinh và Kệ hồi hướng để đọc theo." },
+        { "icon": "🚣", "text": "Thuyền vòng quanh Tự đi dưới bốn cầu vòm: chọn chuyến 4 khách 20 · 2–3 khách 50 · một mình 150 búp sen. Chờ lâu thì kêu gọi trên kênh Cộng đồng." },
+        { "icon": "🎫", "text": "Quầy vé xe điện Sân bay Long Thành và Bích Liên Bảo Tháp: đặt chỗ trước 300 búp sen/lượt, từ 19/12/2026 giá 500. Quầy mở 07:45–16:30; xem vé ở ☰ → Vé của tôi." },
+        { "icon": "🌳", "text": "Cảnh quan mới: gió lay cây, mặt nước gợn sóng, lá rơi, cây đa cổ thụ, Tịnh viện; đoàn quét sân lúc 9h, 12h và 15h." }
+      ]
+    },
+    {
+      "id": "2026-11-10",
+      "date": "10/11/2026",
+      "title": "Cập nhật 10/11",
+      "items": [
+        { "icon": "📝", "text": "Đăng ký lớp ở khuôn viên mới: Học võ Thiếu Lâm, luyện khí công hoặc Khóa tu xuất gia gieo duyên — nhận đến hết 19/12/2026, lớp nào đông hơn Thầy Trụ trì tổ chức trước." },
+        { "icon": "📲", "text": "Đưa Bình An Tự ra màn hình chính iPhone / Android, mở toàn màn hình như ứng dụng — xem hướng dẫn ở đầu ☰ Menu." },
+        { "icon": "✏️", "text": "Đổi pháp danh ngay trong game: ☰ → Tài khoản → Đổi pháp danh. Nút 🎲 gợi ý tên còn trống." },
+        { "icon": "🪪", "text": "Pháp danh là duy nhất, không ai trùng ai (không phân biệt hoa / thường)." },
+        { "icon": "🔐", "text": "Liên kết Gmail để ghi dấu pháp danh: đổi điện thoại hay trình duyệt vẫn vào đúng nhân vật (☰ → Tài khoản)." },
+        { "icon": "🏆", "text": "Bảng xếp hạng mở rộng Top 50: Top 10 nền vàng, Top 20 nền nâu, kèm số điểm còn thiếu để lên bậc." },
+        { "icon": "🪷", "text": "Hòm Công Đức trước Chính điện và Hòm Góp Sức xây Võ Đường Bình An phía sau chùa: góp búp sen, xem Bảng Vàng và tiến độ công trình (không đổi cấp / XP)." },
+        { "icon": "💌", "text": "Muốn cùng tác giả nâng cấp máy chủ? Bấm “Đăng ký ủng hộ tác giả” trong Hòm Góp Sức để để lại lời nhắn (chưa nhận chuyển khoản)." },
+        { "icon": "🙏", "text": "Lời nguyện hiện trên đầu nhân vật cho mọi người trong chùa cùng thấy: khấn nguyện ở Chính điện 3 phút, lời cầu an 2 phút, thả hoa đăng 1 phút (có thể chọn chỉ mình thấy)." },
+        { "icon": "🎵", "text": "Chọn nhạc nền: Biết Đủ Luôn Vui, Tri Túc Thường Lạc, Trí Tuệ Bát Nhã — phát từng bài hoặc lần lượt. Bấm 🎵 để chọn." },
+        { "icon": "🀄", "text": "64 quẻ đầu tháng nay mỗi quẻ có tranh riêng." },
+        { "icon": "🌐", "text": "Cộng đồng ổn định hơn, hết lỗi “Máy chủ gặp lỗi” vào buổi tối." }
+      ]
+    }
+  ]
+}

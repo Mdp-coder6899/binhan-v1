@@ -1,0 +1,16 @@
+{
+  "name": "binhan-tu",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ACV · Bình An Tự — chùa 3D Three.js trên Cloudflare Pages + Functions + D1",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "test": "node tests/api-test.mjs && node tests/perf-test.mjs && node tests/audio-test.mjs && node tests/library-test.mjs && node tests/pets-test.mjs && node tests/quests-test.mjs",
+    "library": "node tools/build-library.mjs",
+    "db:migrate:remote": "wrangler d1 migrations apply acvbinhan-db --remote",
+    "db:usage": "wrangler d1 info acvbinhan-db",
+    "deploy": "wrangler pages deploy public"
+  },
+  "engines": { "node": ">=22.13" }
+}

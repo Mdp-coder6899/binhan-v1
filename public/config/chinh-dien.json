@@ -1,0 +1,200 @@
+{
+  "_huong_dan": "Nội dung kinh văn tại Chính Điện. Sửa ở đây rồi triển khai lại thư mục public (không cần sửa code). Trường reviewStatus ghi tình trạng rà soát; xem docs/KIEM_DUYET_NOI_DUNG.md trước khi phát hành.",
+  "version": 1,
+  "lePhat": {
+    "title": "Lễ Phật",
+    "intro": "Lễ Phật là bày tỏ lòng tôn kính Đức Phật và nhắc mình sống hiền thiện. Lạy chậm rãi, thân ngay ngắn, tâm thanh tịnh.",
+    "steps": [
+      "Đứng ngay ngắn trước bàn thờ Phật, chắp hai tay ngang ngực (tay búp sen), thở đều và chậm.",
+      "Thầm niệm danh hiệu Phật, cúi đầu kính lễ.",
+      "Lạy xuống chậm rãi: hai đầu gối, hai khuỷu tay và trán chạm đất (năm vóc sát đất), rồi từ từ đứng dậy.",
+      "Lạy đủ ba lạy, kính lễ Phật – Pháp – Tăng (Tam Bảo).",
+      "Người lớn tuổi hoặc không thuận tiện có thể chắp tay cúi đầu xá ba xá."
+    ],
+    "prayers": [
+      "Chí tâm đảnh lễ: Nam mô tận hư không, biến pháp giới, quá, hiện, vị lai thập phương chư Phật, Tôn Pháp, Hiền Thánh Tăng thường trụ Tam Bảo.",
+      "Chí tâm đảnh lễ: Nam mô Ta Bà Giáo Chủ Điều Ngự Bổn Sư Thích Ca Mâu Ni Phật, Đương Lai Hạ Sanh Di Lặc Tôn Phật, Đại Trí Văn Thù Sư Lợi Bồ Tát, Đại Hạnh Phổ Hiền Bồ Tát, Hộ Pháp Chư Tôn Bồ Tát, Linh Sơn Hội Thượng Phật Bồ Tát.",
+      "Chí tâm đảnh lễ: Nam mô Tây Phương Cực Lạc Thế Giới Đại Từ Đại Bi A Di Đà Phật, Đại Bi Quán Thế Âm Bồ Tát, Đại Thế Chí Bồ Tát, Đại Nguyện Địa Tạng Vương Bồ Tát, Thanh Tịnh Đại Hải Chúng Bồ Tát."
+    ],
+    "secondsPerBow": 4.5,
+    "reviewStatus": "Cần người am hiểu Phật học đối chiếu bản đảnh lễ Tam Bảo theo nghi thức của chùa."
+  },
+  "niemPhat": {
+    "title": "Niệm Phật",
+    "intro": "Mỗi lần chạm là một hạt chuỗi. Niệm chậm, rõ ràng, tâm theo câu niệm; tròn 108 hạt là một chuỗi.",
+    "phrase": "Nam mô A Di Đà Phật",
+    "roundSize": 108
+  },
+  "daiBi": {
+    "title": "Chú Đại Bi",
+    "subtitle": "Thiên Thủ Thiên Nhãn Vô Ngại Đại Bi Tâm Đà La Ni",
+    "opening": ["Nam mô Đại Bi Hội Thượng Phật Bồ Tát (3 lần)"],
+    "lines": [
+      "Nam mô hắc ra đát na đa ra dạ da", "Nam mô a rị da", "Bà lô yết đế thước bát ra da", "Bồ Đề tát đỏa bà da", "Ma ha tát đỏa bà da",
+      "Ma ha ca lô ni ca da", "Án", "Tát bàn ra phạt duệ", "Số đát na đát tỏa", "Nam mô tất kiết lật đỏa y mông a rị da",
+      "Bà lô kiết đế thất Phật ra lăng đà bà", "Nam mô na ra cẩn trì", "Hê rị ma ha bàn đa sa mế", "Tát bà a tha đậu du bằng", "A thệ dựng",
+      "Tát bà tát đa na ma bà già", "Ma phạt đạt đậu", "Đát điệt tha", "Án, a bà lô hê", "Lô ca đế",
+      "Ca ra đế", "Di hê rị", "Ma ha bồ đề tát đỏa", "Tát bà tát bà", "Ma ra ma ra",
+      "Ma hê ma hê rị đà dựng", "Cu lô cu lô yết mông", "Độ lô độ lô phạt xà da đế", "Ma ha phạt xà da đế", "Đà ra đà ra",
+      "Địa rị ni", "Thất Phật ra da", "Giá ra giá ra", "Mạ mạ phạt ma ra", "Mục đế lệ",
+      "Y hê di hê", "Thất na thất na", "A ra sâm Phật ra xá lợi", "Phạt sa phạt sâm", "Phật ra xá da",
+      "Hô lô hô lô ma ra", "Hô lô hô lô hê rị", "Ta ra ta ra", "Tất rị tất rị", "Tô rô tô rô",
+      "Bồ Đề dạ Bồ Đề dạ", "Bồ đà dạ bồ đà dạ", "Di đế rị dạ", "Na ra cẩn trì", "Địa rị sắc ni na",
+      "Ba dạ ma na", "Ta bà ha", "Tất đà dạ", "Ta bà ha", "Ma ha tất đà dạ",
+      "Ta bà ha", "Tất đà du nghệ", "Thất bàn ra dạ", "Ta bà ha", "Na ra cẩn trì",
+      "Ta bà ha", "Ma ra na ra", "Ta bà ha", "Tất ra tăng a mục khê da", "Ta bà ha",
+      "Ta bà ma ha a tất đà dạ", "Ta bà ha", "Giả kiết ra a tất đà dạ", "Ta bà ha", "Ba đà ma yết tất đà dạ",
+      "Ta bà ha", "Na ra cẩn trì bàn đà ra dạ", "Ta bà ha", "Ma bà lợi thắng yết ra dạ", "Ta bà ha",
+      "Nam mô hắc ra đát na đa ra dạ da", "Nam mô a rị da", "Bà lô kiết đế", "Thước bàn ra dạ", "Ta bà ha",
+      "Án, tất điện đô", "Mạn đà ra", "Bạt đà gia", "Ta bà ha"
+    ],
+    "paragraphSize": 5,
+    "secondsPerLine": 2.4,
+    "audio": { "url": null, "credit": null, "_ghi_chu": "Nếu có file tụng được phép sử dụng, đặt url (ví dụ 'audio/chu-dai-bi.mp3') và credit; giao diện sẽ phát audio và đồng bộ dòng chữ theo thời lượng." },
+    "source": "Bản phiên âm 84 câu phổ thông trong Kinh Nhật Tụng. Đã đối chiếu với truyenphatgiao.com/chu-dai-bi (bản Diệu Âm): khác phiên âm ở khoảng 25 chỗ, xem docs/KIEM_DUYET_NOI_DUNG.md.",
+    "reviewStatus": "Cần người am hiểu Phật học xác nhận bản phiên âm dùng chính thức trước khi phát hành."
+  },
+  "vanKhan": {
+    "title": "Văn khấn đi Chùa / Tự",
+    "fields": [
+      { "key": "ngay", "label": "Ngày", "placeholder": "mồng 1", "size": "s" },
+      { "key": "thang", "label": "Tháng", "placeholder": "Giêng", "size": "s" },
+      { "key": "nam", "label": "Năm", "placeholder": "Bính Ngọ", "size": "s" },
+      { "key": "tinChu", "label": "Tín chủ (họ tên)", "placeholder": "Nguyễn Văn A", "size": "l" },
+      { "key": "nguTai", "label": "Ngụ tại", "placeholder": "Địa chỉ nơi cư trú", "size": "l" },
+      { "key": "loiNguyen", "label": "Lời nguyện cầu", "placeholder": "", "size": "area" }
+    ],
+    "defaultWish": "Cúi xin Đức Phật, Đức Bồ Tát từ bi gia hộ cho đệ tử cùng toàn gia được bình an, thân tâm thường lạc, sức khỏe dồi dào, công danh hanh thông, tài lộc vẹn toàn, gia đạo thuận hòa, mọi sự tốt lành.",
+    "template": [
+      "Nam mô A Di Đà Phật!\nNam mô A Di Đà Phật!\nNam mô A Di Đà Phật!",
+      "Đệ tử con thành tâm kính lạy Mười phương chư Phật, chư vị Bồ Tát, chư Hiền Thánh Tăng, Hộ pháp Thiện thần, Thiên Long Bát Bộ.",
+      "Hôm nay là ngày {ngay} tháng {thang} năm {nam}.\nTín chủ con là: {tinChu}\nNgụ tại: {nguTai}",
+      "Thành tâm dâng lễ bạc cùng sớ trạng (nếu có sớ thì đặt trên mâm lễ vật) lên cửa Mười phương Thường trụ Tam Bảo.",
+      "Chúng con xin dốc lòng kính lễ:\nĐức Phật A Di Đà, giáo chủ cõi Tây Phương Cực Lạc,\nĐức Phật Bổn Sư Thích Ca Mâu Ni,\nĐức Phật Dược Sư Lưu Ly Quang Vương,\nĐức Quán Thế Âm Bồ Tát đại từ đại bi cứu khổ cứu nạn.",
+      "{loiNguyen}",
+      "Chúng con tự nghĩ: thân phận thấp hèn, nghiệp trần nặng trĩu, đắm chìm trong bể khổ. Nay chúng con thành tâm sám hối, quay về nương tựa Tam Bảo, nguyện xa lìa điều ác, siêng làm các việc lành. Ngưỡng mong chư Phật, chư Bồ Tát từ bi chứng minh, phù hộ độ trì.",
+      "Nam mô A Di Đà Phật!\nNam mô A Di Đà Phật!\nNam mô A Di Đà Phật!"
+    ],
+    "secondsPerParagraph": 7,
+    "reviewStatus": "BẢN NHÁP theo cấu trúc chủ dự án mô tả và phần đầu thấy trong ảnh mẫu. Chủ dự án cần thay bằng NGUYÊN VĂN mẫu văn khấn đã cung cấp trước khi phát hành."
+  },
+  "nghiVan": {
+    "_huong_dan": "Thư viện nghi văn theo nhóm. Mỗi bài: paragraphs là các đoạn đọc (xuống dòng trong đoạn dùng \\n; {\"li\": \"...\"} là một ý gạch đầu dòng). Bài có form: các ô người dùng điền thay vào {khoa} trong paragraphs. Chỉ đưa vào nguyên văn đã được chủ dự án cung cấp/duyệt; không tự soạn thêm.",
+    "intro": "Các bài nghi văn để đọc trong Chính điện. Đọc chậm rãi theo đoạn sáng; có thể chỉnh cỡ chữ, tạm dừng hoặc nghe đọc (nếu thiết bị có giọng tiếng Việt).",
+    "groups": [
+      { "id": "kinh", "title": "Tụng Bát Nhã" },
+      { "id": "samhoi", "title": "Sám hối" },
+      { "id": "triAn", "title": "Tri ân" },
+      { "id": "phatNguyen", "title": "Phát nguyện" },
+      { "id": "cauAn", "title": "Cầu an" },
+      { "id": "hoiHuong", "title": "Hồi hướng" }
+    ],
+    "items": [
+      {
+        "id": "khaiKinhBatNha", "group": "kinh", "title": "Văn khấn trước khi tụng kinh", "note": "Dâng hương và Khai kinh",
+        "intro": "(Chắp tay trang nghiêm trước bàn thờ hoặc chính điện, đọc lời khấn bạch)",
+        "form": {
+          "hint": "Điền các ô bên dưới; bài văn tự cập nhật.",
+          "fields": [
+            { "key": "ngay", "label": "Ngày", "size": "s" },
+            { "key": "thang", "label": "Tháng", "size": "s" },
+            { "key": "nam", "label": "Năm", "size": "s" },
+            { "key": "tinChu", "label": "Đệ tử con tên là", "placeholder": "Nguyễn Văn A", "size": "l" }
+          ]
+        },
+        "paragraphs": [
+          "Nam mô Bổn Sư Thích Ca Mâu Ni Phật! (3 lần) Kính lạy mười phương Chư Phật, Chư Đại Bồ Tát, Chư Hiền Thánh Tăng. Kính lạy Đức Đại Bi Quán Tự Tại Bồ Tát.",
+          "Hôm nay là ngày {ngay} tháng {thang} năm {nam}, đệ tử con tên là {tinChu}, cùng toàn thể gia quyến (nếu khấn cho gia đình), thành tâm dâng nén tâm hương, lắng lòng thanh tịnh đối trước Phật đài.",
+          "Chúng con nhận thấy cuộc đời nhiều biến động, tâm trí thường bị vô minh và phiền não che mờ. Nay chúng con xin thành tâm trì tụng và quán chiếu nghĩa lý cao sâu của kinh Bát Nhã Ba La Mật Đa. Cúi xin Chư Phật, Chư Bồ Tát từ bi gia hộ cho chúng con thân tâm an định, trí tuệ khai mở, thấu suốt lẽ thật của vạn pháp để vượt qua mọi khổ ách, tai ương.",
+          "Pháp Phật cao siêu không gì sánh,\nTrăm ngàn muôn kiếp khó gặp thay,\nCon nay nghe thấy, xin vâng giữ,\nNguyện hiểu chân lý Đức Như Lai.",
+          "Nam mô Khai Pháp Tạng Bồ Tát Ma Ha Tát (3 lần)."
+        ]
+      },
+      {
+        "id": "batNhaQuanChieu", "group": "kinh", "title": "Văn tụng quán chiếu Bát Nhã", "note": "Bản diễn nghĩa biên soạn mới để tụng niệm, không phải bản dịch chính thức của Bát Nhã Ba La Mật Đa Tâm Kinh",
+        "intro": "(Đọc chậm rãi, giữ nhịp thở đều đặn theo nhịp chuông/mõ)",
+        "paragraphs": [
+          "Khi Bồ Tát Quán Tự Tại thực hành sâu xa trí tuệ Bát Nhã dẫn đến bờ giác ngộ, Ngài soi thấy rõ ràng cả năm yếu tố tạo nên thân tâm (Sắc, Thọ, Tưởng, Hành, Thức) đều không có bản chất cố định riêng biệt. Nhờ thấu suốt lẽ ấy, Ngài vượt thoát mọi khổ đau, ách nạn.",
+          "Này hành giả! Vật chất hữu hình (Sắc) chẳng tách rời tính chất rỗng lặng (Không); tính rỗng lặng chẳng tách rời vật chất hữu hình. Có mặt chính là trống không, trống không chính là có mặt. Những cảm giác (Thọ), suy tưởng (Tưởng), tâm ý tạo tác (Hành) và nhận thức (Thức) cũng đều mang bản chất như vậy.",
+          "Tất cả mọi hiện tượng thế gian đều mang tướng rỗng lặng: vốn không tự sinh ra cũng không tự mất đi, không nhơ bẩn cũng không trong sạch, không thêm lên cũng chẳng bớt đi.",
+          "Cho nên, trong bản thể chân không tuyệt đối ấy, không có sự chấp trước vào năm uẩn; không bị trói buộc bởi sáu giác quan (mắt, tai, mũi, lưỡi, thân, ý) hay sáu trần cảnh (hình sắc, âm thanh, mùi hương, vị nếm, xúc chạm, ý niệm). Không có giới hạn từ nhãn thức cho đến ý thức; không còn vòng vây từ vô minh đến già chết; cũng vượt lên trên cả sự chấp trước vào khổ đau, nguyên nhân khổ, sự diệt khổ hay con đường diệt khổ. Không có cái gọi là trí tuệ riêng biệt để nắm bắt, cũng không có quả vị nào để sở hữu.",
+          "Bởi không còn tâm mong cầu sở đắc, các bậc Bồ Tát nương tựa trí tuệ Bát Nhã nên lòng không vướng bận. Vì không vướng bận nên không còn sợ hãi, rời xa mọi mộng tưởng điên đảo, đạt tới sự bình an rốt ráo của Niết Bàn. Chư Phật trong cả ba đời (quá khứ, hiện tại, tương lai) cũng nhờ nương theo trí tuệ Bát Nhã này mà thành tựu giác ngộ tối thượng.",
+          "Vậy nên biết rằng, Bát Nhã Ba La Mật Đa là lời chân ngôn vĩ đại, là lời chân ngôn sáng tỏ nhất, tối cao và không gì sánh bằng, có năng lực dứt trừ mọi khổ đau một cách chân thật.",
+          "Hãy cùng trì tụng lời chân ngôn Bát Nhã để vượt qua bờ mê, đến bến giác:",
+          "(Phiên âm cổ truyền của câu chú tiếng Phạn, đọc 3 lần)\nYết đế, yết đế, ba la yết đế, ba la tăng yết đế, bồ đề tát bà ha",
+          "(Vượt qua, vượt qua, vượt qua bờ bên kia, hoàn toàn vượt qua bờ bên kia, giác ngộ viên mãn!)"
+        ]
+      },
+      {
+        "id": "khanSauKinhBatNha", "group": "kinh", "title": "Lời khấn nguyện sau khi tụng kinh", "note": "Khấn cầu an & Hồi hướng",
+        "paragraphs": [
+          "Nam mô Bổn Sư Thích Ca Mâu Ni Phật! Đệ tử con vừa thành tâm quán chiếu lời dạy trong kinh Bát Nhã. Nhờ công đức lành và ánh sáng trí tuệ này, con cúi xin Chư Phật, Chư Bồ Tát từ bi chứng giám:",
+          { "li": "Xin gia hộ cho bản thân con và gia đình luôn giữ được tâm bình an trước mọi sóng gió, nhìn thấu nhân duyên để buông bỏ ưu phiền, nóng giận." },
+          { "li": "Xin cho mọi chướng ngại, bệnh tật, tai ương đều tiêu tán; gia đạo thuận hòa, cha mẹ mạnh khỏe, con cái bình an khôn lớn trong tình thương và sự hiểu biết." },
+          { "li": "Nguyện đem toàn bộ phước lành của thời kinh này gửi đến khắp pháp giới chúng sinh, cầu mong muôn loài đều xa lìa khổ ách, sớm trọn thành Phật đạo." },
+          "Nam mô A Di Đà Phật! (3 lần, vái 3 vái)."
+        ]
+      },
+      {
+        "id": "samHoi", "group": "samhoi", "title": "Văn Sám Hối", "note": "Soạn theo văn phong nghi lễ chuẩn",
+        "paragraphs": [
+          "Nam mô Bổn Sư Thích Ca Mâu Ni Phật (3 lần).",
+          "Đệ tử chúng con từ vô thỉ kiếp đến nay, vì vô minh che lấp, phiền não dẫn đường, đã trót gây tạo biết bao lỗi lầm qua ba nghiệp Thân, Khẩu, Ý. Do lòng tham lam, sân giận và si mê, chúng con vô tình hay cố ý làm tổn thương muôn loài, phụ ân Tam Bảo, lỗi đạo sinh thành. Hôm nay, đối trước đài sen thanh tịnh, chúng con chí thành cúi đầu xin tỏ bày sám hối. Nguyện nhờ ánh sáng từ bi của mười phương Chư Phật soi rọi, giúp chúng con tiêu trừ nghiệp chướng, dứt sạch lỗi xưa, giữ gìn giới hạnh trang nghiêm và tâm niệm luôn hướng về điều thiện lành."
+        ]
+      },
+      {
+        "id": "triAn", "group": "triAn", "title": "Văn Tri Ân", "note": "Tứ Trọng Ân",
+        "paragraphs": [
+          "Đệ tử chúng con xin lắng lòng thanh tịnh, dâng nén tâm hương kính cẩn tri ân:",
+          { "li": "Thứ nhất, thành kính tri ân Tam Bảo (Phật - Pháp - Tăng) đã khai mở con đường giác ngộ, làm ngọn đuốc soi đường cho chúng sinh thoát khỏi đêm dài tăm tối." },
+          { "li": "Thứ hai, thành kính tri ân công đức sinh thành, dưỡng dục sâu dày như trời biển của cha mẹ hiện tiền cùng cửu huyền thất tổ nhiều đời nhiều kiếp." },
+          { "li": "Thứ ba, thành kính tri ân các bậc tiền nhân, anh hùng liệt sĩ đã dày công dựng xây, gìn giữ bờ cõi, cho chúng con cuộc sống bình yên hôm nay." },
+          { "li": "Thứ tư, thành kính tri ân thầy cô giáo huấn, bạn hữu trợ duyên và tất cả chúng sinh vạn loại đã tương tức, nâng đỡ cho sự sống của chúng con được vẹn tròn." }
+        ]
+      },
+      {
+        "id": "phatNguyen", "group": "phatNguyen", "title": "Văn Phát Nguyện", "note": "Lời nguyện tu tập",
+        "paragraphs": [
+          "Đối trước Tam Bảo tôn nghiêm, đệ tử chúng con xin chí tâm phát nguyện:",
+          { "li": "Nguyện trọn đời quy kính Phật, Pháp, Tăng, lấy trí tuệ làm sự nghiệp, lấy từ bi làm lẽ sống." },
+          { "li": "Nguyện siêng năng tu tập các pháp lành, giữ tâm chánh niệm giữa cuộc đời biến động, biết buông xả hận thù và nuôi dưỡng lòng bao dung." },
+          { "li": "Nguyện đem sức mình phụng sự gia đình, lợi lạc quần sinh; dù gặp nghịch cảnh hay thuận duyên, tâm Bồ đề vẫn kiên cố không thoái chuyển." }
+        ]
+      },
+      {
+        "id": "cauAn", "group": "cauAn", "title": "Văn Mẫu Cầu An", "note": "Dùng cho gia đình hoặc bản thân",
+        "form": {
+          "hint": "Điền các ô bên dưới; bài văn tự cập nhật. Ô để trống sẽ hiện chỗ chấm để đọc thầm.",
+          "fields": [
+            { "key": "ngay", "label": "Ngày", "size": "s" },
+            { "key": "thang", "label": "Tháng", "size": "s" },
+            { "key": "nam", "label": "Năm", "size": "s" },
+            { "key": "tinChu", "label": "Tín chủ (họ tên)", "placeholder": "Nguyễn Văn A", "size": "l" },
+            { "key": "namSinh", "label": "Sinh năm", "size": "s" },
+            { "key": "giaQuyen", "label": "Gia quyến", "placeholder": "nêu tên, năm sinh của vợ/chồng, con cái, cha mẹ...", "size": "area" },
+            { "key": "nguTai", "label": "Hiện ngụ tại địa chỉ", "placeholder": "Địa chỉ nơi cư trú", "size": "l" }
+          ]
+        },
+        "paragraphs": [
+          "Nam mô A Di Đà Phật!\nNam mô Đại Bi Quán Thế Âm Bồ Tát!",
+          "Hôm nay là ngày {ngay} tháng {thang} năm {nam}, tín chủ con tên là {tinChu}, sinh năm {namSinh}, cùng gia quyến gồm: {giaQuyen}, hiện ngụ tại địa chỉ {nguTai}.",
+          "Chúng con nhất tâm thành kính dâng hương hoa phẩm vật, hướng về mười phương Chư Phật, Chư Đại Bồ Tát, Chư Hiền Thánh Tăng. Cúi xin chư vị từ bi gia hộ cho gia đình chúng con:",
+          { "li": "Thân tâm thường an lạc, tật bệnh tiêu trừ, tai qua nạn khỏi, bốn mùa tám tiết đều được bình an." },
+          { "li": "Gia đạo thuận hòa, trên kính dưới nhường, con cháu hiếu thảo, thông minh sáng suốt, học hành tấn tới." },
+          { "li": "Công việc hanh thông, sở cầu như ý, gặp nhiều thiện duyên lành, luôn sống trong ánh hào quang che chở của chư Phật." }
+        ]
+      },
+      {
+        "id": "hoiHuong", "group": "hoiHuong", "title": "Kệ Hồi Hướng", "note": "Kết thúc khóa lễ",
+        "intro": "Sau khi hoàn tất các lời khấn nguyện, hành giả chắp tay đọc bài kệ hồi hướng công đức về cho tất cả chúng sinh:",
+        "paragraphs": [
+          "Nguyện đem công đức này, trang nghiêm cõi nước Phật,\nTrên đền bốn ân nặng, dưới cứu khổ ba đường,\nNếu có ai thấy nghe, đều phát tâm Bồ đề,\nHết một báo thân này, đồng sinh cõi Cực Lạc.",
+          "Nam mô A Di Đà Phật (3 lần, vái 3 vái)."
+        ]
+      }
+    ],
+    "secondsPerChar": 0.085,
+    "source": "Toàn bộ nghi văn: nguyên văn do chủ dự án cung cấp ngày 11/11/2026 (bộ Tụng Bát Nhã là bản biên soạn mới theo văn phong thuần Việt, chủ dự án ghi chú để tránh trùng bản dịch có bản quyền). Chỉ sửa một lỗi gõ: \"không退 (thoái) chuyển\" → \"không thoái chuyển\". Các chỗ \"...\" (ngày, tháng, năm, tên, năm sinh, gia quyến, địa chỉ) chuyển thành ô điền. Theo chủ dự án (11/11/2026): câu chú Bát Nhã dùng phiên âm Hán-Việt \"Yết đế, yết đế, ba la yết đế, ba la tăng yết đế, bồ đề tát bà ha\"; Kệ Hồi Hướng dùng bài truyền thống \"Nguyện đem công đức này…\" do chủ dự án gửi, thay bài kệ 8 câu biên soạn trước đó.",
+    "reviewStatus": "Chủ dự án cung cấp; chưa ghi nguồn sách / người duyệt. Văn tụng Bát Nhã là bản diễn nghĩa, không phải bản dịch kinh chính thức."
+  }
+}

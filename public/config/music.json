@@ -1,0 +1,12 @@
+{
+  "_huong_dan": "Danh sách nhạc nền người chơi được chọn (bấm 🎵 trong game). Thêm bài: chép file MP3 vào public/audio/ (tên không dấu, không khoảng trắng), thêm một dòng vào tracks với id không trùng, title là tên hiển thị, credit là tác giả / nguồn. Chỉ dùng nhạc ACV có quyền sử dụng. 'default': id bài mặc định, hoặc 'all' (phát lần lượt) / 'gen' (nhạc ngũ cung tự tạo).",
+  "default": "all",
+  "tracks": [
+    { "id": "biet-du-luon-vui", "title": "Biết Đủ Luôn Vui", "url": "/audio/biet-du-luon-vui.mp3", "credit": "Cổ Nhân Chỉ Lộ" },
+    { "id": "tri-tuc-thuong-lac", "title": "Tri Túc Thường Lạc", "url": "/audio/tri-tuc-thuong-lac.mp3", "credit": "Cổ Nhân Chỉ Lộ" },
+    { "id": "tri-tue-bat-nha", "title": "Trí Tuệ Bát Nhã", "url": "/audio/tri-tue-bat-nha.mp3", "credit": "Tâm Thanh Tịnh Sống An Nhiên" },
+    { "id": "tich-duc-hanh-thien", "title": "Tích Đức Hành Thiện", "url": "/audio/tich-duc-hanh-thien.mp3", "credit": "Cổ Nhân Chỉ Lộ" },
+    { "id": "bat-nha-tam-kinh-chu-giac-ngo", "title": "Bát Nhã Tâm Kinh Chú Giác Ngộ", "url": "/audio/bat-nha-tam-kinh-chu-giac-ngo.mp3", "credit": "Phật Giáo Tĩnh Tâm" },
+    { "id": "thuan-theo-tu-nhien", "title": "Thuận Theo Tự Nhiên", "url": "/audio/thuan-theo-tu-nhien.mp3", "credit": "Cổ Nhân Chỉ Lộ" }
+  ]
+}

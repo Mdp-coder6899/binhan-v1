@@ -1,0 +1,13 @@
+# Cloudflare Pages + Functions + D1 cho Bình An Tự V1 (dự án: acvbinhan → acvbinhan.pages.dev).
+name = "acvbinhan"
+compatibility_date = "2025-10-01"
+pages_build_output_dir = "./public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "acvbinhan-db"
+database_id = "a87869d0-c751-4733-853b-a9060c2845f0"
+migrations_dir = "migrations"
+
+# Bí mật SALT (băm IP khi giới hạn tạo tài khoản) đặt bằng:
+#   npx wrangler pages secret put SALT --project-name acvbinhan

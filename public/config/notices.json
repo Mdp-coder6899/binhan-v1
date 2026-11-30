@@ -1,0 +1,88 @@
+{
+  "_huong_dan": "Bảng thông báo trong cảnh 3D. Sửa nội dung ở đây rồi triển khai lại thư mục public (không cần sửa code). Có thể ghi đè tạm thời không cần triển khai bằng bảng settings trên D1 (khóa 'notices'), xem README. x/z: tọa độ trong cảnh; facing: góc quay (độ) của mặt bảng, 0 = nhìn về phía bắc (chính điện), 180 = nhìn về phía nam (sân bay); radius: khoảng cách (m) hiện nút Đọc thông báo; showFrom/showUntil (YYYY-MM-DD, không bắt buộc): khoảng ngày hiển thị. goto (không bắt buộc): nút đưa người chơi tới {x, z, yaw, label, toast}. loginPopup: true = tự mở khi người chơi vào chùa (mỗi bảng mỗi ngày 1 lần, lần lượt theo thứ tự danh sách, trước 'Có gì mới'); stopAfterRead: true = thôi tự mở khi người đó đã đọc sách ở Thư Hiên; where: chữ trên nút 'Để sau'.",
+  "version": 1,
+  "notices": [
+    {
+      "id": "thu-hien",
+      "enabled": true,
+      "x": -15.4,
+      "z": -6.6,
+      "facing": 115,
+      "radius": 5.5,
+      "icon": "📚",
+      "title": "THƯ HIÊN · SÂN ĐỌC",
+      "board": ["Xong nhiệm vụ, ghé thư giãn", "31 đầu sách · 10 ghế đọc", "mỗi đoạn đọc đủ 20 giây"],
+      "highlight": "+10 sen",
+      "body": [
+        "Làm xong nhiệm vụ trong ngày, có thời gian rảnh, mời quý đạo hữu ghé Thư Hiên Bình An — góc đọc sách yên tĩnh bên cây đa, phía tây Chính điện.",
+        "31 đầu sách: Kinh & nghi thức, Thiền & thực hành, Truyện & lịch sử Phật giáo, Phật giáo & đời sống, Văn hóa & tôn giáo. Sân đọc có 10 ghế gỗ để ngồi đọc thong thả.",
+        "Mỗi đoạn mới đọc đủ 20 giây được +10 sen (tối đa 100 búp sen mỗi ngày). Đọc dở lần sau bấm “Đọc tiếp” là về đúng trang.",
+        "Mở nhanh: ☰ Menu → 📚 Thư viện, hoặc bấm nút bên dưới để đến Thư Hiên."
+      ],
+      "signature": "ACV · Bình An Tự",
+      "goto": { "x": -30.6, "z": -26.4, "yaw": 3.1416, "label": "📚 Đến Thư Hiên ngay", "toast": "📚 Đã đến Thư Hiên · chọn ghế ở Sân đọc hoặc mở tủ sách" },
+      "loginPopup": true,
+      "stopAfterRead": true,
+      "where": "bảng này ở sân trước Chính điện"
+    },
+    {
+      "id": "xe-dien-san-bay",
+      "enabled": true,
+      "x": 4.9,
+      "z": 68,
+      "facing": -35,
+      "radius": 5.5,
+      "icon": "✈",
+      "title": "THÔNG BÁO",
+      "board": ["Từ ngày 24/12", "sẽ có xe điện đưa đón", "quý khách đến Sân bay"],
+      "highlight": "24/12",
+      "body": [
+        "Từ ngày 24/12 sẽ có xe điện đưa đón quý khách đến Sân bay.",
+        "Vé bán tại quầy cạnh bãi xe điện (mở 07:45–16:30): đặt chỗ trước 300 búp sen/lượt; từ ngày 19/12/2026 giá 500 búp sen/lượt.",
+        "Kính mong quý khách theo dõi thông tin và hướng dẫn tại đây."
+      ],
+      "signature": "ACV · Bình An Tự"
+    },
+    {
+      "id": "bich-lien-bao-thap",
+      "enabled": true,
+      "x": -79.5,
+      "z": -0.4,
+      "facing": 125,
+      "radius": 6,
+      "icon": "☸",
+      "title": "BÍCH LIÊN BẢO THÁP",
+      "board": ["Đang trong quá trình tu sửa", "sẽ mở cửa tham quan từ"],
+      "highlight": "24/12",
+      "body": [
+        "Hiện đang trong quá trình tu sửa.",
+        "Khu vực sẽ mở cửa tham quan từ ngày 24/12.",
+        "Vé xe điện ra tháp bán tại quầy cạnh bãi xe (mở 07:45–16:30): đặt chỗ trước 300 búp sen/lượt; từ ngày 19/12/2026 giá 500 búp sen/lượt.",
+        "Kính mong quý khách hoan hỷ chờ đợi."
+      ],
+      "signature": "ACV · Bình An Tự",
+      "barrier": { "x": -86.6, "z": -4, "width": 3.4 }
+    },
+    {
+      "id": "khuon-vien-moi",
+      "enabled": true,
+      "x": -12.6,
+      "z": -37.6,
+      "facing": 135,
+      "radius": 5.5,
+      "icon": "☸",
+      "title": "KHUÔN VIÊN MỚI",
+      "board": ["Khóa tu · Võ Thiếu Lâm", "Nhận đăng ký đến hết"],
+      "highlight": "19/12",
+      "body": [
+        "Phía sau chùa sẽ xây dựng khuôn viên mới phục vụ Tăng Ni, Phật tử học khóa tu và dạy võ Thiếu Lâm trong tương lai.",
+        "Nhận đăng ký đến hết ngày 19/12/2026. Lớp nào nhiều người đăng ký hơn, Thầy Trụ trì sẽ tổ chức trước.",
+        "Dự kiến chiêu sinh từ ngày 24/12. Kính mong quý khách hoan hỷ đón chờ."
+      ],
+      "signature": "ACV · Bình An Tự",
+      "signup": "khoa2026",
+      "loginPopup": true,
+      "where": "bảng này ở sân sau Chính điện"
+    }
+  ]
+}

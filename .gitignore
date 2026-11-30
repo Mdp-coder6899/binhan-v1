@@ -1,0 +1,4 @@
+.dev-data/
+.wrangler/
+node_modules/
+library/private/
