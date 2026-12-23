@@ -80,13 +80,12 @@ export const QUESTS = [
   { id: 'doc', title: 'Đọc 3 đoạn sách ở Thư Hiên', hint: '☰ → 📚 Thư viện, mỗi đoạn đọc đủ 20 giây', count: { doc: 1 }, target: 3, reward: 15 },
   // Công đức · góp sức (tổng búp sen góp trong ngày)
   { id: 'congduc', title: 'Góp 10 búp sen vào Hòm Công Đức', hint: 'Hòm Công Đức trước Chính điện', spend: { congduc: 1 }, target: 10, reward: 10 },
-  { id: 'xaydung', title: 'Góp sức xây Võ Đường 10 búp sen', hint: 'Hòm Góp Sức phía sau Chính điện', spend: { xaydung: 1 }, target: 10, reward: 10 },
   { id: 'quythucan', title: 'Góp quỹ thức ăn Vườn thú', hint: 'Vườn thú → 🧺 Chăm sóc → Góp 10 🪷 (khi quỹ hôm nay chưa đủ)', spend: { thucan: 1 }, target: 10, reward: 10 }
 ];
-export const QUEST_GROUPS = [['lay', 'huong', 'chuong', 'dangle'], ['thoikhoa', 'thien', 'niem', 'daibi', 'vankhan'], ['congqua', 'chamsoc', 'thucung'], ['hoc', 'doc'], ['congduc', 'xaydung', 'quythucan']];
+export const QUEST_GROUPS = [['lay', 'huong', 'chuong', 'dangle'], ['thoikhoa', 'thien', 'niem', 'daibi', 'vankhan'], ['congqua', 'chamsoc', 'thucung'], ['hoc', 'doc'], ['congduc', 'quythucan']];
 /** 5 nhiệm vụ của ngày `day` ('YYYY-MM-DD', giờ VN): mỗi nhóm một, xoay vòng theo số ngày. Bước (m) nguyên tố cùng nhau với
  *  số nhiệm vụ trong nhóm nên nhóm nào cũng đi đủ vòng; độ lệch (o) để các nhóm không cùng nhịp. */
-const QUEST_STEP = [[1, 0], [2, 1], [1, 2], [1, 1], [2, 0]];
+const QUEST_STEP = [[1, 0], [2, 1], [1, 2], [1, 1], [1, 0]]; // nhóm cuối còn 2 món (đã bỏ Góp sức Võ Đường) → bước 1 để vẫn xoay
 export function questsForDay(day) {
   const n = Math.floor(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)) / 86400000);
   return QUEST_GROUPS.map((g, i) => { const [m, o] = QUEST_STEP[i]; return QUESTS.find(q => q.id === g[(n * m + o) % g.length]); });
@@ -175,17 +174,26 @@ export const OFFERING = { slots: 10, minutes: 10, perUser: 1 };
 // Đang chờ ≥ `callAfterSeconds` giây: khách trên chuyến được đăng một lời mời lên kênh Cộng đồng (mỗi chuyến tối đa 1 lần / `callEverySeconds`).
 // `hold`, `fare`, `waitSeconds`: cách tính cũ (chuyến mở trước khi có `modes`) — chỉ dùng để chốt/hoàn những chuyến cũ đó.
 // Tâm An: +10 vòng hồ, +20 vòng chùa (chỉ khi về đủ tuyến).
-// Vé tham quan xe điện (quầy cạnh hai bãi xe): mỗi vé 1 người · 1 lượt · đúng 1 điểm đến. Trước `openAt` (00:00 19/12/2026 giờ Việt Nam)
+// Vé tham quan xe điện (quầy cạnh hai bãi xe): mỗi vé 1 người · 1 lượt · đúng 1 điểm đến. Trước `openAt` (00:00 01/06/2027 giờ Việt Nam)
 // là vé đặt chỗ trước giá `pre`; từ `openAt` là vé chính thức giá `price`. Vé đặt trước giữ nguyên giá, không thu bù. Chưa có hủy/hoàn.
 // Quầy (và nhân viên quầy vé, quầy Lễ Phẩm) làm việc trong `hours` = [07:45, 16:30) giờ Việt Nam (giờ thập phân: 7.75 = 07:45,
 // 16.5 = 16:30); máy chủ cũng kiểm tra giờ khi bán. Đổi giờ thì sửa cả `hours` lẫn `hoursText` / `opensText` (chữ hiển thị).
+// Mỗi điểm đến có thể có mốc riêng: `openAt` / `openText` (bắt đầu bán vé chính thức) ghi đè mốc chung; `runText` = ngày tuyến bắt đầu chạy.
+// Sân bay Long Thành (mốc chung): đặt chỗ trước đến hết 31/05/2027, bán vé chính thức từ 00:00 01/06/2027, tuyến chạy từ tháng 9/2027.
+// Bích Liên Bảo Tháp: đặt chỗ trước đến hết 30/12, bán vé chính thức từ 00:00 31/12/2026, tuyến chạy từ 25/01/2027.
+// Vé đã mua (đặt trước hay chính thức) luôn giữ hiệu lực và giữ giá đã trả khi đổi mốc.
 export const TICKETS = {
-  openAt: Date.UTC(2026, 11, 18, 17), openText: '19/12/2026', pre: 300, price: 500, hours: [7.75, 16.5], hoursText: '07:45 đến 16:30', hoursShort: '07:45–16:30', opensText: '07:45',
-  dest: { sanbay: { name: 'Sân bay Long Thành', board: 'VÉ SÂN BAY LONG THÀNH' }, baothap: { name: 'Bích Liên Bảo Tháp', board: 'VÉ BÍCH LIÊN BẢO THÁP' } }
+  openAt: Date.UTC(2027, 4, 31, 17), openText: '01/06/2027', pre: 300, price: 500, hours: [7.75, 16.5], hoursText: '07:45 đến 16:30', hoursShort: '07:45–16:30', opensText: '07:45',
+  dest: {
+    sanbay: { name: 'Sân bay Long Thành', board: 'VÉ SÂN BAY LONG THÀNH', runText: 'tháng 9/2027' },
+    baothap: { name: 'Bích Liên Bảo Tháp', board: 'VÉ BÍCH LIÊN BẢO THÁP', openAt: Date.UTC(2026, 11, 30, 17), openText: '31/12/2026', runText: '25/01/2027' }
+  }
 };
 export const vnHour = t => new Date(t + 7 * 3600000).getUTCHours() + new Date(t + 7 * 3600000).getUTCMinutes() / 60;
 export const counterOpen = t => { const h = vnHour(t); return h >= TICKETS.hours[0] && h < TICKETS.hours[1]; };
-export const ticketPhase = t => t < TICKETS.openAt ? { pre: true, kind: 'dattruoc', price: TICKETS.pre } : { pre: false, kind: 'chinhthuc', price: TICKETS.price };
+/** Mốc bán vé chính thức của một điểm đến (không có / lạ → mốc chung). */
+export const ticketOpen = dest => { const d = TICKETS.dest[dest]; return { at: d?.openAt ?? TICKETS.openAt, text: d?.openText ?? TICKETS.openText }; };
+export const ticketPhase = (t, dest) => t < ticketOpen(dest).at ? { pre: true, kind: 'dattruoc', price: TICKETS.pre } : { pre: false, kind: 'chinhthuc', price: TICKETS.price };
 export const BOAT = {
   seats: 4, hold: 150, fare: { 1: 150, 2: 50, 3: 50, 4: 20 }, waitSeconds: 60, fullDepartSeconds: 6, loopSeconds: 180, tamAn: { thuyen: 10, thuyenvong: 20 },
   modes: {
@@ -277,7 +285,7 @@ export const BUILD_PROJECT = {
 // ---------------------------------------------------------------------
 export const SIGNUPS = {
   khoa2026: {
-    id: 'khoa2026', title: 'Đăng ký lớp ở khuôn viên mới', until: '2026-12-19', untilText: '19/12/2026', closeAt: Date.UTC(2026, 11, 19, 17),
+    id: 'khoa2026', title: 'Đăng ký lớp ở khuôn viên mới', until: '2026-12-31', untilText: '31/12/2026', closeAt: Date.UTC(2026, 11, 31, 17),
     options: [
       { id: 'vo', icon: '🥋', label: 'Học võ Thiếu Lâm, luyện khí công' },
       { id: 'tu', icon: '🙏', label: 'Khóa tu xuất gia gieo duyên' }

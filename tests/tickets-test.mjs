@@ -1,4 +1,4 @@
-// Kiểm thử vé tham quan xe điện: giá theo mốc 19/12 (giờ VN), giờ làm việc 07:45–16:30, chống gửi lặp, thiếu búp sen, vé đặt trước giữ giá.
+// Kiểm thử vé tham quan xe điện: giá theo mốc riêng từng điểm đến (Bảo Tháp 31/12/2026, Sân bay 01/06/2027, giờ VN), giờ làm việc 07:45–16:30, chống gửi lặp, thiếu búp sen, vé đặt trước giữ giá.
 // Đồng hồ giả (env.NOW). Chạy: node tests/tickets-test.mjs
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +30,7 @@ let r = await buy('sanbay');
 check('chưa đủ 300 búp sen → 402, không tạo vé', r.status === 402 && r.error === 'balance', r);
 check('không có vé nào', (await call(A.token, 'GET', 'tickets')).tickets.length === 0);
 
-console.log('2. Đặt chỗ trước (trước 19/12)');
+console.log('2. Đặt chỗ trước');
 await grant(2000);
 const r1 = ref(); r = await buy('sanbay', r1);
 check('đặt trước vé sân bay: trừ 300, vé "dattruoc", chưa dùng', r.ok && r.balance === 1700 && r.tickets[0].kind === 'dattruoc' && r.tickets[0].price === 300 && r.tickets[0].status === 'chua_dung' && /^VE-/.test(r.ticketId), r);
@@ -53,12 +53,24 @@ clock = VN(2026, 12, 12, 18, 0); r = await buy('sanbay');
 check('18:00 (giờ cũ còn mở) → nay đã đóng', r.status === 409, r);
 check('GET tickets báo trạng thái đóng', (await call(A.token, 'GET', 'tickets')).open === false);
 
-console.log('4. Từ 00:00 ngày 19/12 (giờ VN): giá chính thức');
-clock = VN(2026, 12, 18, 18, 30); check('18:30 ngày 18/12: vẫn giá đặt trước 300', (await call(A.token, 'GET', 'tickets')).price === 300);
-clock = TICKETS.openAt - 1; check('23:59:59 ngày 18/12: vẫn 300', (await call(A.token, 'GET', 'tickets')).price === 300);
-clock = VN(2026, 12, 19, 9); r = await buy('baothap');
-check('19/12: vé chính thức 500', r.ok && r.tickets[0].kind === 'chinhthuc' && r.tickets[0].price === 500, r.tickets?.[0]);
-check('vé đặt trước cũ giữ giá 300, vẫn "chưa dùng", không thu bù', r.tickets.filter(x => x.kind === 'dattruoc').every(x => x.price === 300 && x.status === 'chua_dung') && r.balance === 2000 - 300 * 4 - 500, r.balance);
+console.log('4. Mỗi điểm đến một mốc: 19/12 cả hai vẫn là đặt trước (Sân bay đến hết 31/05/2027, Bảo Tháp đến hết 30/12/2026)');
+clock = VN(2026, 12, 19, 9); let g = await call(A.token, 'GET', 'tickets');
+check('19/12: GET báo cả hai nơi 300 · đặt trước, kèm mốc riêng', g.phases?.sanbay?.price === 300 && g.phases.sanbay.phase === 'dattruoc' && g.phases.sanbay.openAt === Date.UTC(2027, 4, 31, 17) && g.phases?.baothap?.price === 300 && g.phases.baothap.openAt === Date.UTC(2026, 11, 30, 17), g.phases);
+r = await buy('sanbay');
+check('19/12: vé Sân bay vẫn đặt trước 300', r.ok && r.tickets[0].dest === 'sanbay' && r.tickets[0].kind === 'dattruoc' && r.tickets[0].price === 300 && r.balance === 500, r.tickets?.[0]);
+
+console.log('5. Bích Liên Bảo Tháp: chính thức từ 00:00 31/12/2026 (giờ VN)');
+clock = TICKETS.dest.baothap.openAt - 1; g = await call(A.token, 'GET', 'tickets'); check('23:59:59 ngày 30/12: Bảo Tháp vẫn 300', g.phases.baothap.price === 300, g.phases);
+clock = VN(2026, 12, 31, 8); r = await buy('baothap');
+check('31/12: vé Bảo Tháp chính thức 500', r.ok && r.tickets[0].dest === 'baothap' && r.tickets[0].kind === 'chinhthuc' && r.tickets[0].price === 500 && r.balance === 0, r.tickets?.[0]);
+g = await call(A.token, 'GET', 'tickets'); check('31/12: Sân bay vẫn đặt trước 300', g.phases.sanbay.price === 300 && g.phases.sanbay.phase === 'dattruoc', g.phases);
+
+console.log('6. Sân bay Long Thành: chính thức từ 00:00 01/06/2027 (giờ VN); vé đã mua giữ hiệu lực');
+await grant(800);
+clock = TICKETS.openAt - 1; check('23:59:59 ngày 31/05/2027: Sân bay vẫn 300', (await call(A.token, 'GET', 'tickets')).phases.sanbay.price === 300);
+clock = VN(2027, 6, 1, 9); r = await buy('sanbay');
+check('01/06/2027: vé Sân bay chính thức 500', r.ok && r.tickets[0].dest === 'sanbay' && r.tickets[0].kind === 'chinhthuc' && r.tickets[0].price === 500 && r.balance === 300, r.tickets?.[0]);
+check('mọi vé đã mua trước đó vẫn "chưa dùng", giữ giá đã trả, không thu bù', r.tickets.length === 7 && r.tickets.every(x => x.status === 'chua_dung') && r.tickets.filter(x => x.kind === 'dattruoc').length === 5 && r.tickets.filter(x => x.kind === 'dattruoc').every(x => x.price === 300), r.tickets.map(x => x.dest + ':' + x.kind + ':' + x.price));
 
 console.log(`\n${pass} đạt, ${failN} lỗi`);
 process.exit(failN ? 1 : 0);

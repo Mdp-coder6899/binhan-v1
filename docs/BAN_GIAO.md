@@ -74,6 +74,7 @@ Google Cloud: màn hình đồng ý OAuth cần điền Branding (trang chủ, `
 | `public/js/avatar.js` | Dựng nhân vật 3D theo dữ liệu |
 | `public/js/chinhdien.js` + `config/chinh-dien.json` | Chính Điện và nội dung kinh văn |
 | `public/js/quedauthang.js` + `config/que-64.json` + `assets/que-nen.jpg` | Rút Quẻ Đầu Tháng |
+| `public/js/xam.js` + `xam3d.js` + `xamcore.js` + `config/xam-100.json` | Lầu Xin Quẻ: màn chọn, xin xăm 100 quẻ. Dữ liệu dựng bằng `node tools/build-xam.mjs` (đừng sửa tay file json) |
 | `public/js/syncdata.js` | Danh sách dữ liệu đồng bộ, quy tắc hợp nhất |
 | `public/js/music.js`, `public/js/musicgen.js` | Nhạc nền (file / tự tạo) |
 | `public/js/online.js` | Kết nối máy chủ, đăng nhập Google |

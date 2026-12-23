@@ -6,12 +6,14 @@
 // Quy tắc hợp nhất (không bao giờ làm mất dữ liệu): bộ đếm lấy giá trị lớn hơn, danh sách gộp
 // không trùng (theo nội dung + thời điểm), tiến độ học gộp theo từng bài, chuỗi giữ bản đang có.
 // =====================================================================
+import { cleanXam, mergeXam } from './xamcore.js';
 export const SYNC_COUNTERS = ['totalIncense', 'totalSutra', 'highestTamAn', 'totalCongQua', 'totalLay', 'totalNiemPhat', 'visitCount', 'gardenPlanted', 'totalDaiBi', 'totalVanKhan'];
 export const SYNC_LISTS = { prayers: 60, fortunes: 40 };
 export const SYNC_TEXT = ['playerName', 'donVi', 'firstVisit', 'school'];
+// xam: { 'thời điểm ISO': 'số quẻ|chủ đề' } — tối đa 50 lá xăm gần nhất (js/xamcore.js)
 // queThang: { 'YYYY-MM': số quẻ đầu tháng }; nghiVan: { mã bài: ô người dùng điền }
 // libPrefs: cài đặt trang đọc Thư Hiên (nền, cỡ chữ…); libRead: { mã sách: { seg, pct, at, marks: 'đoạn,đoạn' } } — tiến độ + đánh dấu
-export const SYNC_OBJECTS = ['learn', 'vanKhan', 'queThang', 'nghiVan', 'libPrefs', 'libRead'];
+export const SYNC_OBJECTS = ['learn', 'vanKhan', 'queThang', 'xam', 'nghiVan', 'libPrefs', 'libRead'];
 export const SYNC_KEYS = [...SYNC_COUNTERS, ...Object.keys(SYNC_LISTS), ...SYNC_TEXT, ...SYNC_OBJECTS];
 export const SYNC_MAX_BYTES = 48000;
 
@@ -37,7 +39,7 @@ export function pickSync(d) {
   for (const k of SYNC_COUNTERS) { const v = Number(d[k]); if (Number.isFinite(v) && v > 0) out[k] = Math.min(1e9, Math.floor(v)); }
   for (const [k, max] of Object.entries(SYNC_LISTS)) if (Array.isArray(d[k])) out[k] = d[k].map(cleanItem).filter(Boolean).slice(0, max);
   for (const k of SYNC_TEXT) if (typeof d[k] === 'string' && d[k]) out[k] = clip(d[k], 80);
-  for (const k of SYNC_OBJECTS) if (d[k] && typeof d[k] === 'object') out[k] = cleanObj(d[k]);
+  for (const k of SYNC_OBJECTS) if (d[k] && typeof d[k] === 'object') out[k] = k === 'xam' ? cleanXam(d[k]) : cleanObj(d[k]);
   return out;
 }
 
@@ -72,6 +74,8 @@ export function mergeData(primary, other) {
     out.libRead = r; }
   // Quẻ đầu tháng: gộp theo tháng; tháng nào hai bên khác nhau thì giữ bản `primary` (quẻ đã rút không bị đổi).
   if (a.queThang || b.queThang) { const q = {}; for (const [k, v] of Object.entries({ ...(b.queThang || {}), ...(a.queThang || {}) })) if (/^\d{4}-\d{2}$/.test(k) && Number.isInteger(v) && v >= 1 && v <= 64) q[k] = v; if (Object.keys(q).length) out.queThang = q; }
+  // Lá xăm: gộp cả hai bên, giữ 50 lá mới nhất.
+  if (a.xam || b.xam) { const x = mergeXam(a.xam, b.xam); if (Object.keys(x).length) out.xam = x; }
   return out;
 }
 

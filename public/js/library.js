@@ -7,8 +7,10 @@
 // Thưởng: đoạn đọc (mã nội dung cố định "<chương>-<đoạn>") đang chiếm phần lớn vùng đọc đủ ACTIONS.doc.min giây
 // → máy chủ ghi nhận (library/start → library/claim). Bộ đếm dừng khi tab/app ở nền, mất tiêu điểm, mở bảng khác
 // hoặc không thao tác quá 3 phút. Ngoại tuyến: đọc và lưu tiến độ bình thường, không tính búp sen.
+// Sách trên máy bạn (js/mybooks.js): người đọc tự mở file EPUB / MOBI của mình; sách, tiến độ, đánh dấu ở lại trên máy, không tính búp sen.
 // =====================================================================
 import { ACTIONS } from './catalog.js';
+import { createMyBooks } from './mybooks.js';
 
 const THEMES = {
   giay: { name: 'Giấy vàng', h: 42, s: 58, l: 85, fg: '#2b2015', dark: false },
@@ -35,6 +37,7 @@ const CSS = `
 .lib-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.lib-acts .small-btn{min-height:38px;padding:6px 11px;font-size:12px}
 .lib-lock{font-size:11px;color:#d9b98a;background:#ffffff0a;border-radius:8px;padding:5px 7px;line-height:1.4}
 .lib-more{width:100%;margin-top:10px}
+.lib-own{border:1px dashed #e6bd7066;border-radius:14px;padding:10px 12px;margin:0 0 8px;background:#ffffff06}.lib-own b{font:600 15px "Times New Roman",serif;color:#f5d492}.lib-own p{margin:3px 0 8px;font-size:12px;line-height:1.5;color:#cdbd98}.lib-own .small-btn{width:100%;min-height:42px}.lib-own.drop{border-color:#e6bd70;background:#e6bd7022}
 .lib-rd{--rd-bg:#eedfbf;--rd-fg:#2b2015;--rd-chrome:rgba(70,45,15,.07);--rd-line:rgba(110,80,40,.28);position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--rd-bg);color:var(--rd-fg);
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-text-size-adjust:100%;touch-action:manipulation}
 .lib-rd.dark{--rd-chrome:rgba(255,240,210,.05);--rd-line:rgba(240,210,160,.22)}
@@ -76,6 +79,11 @@ export function initLibrary(ctx) {
   let catalog = null, loadingCat = null, view = { q: '', g: 'all', all: false };
   const books = new Map(); // id → nội dung đã tải
   let rd = null;            // trạng thái trình đọc đang mở
+  const mine = createMyBooks(), isMine = id => String(id).startsWith('may-');
+  // Tiến độ đọc: sách Thư Hiên ở data.libRead (đồng bộ tài khoản); sách trên máy bạn chỉ lưu tại máy.
+  let pdfOpen = null;       // trình xem PDF đang mở (js/pdfview.js)
+  const getPr = id => (isMine(id) ? mine.progress(id) : reads()[id]);
+  const setPr = (id, pr) => { if (isMine(id)) mine.setProgress(id, pr); else { reads()[id] = pr; save(); } };
 
   if (!document.getElementById('libCss')) { const s = document.createElement('style'); s.id = 'libCss'; s.textContent = CSS; document.head.appendChild(s); }
   const prefs = () => ({ ...DEF, ...(data.libPrefs && typeof data.libPrefs === 'object' ? data.libPrefs : {}) });
@@ -93,9 +101,9 @@ export function initLibrary(ctx) {
     const r = await fetch(`books/${encodeURIComponent(id)}.json`, { cache: 'default' }).catch(() => null);
     if (!r || !r.ok) throw new Error(r && r.status === 404 ? 'Sách này chưa mở toàn văn' : 'Chưa tải được sách, kiểm tra kết nối rồi thử lại');
     const b = await r.json();
-    const segBase = []; let n = 0; for (const c of b.chapters) { segBase.push(n); n += c.s.length; }
-    b.segBase = segBase; b.segTotal = n; books.set(id, b); return b;
+    books.set(id, b); return indexSegs(b);
   }
+  function indexSegs(b) { const segBase = []; let n = 0; for (const c of b.chapters) { segBase.push(n); n += c.s.length; } b.segBase = segBase; b.segTotal = n; return b; }
 
   // ------------------------------------------------------------------ Danh sách
   const groupOf = id => catalog.groups.find(g => g.id === id) || { title: '', icon: '📖', color: '#8a6a3a' };
@@ -111,17 +119,55 @@ export function initLibrary(ctx) {
       ${ok ? `<div class="lib-acts">${pr ? `<button class="small-btn primary" data-lb="${esc(b.id)}" data-from="resume">📖 Đọc tiếp</button>` : ''}<button class="small-btn ${pr ? '' : 'primary'}" data-lb="${esc(b.id)}" data-from="start">${pr ? '↺ Đọc từ đầu' : '📖 Đọc từ đầu'}</button></div>`
         : `<div class="lib-lock">🔒 ${b.missing ? 'Chưa có file sách' : 'Đang xác nhận quyền sử dụng · tạm chỉ hiện thông tin thư mục'}</div>`}</div></div>`;
   }
+  function mineCard(m) {
+    const isPdf = m.kind === 'pdf', pct = m.pr ? Math.round((Number(m.pr.pct) || 0) * 100) : 0, u = mine.coverUrl(m.id);
+    return `<div class="lib-card"><div class="lib-cover" style="background:linear-gradient(160deg,#6b5a8a,#2a1c10)">${u ? `<img src="${esc(u)}" alt="" onerror="this.remove()">` : ''}<span class="ic">📱</span><span class="tt">${esc(m.title)}</span><span></span></div><div class="lib-info"><b>${esc(m.title)}</b><small>${esc([m.author, isPdf ? `PDF · ${m.pages} trang` : m.chapters + ' phần', isPdf ? (m.text === 'ok' ? 'có đọc dạng chữ' : 'xem nguyên trang') : '~' + (m.minutes >= 60 ? Math.round(m.minutes / 60) + ' giờ' : m.minutes + ' phút') + ' đọc'].filter(Boolean).join(' · '))}</small><span><span class="pill dim">📱 Trên máy bạn</span></span>
+      ${m.pr ? `<div class="meter"><i style="width:${pct}%"></i></div><small>Đã đọc ${pct}%</small>` : ''}<div class="lib-acts">${m.pr ? `<button class="small-btn primary" data-lm="${esc(m.id)}" data-from="resume">📖 Đọc tiếp</button>` : ''}<button class="small-btn ${m.pr ? '' : 'primary'}" data-lm="${esc(m.id)}" data-from="start">${m.pr ? '↺ Đọc từ đầu' : '📖 Đọc từ đầu'}</button><button class="small-btn ghost" data-ld="${esc(m.id)}">Gỡ khỏi máy</button></div></div></div>`;
+  }
+  const ownBox = () => `<div class="lib-own" id="libOwn"><b>📂 Sách của bạn</b><p>Mở file EPUB, MOBI hoặc PDF có sẵn trong máy để đọc ở đây. Sách ở lại trên máy bạn, không gửi lên máy chủ và không tính búp sen.</p><button class="small-btn" id="libPick">Mở sách từ máy của bạn</button></div>`;
+  function bindMine() {
+    $$('#libList [data-lm]').forEach(x => x.onclick = () => openMine(x.dataset.lm, x.dataset.from));
+    $$('#libList [data-ld]').forEach(x => x.onclick = async () => { if (x.dataset.sure !== '1') { x.dataset.sure = '1'; x.textContent = 'Chạm lần nữa để gỡ'; setTimeout(() => { x.dataset.sure = ''; x.textContent = 'Gỡ khỏi máy'; }, 3500); return; } await mine.remove(x.dataset.ld); toast('Đã gỡ sách khỏi Thư Hiên. File gốc của bạn vẫn còn'); renderList(); });
+    const box = $('#libOwn'), pick = $('#libPick'); if (!box || !pick) return;
+    pick.onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.epub,.mobi,.prc,.pdf,application/pdf,application/epub+zip,application/x-mobipocket-ebook,application/octet-stream'; i.onchange = () => addFiles([...i.files]); i.click(); };
+    box.ondragover = e => { e.preventDefault(); box.classList.add('drop'); }; box.ondragleave = () => box.classList.remove('drop');
+    box.ondrop = e => { e.preventDefault(); box.classList.remove('drop'); addFiles([...e.dataTransfer.files]); };
+  }
+  async function addFiles(files) {
+    if (!files.length) return; const ok = [], bad = []; let unsaved = false, dropped = 0;
+    for (const f of files.slice(0, 60)) { toast(`📖 Đang mở ${f.name.slice(0, 40)}…`); await new Promise(r => setTimeout(r, 20)); try { const r = await mine.add(f); ok.push(r.meta); if (!r.saved) unsaved = true; if (r.dropped) dropped++; } catch (e) { bad.push(`${f.name.slice(0, 40)}: ${e.message}`); } }
+    if (document.getElementById('libList')) { view.g = files.length > 1 ? 'mine' : view.g; renderList(); }
+    if (files.length === 1 && ok.length && document.getElementById('libList')) openMine(ok[0].id, 'resume');
+    toast(bad.length ? (ok.length ? `Đã mở ${ok.length} sách, ${bad.length} file chưa mở được. ` : '') + bad[0] : unsaved ? 'Trình duyệt không cho lưu: sách đọc được đến khi đóng trang' : dropped ? `Đã mở ${ok.length} sách, gỡ bớt ${dropped} sách lâu chưa đọc` : `Đã mở ${ok.length} sách`);
+  }
+  // PDF: xem nguyên trang; "Aa" tách chữ rồi đọc bằng trình đọc thường. Hai cách đọc dùng chung số trang đang đọc.
+  async function openPdfBook(rec, from) {
+    const meta = mine.all().find(m => m.id === rec.id); if (!meta) return; let V; try { toast('📖 Đang mở PDF…'); V = await import('./pdfview.js'); } catch { toast('Chưa tải được bộ đọc PDF, kiểm tra kết nối rồi thử lại'); return; }
+    if (!document.getElementById('pdfCss')) { const s = document.createElement('style'); s.id = 'pdfCss'; s.textContent = V.PDF_CSS; document.head.appendChild(s); }
+    const u8 = new Uint8Array(rec.data), pr0 = getPr(rec.id); if (from === 'start' && pr0) setPr(rec.id, { ...pr0, p: 1, pct: 0 });
+    const view = async () => { closeReader(false); try { pdfOpen = await V.openPdf(u8, { $, toast, esc, meta, pr: getPr(rec.id), save: pr => setPr(rec.id, pr), night: !!prefs().pdfNight, setNight: v => { data.libPrefs = { ...prefs(), pdfNight: v }; save(); }, onClose: silent => { pdfOpen = null; if (!silent) renderList(); }, onText: text }); if (!document.getElementById('libList')) pdfOpen?.close(); } catch (e) { toast(e.message); } };
+    const text = async page => {
+      const cur = pdfOpen; if (!cur) return; toast('Đang tách chữ…'); let b; try { b = await cur.text((n, t) => toast(`Đang tách chữ… ${Math.round(n / t * 100)}%`)); } catch (e) { if (pdfOpen === cur) toast(e.message || 'Không tách được chữ từ PDF này'); return; }
+      if (!b || pdfOpen !== cur || !document.getElementById('libList')) return; indexSegs(b); let at = { c: 0, b: 0 }; b.pageOf.forEach((ps, c) => ps.forEach((p, i) => { if (p <= page) at = { c, b: i }; })); const first = b.pageOf[at.c].findIndex(p => p === b.pageOf[at.c][at.b]); if (first >= 0) at.b = first;
+      buildReader(b, at); rd.pages0 = meta.pages; const t = $('#rdMark'); if (t) t.hidden = true; const f = $('#rdFull'); if (f) { f.textContent = '📄'; f.setAttribute('aria-label', 'Xem nguyên trang'); f.onclick = () => view(); }
+    };
+    view();
+  }
+  async function openMine(id, from) { let b; try { b = await mine.get(id); if (b.kind === 'pdf') { openPdfBook(b, from); return; } indexSegs(b); } catch (e) { toast(e.message); return; } const pr = getPr(id); buildReader(b, from === 'resume' && pr ? { c: Number(pr.c) || 0, b: Number(pr.b) || 0 } : { c: 0, b: 0 }); }
   function renderList() {
     const el = $('#libList'); if (!el) return;
     const q = fold(view.q).trim(), R = reads();
     let list = catalog.books.filter(b => (view.g === 'all' || (view.g === 'reading' ? !!R[b.id] : b.group === view.g)) && (!q || fold(b.title + ' ' + b.author).includes(q)));
     $$('#libChips [data-g]').forEach(x => x.classList.toggle('on', x.dataset.g === view.g));
-    if (!list.length) { el.innerHTML = `<p class="note">${view.g === 'reading' ? 'Chưa có sách đang đọc.' : 'Không tìm thấy sách phù hợp.'}</p>`; return; }
+    const own = mine.all().filter(m => (view.g === 'all' || view.g === 'mine' || (view.g === 'reading' && m.pr)) && (!q || fold(m.title + ' ' + m.author).includes(q)));
+    if (view.g === 'mine') { el.innerHTML = ownBox() + (own.map(mineCard).join('') || `<p class="note">${q ? 'Không tìm thấy sách phù hợp.' : 'Chưa có sách nào trên máy này.'}</p>`); bindMine(); return; }
+    if (!list.length && !own.length) { el.innerHTML = `<p class="note">${view.g === 'reading' ? 'Chưa có sách đang đọc.' : 'Không tìm thấy sách phù hợp.'}</p>`; return; }
     // Mặc định (không tìm, nhóm "Tất cả", chưa bấm hiển thị toàn bộ): sách đang đọc + 2 cuốn đầu mỗi nhóm.
     const compact = view.g === 'all' && !q && !view.all;
     let html = '';
-    if (view.g === 'reading') { list.sort((a, b) => (Number(R[b.id]?.at) || 0) - (Number(R[a.id]?.at) || 0)); html = list.map(card).join(''); }
+    if (view.g === 'reading') { html = own.map(mineCard).join(''); list.sort((a, b) => (Number(R[b.id]?.at) || 0) - (Number(R[a.id]?.at) || 0)); html += list.map(card).join(''); }
     else {
+      if (view.g === 'all') { if (!q) html += ownBox(); if (own.length) html += `<div class="lib-g">📱 Trên máy bạn <small style="color:#9d8a68">· ${own.length}</small></div>${(compact ? own.slice(0, 2) : own).map(mineCard).join('')}`; }
       if (compact) { const cur = list.filter(b => R[b.id]).sort((a, b) => (Number(R[b.id]?.at) || 0) - (Number(R[a.id]?.at) || 0)).slice(0, 3); if (cur.length) html += `<div class="lib-g">📖 Đang đọc</div>${cur.map(card).join('')}`; }
       for (const g of catalog.groups) { let gl = list.filter(b => b.group === g.id); if (!gl.length) continue; const total = gl.length; if (compact) gl = gl.slice(0, 2);
         html += `<div class="lib-g"><i style="background:${g.color}"></i>${g.icon} ${esc(g.title)} <small style="color:#9d8a68">· ${total}</small></div>${gl.map(card).join('')}`; }
@@ -129,14 +175,16 @@ export function initLibrary(ctx) {
     }
     el.innerHTML = html;
     $$('#libList [data-lb]').forEach(x => x.onclick = () => openBook(x.dataset.lb, x.dataset.from));
+    bindMine();
     const all = $('#libAll'); if (all) all.onclick = () => { view.all = true; renderList(); };
   }
   async function open() {
     try { await loadCatalog(); } catch (e) { toast(e.message); return; }
+    await mine.load();
     const A = ACTIONS.doc, pub = catalog.books.filter(b => readable(b)).length;
     showModal('📚 Thư Hiên Bình An', `<p class="note" style="margin-top:0">Góc đọc yên tĩnh bên Chính điện. ${pub ? `Mỗi đoạn mới đọc đủ ${A.min} giây: +${A.base} 🪷 · tối đa ${A.base * A.daily} búp sen/ngày.` : 'Các đầu sách đang được xác nhận quyền sử dụng trước khi mở toàn văn.'}</p>
       <div class="lib-top"><input id="libQ" type="search" placeholder="🔍 Tìm nhan đề, tác giả…" value="${esc(view.q)}" aria-label="Tìm sách"></div>
-      <div class="lib-chips" id="libChips"><button data-g="all">Tất cả</button><button data-g="reading">📖 Đang đọc</button>${catalog.groups.map(g => `<button data-g="${esc(g.id)}">${g.icon} ${esc(g.title)}</button>`).join('')}</div>
+      <div class="lib-chips" id="libChips"><button data-g="all">Tất cả</button><button data-g="reading">📖 Đang đọc</button><button data-g="mine">📱 Trên máy bạn</button>${catalog.groups.map(g => `<button data-g="${esc(g.id)}">${g.icon} ${esc(g.title)}</button>`).join('')}</div>
       <div class="lib-list" id="libList"></div>`, { sheet: true });
     ctx.setCleanup(() => closeReader(true));
     $('#libQ').oninput = e => { view.q = e.target.value; renderList(); };
@@ -196,6 +244,7 @@ export function initLibrary(ctx) {
   }
 
   function closeReader(fromModal) {
+    if (pdfOpen) { const p = pdfOpen; pdfOpen = null; p.close(true); }
     if (!rd) return;
     saveNow(); clearInterval(rd.timer); rd.ro?.disconnect();
     window.removeEventListener('keydown', rd.key, true); document.removeEventListener('visibilitychange', rd.vis); window.removeEventListener('blur', rd.blur); window.removeEventListener('focus', rd.focus);
@@ -291,23 +340,25 @@ export function initLibrary(ctx) {
   function paintProg() {
     if (!rd) return; const pct = Math.round(pctNow() * 100), B = rd.book;
     $('#rdProg').textContent = rd.mode === 'page' ? `Trang ${rd.page + 1}/${rd.pages} · Chương ${rd.c + 1}/${B.chapters.length} · ${pct}%` : `Chương ${rd.c + 1}/${B.chapters.length} · ${pct}%`;
-    const p = topBlock(); $('#rdMark').classList.toggle('on', markSet().has(`${p.c}.${p.b}`));
+    const p = topBlock(); if (rd.book.pdfText) { $('#rdProg').textContent += ` · trang PDF ${B.pageOf[p.c]?.[p.b] || 1}`; return; } $('#rdMark').classList.toggle('on', markSet().has(`${p.c}.${p.b}`));
   }
   function schedSave() { if (!rd) return; clearTimeout(rd.saveT); rd.saveT = setTimeout(saveNow, 700); }
   function saveNow() {
     if (!rd || rd.c < 0) return; clearTimeout(rd.saveT);
-    const p = topBlock(), R = reads(), old = R[rd.book.id] || {};
-    R[rd.book.id] = { ...old, c: p.c, b: p.b, pct: Math.round(pctNow() * 1000) / 1000, at: Date.now() };
+    const p = topBlock(), R = reads(), old = getPr(rd.book.id) || {};
+    if (rd.book.pdfText) { const pg = rd.book.pageOf[p.c]?.[p.b] || 1, n = rd.pages0 || pg; setPr(rd.book.id, { ...old, p: pg, pct: n > 1 ? Math.round((pg - 1) / (n - 1) * 1000) / 1000 : 1, at: Date.now() }); return; }
+    setPr(rd.book.id, { ...old, c: p.c, b: p.b, pct: Math.round(pctNow() * 1000) / 1000, at: Date.now() });
+    if (rd.book.local) return;
     // Giữ tối đa 60 sách gần nhất
     const ids = Object.keys(R); if (ids.length > 60) ids.sort((a, b) => (R[a].at || 0) - (R[b].at || 0)).slice(0, ids.length - 60).forEach(k => delete R[k]);
     save();
   }
 
   // ------------------------------------------------------------------ Đánh dấu, mục lục, cài đặt
-  const markSet = () => new Set(String(reads()[rd?.book.id]?.marks || '').split(',').filter(Boolean));
+  const markSet = () => new Set(rd?.book.pdfText ? [] : String((rd && getPr(rd.book.id)?.marks) || '').split(',').filter(Boolean));
   function toggleMark() {
     const p = topBlock(), k = `${p.c}.${p.b}`, s = markSet(); s.has(k) ? s.delete(k) : s.add(k);
-    const R = reads(); R[rd.book.id] = { ...(R[rd.book.id] || {}), marks: [...s].slice(-60).join(',') }; save();
+    setPr(rd.book.id, { ...(getPr(rd.book.id) || {}), marks: [...s].slice(-60).join(',') });
     const e = $('#rdFlow').querySelector(`[data-b="${p.b}"]`); if (e) { const m = e.querySelector('.rd-mk'); if (s.has(k) && !m) e.insertAdjacentHTML('afterbegin', '<mark class="rd-mk"></mark>'); if (!s.has(k) && m) m.remove(); }
     toast(s.has(k) ? '🔖 Đã đánh dấu trang này' : 'Đã bỏ đánh dấu'); paintProg(); if (rd.panel === 'toc') renderPanel();
   }
@@ -352,7 +403,8 @@ export function initLibrary(ctx) {
   // ------------------------------------------------------------------ Thưởng đọc
   async function startRewards() {
     const R = rd.rw, book = rd.book.id;
-    if (Online.live) {
+    if (rd.book.local) R.msg = '📱 Sách trên máy bạn · lưu tiến độ tại máy này, không tính búp sen';
+    else if (Online.live) {
       try { const r = await Online.api('library/progress?book=' + encodeURIComponent(book)); if (!rd || rd.book.id !== book) return;
         Object.assign(R, { live: true, per: r.per, min: r.min, daily: r.daily, today: r.today, rewarded: new Set(r.rewarded), capped: r.today >= r.daily }); }
       catch (e) { R.msg = e.status === 404 ? 'Sách này chưa tính búp sen trên máy chủ' : 'Mất kết nối máy chủ · đọc vẫn lưu tiến độ, chưa tính búp sen'; }

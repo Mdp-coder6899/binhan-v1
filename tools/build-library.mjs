@@ -172,6 +172,7 @@ for (const d of [pubBooks, privBooks]) { rmSync(d, { recursive: true, force: tru
 const files = new Set(readdirSync(srcDir).map(f => f.normalize('NFC')));
 const catalog = [], index = {}, report = [];
 for (const b of src.books) {
+  if (b.rights === 'removed') continue; // gỡ hẳn: không có trong danh mục, không xuất toàn văn
   const fname = String(b.file).normalize('NFC');
   const rights = ['approved', 'private'].includes(b.rights) ? b.rights : 'review', published = rights === 'approved';
   const entry = { id: b.id, group: b.group, title: b.title, author: '', rights, available: published };
@@ -199,7 +200,7 @@ for (const b of src.books) {
   catalog.push({ ...entry, title, author, language: book.language, publisher: book.publisher, /* không đưa dc:description: bộ EPUB này chỉ ghi dòng "Tạo bởi…" của người chuyển đổi */ cover: coverName, chapters: outCh.length, segments: segCount, minutes: Math.max(1, Math.round(chars / 1100)) });
   report.push(`${published ? '●' : '○'} ${b.id}: ${outCh.length} chương · ${segCount} đoạn · ${Math.round(chars / 1000)}k ký tự · mục lục ${tocOut.length}${cover ? ' · có bìa' : ''}${meta.rights ? ' · ©: ' + meta.rights.slice(0, 60) : ''}`);
 }
-const lib = { schemaVersion: 1, generated: new Date().toISOString(), segmentChars: SEG_MIN, groups: src.groups, books: catalog };
+const lib = { schemaVersion: 1, generated: new Date().toISOString(), segmentChars: SEG_MIN, groups: src.groups.filter(g => catalog.some(b => b.group === g.id)) /* nhóm chưa có sách thì ẩn */, books: catalog };
 writeFileSync(join(root, 'public', 'config', 'library.json'), JSON.stringify(lib, null, 1) + '\n');
 writeFileSync(join(root, 'server', 'library-index.js'), `// Tự sinh bởi tools/build-library.mjs — không sửa tay.\n// segs: số đoạn đọc của từng chương (mã đoạn "<chương>-<đoạn>"); published: toàn văn có trên bản công khai.\nexport const LIBRARY = ${JSON.stringify(index)};\n`);
 console.log(report.join('\n'));

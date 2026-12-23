@@ -1,577 +1,1384 @@
-// =====================================================================
-// NHÂN VẬT CHIBI 3D (người chơi, người chơi khác, xem trước trong tủ đồ)
-// Dựng hoàn toàn bằng Three.js geometry theo tham số `design` trong wardrobe.js.
-// Giữ đúng tỷ lệ, khung xương (pose / head / leftArm / rightArm) và chất liệu của nhân vật bản V1.
-//
-// Hiệu năng: mỗi phần (thân, tay trái, tay phải, đầu) được gộp thành 1 mesh cho mỗi loại chất liệu
-// bằng màu đỉnh (vertex colors) → ~15 lần vẽ cho một nhân vật; hình học được lưu đệm theo bộ đồ
-// nên nhiều người chơi mặc cùng bộ dùng chung một bản trên GPU.
-// =====================================================================
+// Bình An Tự • Nhân vật 3D
+// Hình học tham số, dùng chung bộ đệm theo trang phục và vai trò.
+// Dựng trong hệ mặt hướng +Z. Đổi sang -Z của trò chơi khi đóng gói hình học.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ITEMS, DEFAULT_EQUIP } from './catalog.js';
 import { CASUAL_HATS, BUN_COVER } from './wardrobe.js';
 
-const PI = Math.PI, V3 = THREE.Vector3;
-const Mx = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx, order = 'XYZ') =>
-  new THREE.Matrix4().compose(new V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, order)), new V3(sx, sy, sz));
-const mul = (a, b) => a.clone().multiply(b);
-
-// Hình cơ bản dùng lại (clean() luôn nhân bản trước khi biến đổi).
-const P = {
-  sph: new THREE.SphereGeometry(1, 10, 8), sphLo: new THREE.SphereGeometry(1, 8, 6), box: new THREE.BoxGeometry(1, 1, 1),
-  cyl: new THREE.CylinderGeometry(1, 1, 1, 10), disc: new THREE.CircleGeometry(1, 18)
+const {abs,cos,sin,sqrt,pow,min,max,exp,PI}=Math, tau=2*PI;
+const vec=(...p)=>new THREE.Vector3(...p), clamp=x=>max(0,min(x,1)), lerp=(a,b,t)=>a+(b-a)*t;
+const side=[-1,1], gauss=x=>exp(-x*x), curve=x=>clamp(x)**2*(3-2*clamp(x));
+const mix=(a,b,t)=>new THREE.Color(a).lerp(new THREE.Color(b),clamp(t));
+const shade=(c,s)=>new THREE.Color(c).multiplyScalar(s);
+const golden='#edb451', light='#ffe7a1', pearl='#fff1d4', skin='#ffca9c', rosy='#f29a77', rose='#ef819b', leaf='#5b9156', brown='#65382a';
+const std=(roughness,opts={})=>new THREE.MeshStandardMaterial({vertexColors:true,roughness,side:THREE.DoubleSide,...opts});
+const solid=(color,roughness)=>new THREE.MeshStandardMaterial({color,roughness});
+const SKIN=solid(skin,.69),HAIR=solid('#302021',.54),DARK=solid('#37201d',.49);
+const MAT={
+  cloth:std(.83),silk:std(.57),gold:std(.34,{metalness:.38,emissive:'#4a2607',emissiveIntensity:.2}),
+  sheer:std(.5,{transparent:true,opacity:.42,depthWrite:false}),
+  glow:std(.48,{emissive:'#ffa054',emissiveIntensity:.76}),
+  glowPink:std(.48,{emissive:'#ff8696',emissiveIntensity:.44}),
+  halo:new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.55,depthWrite:false,side:THREE.DoubleSide})
 };
-const G = {
-  cyl: (rt, rb, h, s = 12, open = false, ts = 0, tl = PI * 2) => new THREE.CylinderGeometry(rt, rb, h, s, 1, open, ts, tl),
-  tor: (r, t, rs = 6, ts = 20, arc = PI * 2) => new THREE.TorusGeometry(r, t, rs, ts, arc),
-  cone: (r, h, s = 10, open = false) => new THREE.ConeGeometry(r, h, s, 1, open),
-  lathe: (pts, s = 16) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), s)
-};
-
-function clean(geo, m) {
-  const g = geo.index ? geo.toNonIndexed() : geo.clone(); if (m) g.applyMatrix4(m);
-  for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') g.deleteAttribute(k);
-  if (!g.attributes.normal) g.computeVertexNormals();
-  if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
-  g.clearGroups(); g.morphAttributes = {}; return g;
-}
-const _c = new THREE.Color();
-function mergeColored(parts) {
-  const list = parts.map(([geo, m, c]) => { const g = clean(geo, m); _c.set(c); const n = g.attributes.position.count, a = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) { a[i * 3] = _c.r; a[i * 3 + 1] = _c.g; a[i * 3 + 2] = _c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; });
-  const out = mergeGeometries(list, false); list.forEach(g => g.dispose()); out.computeBoundingSphere(); return out;
-}
-
-// Chất liệu dùng chung cho mọi nhân vật (màu nằm ở đỉnh).
-const MAT = {
-  cloth: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, side: THREE.DoubleSide }),
-  silk: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, side: THREE.DoubleSide }),
-  gold: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .32, metalness: .55, emissive: '#4a3208', emissiveIntensity: .35 }),
-  sheer: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, transparent: true, opacity: .42, depthWrite: false, side: THREE.DoubleSide }),
-  glow: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, emissive: '#ffb055', emissiveIntensity: .75 }),
-  glowPink: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, emissive: '#ff86b8', emissiveIntensity: .5, transparent: true, opacity: .92 }),
-  halo: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .55, depthWrite: false, side: THREE.DoubleSide })
-};
-const SKIN = new THREE.MeshStandardMaterial({ color: '#f2c9a3', roughness: .7 }), HAIR = new THREE.MeshStandardMaterial({ color: '#2a1f1a', roughness: .6 });
-const DARK = new THREE.MeshStandardMaterial({ color: '#2a1d18', roughness: .5 }), SHINE = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .3 });
-const BLUSH = new THREE.MeshStandardMaterial({ color: '#f19a9a', roughness: .8 }), LIPS = new THREE.MeshStandardMaterial({ color: '#d9707f', roughness: .6 });
-export const AVATAR_MATERIALS = { ...MAT, SKIN, HAIR, DARK };
-
 // ---------------------------------------------------------------------
-// Bộ gom chi tiết: t.body / armL / armR / head, mỗi chi tiết [geometry, matrix, màu, chất liệu]
-// Tọa độ: thân và đầu theo hệ của nhóm `pose` (mặt hướng -z, chân y=0, tâm đầu y=1.38);
-// tay theo hệ của khớp vai (tay buông theo -y, bàn tay ở y=-0.57).
+// BƯỚC CHÂN, NGỒI (22/12/2026): đỉnh dưới hông mang thuộc tính `low` (0…1, mờ dần lên tới hông) và ống quần / giày mang
+// thêm `leg` (−1…1: bên × trọng số). Shader gập gối (quanh y = KNEE, phần dưới gối) rồi xoay quanh trục hông (y = LEG_H):
+//   góc hông = leg·vung + low·gập hông, góc gối = low·gập gối. Đi: chỉ vung. Ngồi quỳ / ngồi ghế: LEG_POSE.
+// Tà áo dưới hông cũng gập theo (vạt áo phủ lên đùi) và đung đưa theo chân khi bước, nên chỉ đánh dấu `low` cho thân áo,
+// pháp y (Form.lower).
+// Mỗi nhân vật có bộ vật liệu riêng (u.mats.set, cả vật liệu bóng đổ) giữ uLeg của mình — setLegSwing / setLegPose.
+// Đám đông InstancedMesh đọc (vung, hông, gối) từng người ở thuộc tính aLeg.
 // ---------------------------------------------------------------------
-class Kit {
-  constructor() { this.t = { body: [], armL: [], armR: [], head: [] }; }
-  add(t, cls, geo, m, c) { this.t[t].push([geo, m || new THREE.Matrix4(), c, cls]); return this; }
-  b(cls, geo, m, c) { return this.add('body', cls, geo, m, c); }
-  h(cls, geo, m, c) { return this.add('head', cls, geo, m, c); }
-  arms(cls, geo, m, c) { this.add('armL', cls, geo, m, c); return this.add('armR', cls, geo, m, c); }
-  build() {
-    const out = {};
-    for (const [t, parts] of Object.entries(this.t)) {
-      const by = new Map(); for (const p of parts) { if (!by.has(p[3])) by.set(p[3], []); by.get(p[3]).push(p); }
-      out[t] = [...by.entries()].map(([cls, ps]) => ({ cls, geo: mergeColored(ps) }));
+const LEG_H=.52,LEG_TOP=.6,LEG_FADE=.12,KNEE=.29,KNEE_Z=.055,ANKLE=.1,LEGGED=['cloth','silk','gold','sheer','glow','glowPink'];
+const lowW=y=>curve((LEG_TOP-y)/LEG_FADE),f3=x=>x.toFixed(3);
+const GLSL_LEG=`attribute float leg;
+attribute float low;
+uniform vec3 uLeg;
+#ifdef USE_INSTANCING
+attribute vec3 aLeg;
+#endif
+vec3 baAng(){
+#ifdef USE_INSTANCING
+vec3 L=aLeg;
+#else
+vec3 L=uLeg;
+#endif
+float isLeg=step(.001,abs(leg)),back=smoothstep(1.8,2.6,L.z);
+float f=mix(mix(1.,1.-smoothstep(-.06,.06,position.z),back),1.,isLeg);
+float kw=low*(1.-smoothstep(${f3(KNEE-.05)},${f3(KNEE+.05)},position.y));
+float aw=isLeg*low*(1.-smoothstep(${f3(ANKLE-.03)},${f3(ANKLE+.05)},position.y));
+float robe=(1.-isLeg)*low*sign(position.x)*smoothstep(0.,.07,abs(position.x))*.75; // tà áo đung đưa theo chân cùng bên: chân không đâm xuyên gấu áo
+return vec3((leg+robe)*L.x+low*L.y*f,kw*mix(min(L.z,L.y),L.z,isLeg)*f,aw*max(0.,L.z-1.6)*.9);}
+vec3 baRot(vec3 p,float a,vec2 c){float cs=cos(a),sn=sin(a);vec2 d=p.yz-c;return vec3(p.x,c.x+d.x*cs-d.y*sn,c.y+d.x*sn+d.y*cs);}
+vec3 baPose(vec3 p,vec3 a){p=baRot(p,-a.z,vec2(${f3(ANKLE)},0.));p=baRot(p,-a.y,vec2(${f3(KNEE)},${f3(KNEE_Z)}*abs(a.y)/3.1416));return baRot(p,a.x,vec2(${f3(LEG_H)},0.));}`;
+function legify(m,uni){
+  m.onBeforeCompile=sh=>{sh.uniforms.uLeg=uni;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n'+GLSL_LEG)
+      .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n{vec3 a=baAng();objectNormal=baRot(baRot(baRot(objectNormal,-a.z,vec2(0.)),-a.y,vec2(0.)),a.x,vec2(0.));}')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=baPose(transformed,baAng());')
+      // Không tự đổ bóng lên chính mình (22/12/2026): tay vung đổ bóng răng cưa lên lưng/vai, "bò" theo từng khung → áo nháy, rõ trên điện thoại.
+      // Dời điểm tra bóng ~60 cm về phía mặt trời (bóng trực giao, gần 5 – xa 240 m → 1 m ≈ .0043): bỏ qua bóng đầu/tay/tóc của chính nhân vật, vẫn nhận bóng mái hiên, cây.
+      .replace('#include <shadowmap_vertex>','#include <shadowmap_vertex>\n#if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0\nvDirectionalShadowCoord[0].z-=.0026;\n#endif')};
+  m.customProgramCacheKey=()=>'ba-leg3';return m}
+const legUni=()=>({value:new THREE.Vector3()});
+for(const k of LEGGED)legify(MAT[k],legUni());
+const depthMat=uni=>legify(new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}),uni);
+/** Vật liệu bóng đổ cho đám đông InstancedMesh (đọc aLeg). */
+export const LEG_DEPTH=depthMat(legUni());
+let ACTIVE=null; // bộ vật liệu của nhân vật đang dựng (meshes() dùng thay MAT)
+const matSet=uni=>({...Object.fromEntries(Object.keys(MAT).map(k=>[k,LEGGED.includes(k)?legify(MAT[k].clone(),uni):MAT[k]])),depth:depthMat(uni)});
+/** Dáng ngồi: [gập hông, gập gối] (radian). kneel = ngồi quỳ trên bồ đoàn / mặt đất, chair = ngồi ghế / thuyền. */
+export const LEG_POSE={kneel:[1.5,2.95],chair:[1.42,1.5]};
+/** Góc bước chân (radian, + = chân phải ra trước). 0 khi đứng / ngồi. */
+export function setLegSwing(ch,a){const u=ch.userData;if(u.legU)u.legU.value.x=a}
+/** Gập hông / gối (0, 0 = đứng). */
+export function setLegPose(ch,hip,knee){const u=ch.userData;if(u.legU){u.legU.value.y=hip;u.legU.value.z=knee}}
+// Bản CPU của baPose (chỉ toạ độ y) để biết nhân vật hạ thấp bao nhiêu khi ngồi.
+const sstep=(a,b,x)=>curve((x-a)/(b-a)),rotYZ=(y,z,a,cy,cz)=>{const dy=y-cy,dz=z-cz;return [cy+dy*cos(a)-dz*sin(a),cz+dy*sin(a)+dz*cos(a)]};
+function posedY(y,z,lg,lo,hip,knee){
+  const isLeg=abs(lg)>.001?1:0,back=sstep(1.8,2.6,knee),f=isLeg?1:lerp(1,1-sstep(-.06,.06,z),back);
+  const kA=lo*(1-sstep(KNEE-.05,KNEE+.05,y))*(isLeg?knee:min(knee,hip))*f,hA=lo*hip*f,aA=isLeg*lo*(1-sstep(ANKLE-.03,ANKLE+.05,y))*max(0,knee-1.6)*.9;
+  let p=rotYZ(y,z,-aA,ANKLE,0);p=rotYZ(p[0],p[1],-kA,KNEE,KNEE_Z*abs(kA)/PI);return rotYZ(p[0],p[1],hA,LEG_H,0)[0];
+}
+function extentsOf(geoms,hip,knee){
+  let floor=Infinity,seat=Infinity;
+  for(const g of geoms){const P=g.attributes.position,Lo=g.attributes.low,Lg=g.attributes.leg;if(!Lo)continue;
+    for(let i=0;i<P.count;i++){const lo=Lo.getX(i),lg=Lg?Lg.getX(i):0;if(lo<=0||abs(lg)<=.001)continue;const y=P.getY(i),yy=posedY(y,P.getZ(i),lg,lo,hip,knee); // chỉ tính ống quần / giày: tà áo được phép lọt xuống sàn
+      if(yy<floor)floor=yy;if(lo>.5&&y>KNEE+.06&&yy<seat)seat=yy}}
+  return {floor:isFinite(floor)?floor:0,seat:isFinite(seat)?seat:LEG_H-.08};
+}
+const extCache=new Map();
+/** Ở dáng (hip, knee): floor = điểm thấp nhất của thân dưới (chạm bồ đoàn / đất), seat = mặt dưới đùi (chạm mặt ghế). */
+export function legPoseExtents(ch,hip,knee){
+  const u=ch.userData,k=(u.look.npc||u.look.dress)+'|'+(u.look.kh||'')+'|'+hip+'|'+knee;
+  if(!extCache.has(k)){const gs=[];for(const grp of [u.dress,u.khoacG])grp.traverse(o=>{if(o.isMesh)gs.push(o.geometry)});extCache.set(k,extentsOf(gs,hip,knee))}
+  return extCache.get(k);
+}
+export const AVATAR_MATERIALS={...MAT,SKIN,HAIR,DARK};
+// Độ mịn lưới (22/12/2026): chỉ giảm số đoạn VÒNG QUANH của các khối tròn / dải cong / áo (tham số liên tục, không đổi dáng),
+// để nhiều người chơi cùng cảnh vẫn mượt trên điện thoại. 1 = độ mịn gốc của bản thiết kế.
+let DETAIL=.6;const lod=(n,lo=6)=>n<=lo?n:max(lo,Math.round(n*DETAIL));
+const cache=new Map();
+function cached(key,fn){key+='@'+DETAIL;if(!cache.has(key))cache.set(key,fn());return cache.get(key)}
+function clear(g){g.clear()}
+const group=parent=>{const g=new THREE.Group();parent?.add(g);return g};
+const tr=(x=0,y=0,z=0,rx=0,ry=0,rz=0)=>new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')).setPosition(x,y,z);
+const tf=(m,p)=>vec(...p).applyMatrix4(m).toArray();
+// Các bề mặt dùng chung đỉnh ở đường nối. Giữ pháp tuyến mượt khi nhìn sát.
+// Mỗi nhóm vật liệu chỉ tạo một lệnh vẽ ở mỗi khớp.
+class Form {
+  constructor(){this.parts=new Map();this.matrix=tr();this.leg=null;this.lower=false} // lower: thân áo — tà dưới hông gập theo khi ngồi
+  // Trong fn, mọi đỉnh mang trọng số chân (dấu = bên chân trong hệ trò chơi, x<0 là trái), mờ dần lên tới hông.
+  legs(side,fn){const old=this.leg;this.leg=(x,y)=>side*curve((LEG_TOP-y)/LEG_FADE);fn();this.leg=old}
+  local(m,fn){const old=this.matrix;this.matrix=old.clone().multiply(m);fn();this.matrix=old}
+  patch(n,h,point,color,wrap=false,mat='cloth',reverse=false){
+    if(!this.parts.has(mat))this.parts.set(mat,{pos:[],rgb:[],idx:[],leg:[],low:[]});
+    const {pos,rgb,idx,leg,low}=this.parts.get(mat),base=pos.length/3,span=wrap?n:n+1;
+    const fixed=typeof color!=='function'?new THREE.Color(color):null, v=vec();
+    for(let j=0;j<=h;j++)for(let i=0;i<span;i++){
+      const u=i/n,t=j/h,p=point(u,t),c=fixed||new THREE.Color(color(u,t,p));
+      v.fromArray(p).applyMatrix4(this.matrix);
+      pos.push(-v.x,v.y,-v.z); rgb.push(clamp(c.r),clamp(c.g),clamp(c.b)); leg.push(this.leg?this.leg(-v.x,v.y,-v.z):0); low.push(this.leg||this.lower?lowW(v.y):0);
+      if(j<h&&i<n){
+        const a=base+j*span+i,b=base+j*span+(i+1)%span,d=a+span,e=b+span;
+        if(reverse)idx.push(a,d,b,d,e,b);else idx.push(a,b,d,d,b,e);
+      }
     }
+  }
+  build(){
+    const out=[];
+    for(const [cls,{pos,rgb,idx,leg,low}] of this.parts){
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+      const lw=new Float32Array(pos.length/3);lw.set(leg.slice(0,lw.length));geo.setAttribute('leg',new THREE.BufferAttribute(lw,1));
+      const lo=new Float32Array(pos.length/3);lo.set(low.slice(0,lo.length));geo.setAttribute('low',new THREE.BufferAttribute(lo,1));
+      geo.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));
+      geo.setIndex(idx);geo.computeVertexNormals();
+      const normals=geo.attributes.normal;
+      for(let i=0;i<normals.count;i++)if(!normals.getX(i)&&!normals.getY(i)&&!normals.getZ(i))normals.setXYZ(i,0,1,0);
+      geo.computeBoundingSphere();out.push({cls,geo});
+    }
+    this.parts.clear();
     return out;
   }
 }
-
-// Bán kính bề mặt áo theo chiều cao (hồ sơ tiện [[r,y]...]).
-function radiusAt(profile, y) {
-  const p = profile.filter(q => q[0] > 0).sort((a, b) => a[1] - b[1]);
-  if (y <= p[0][1]) return p[0][0];
-  for (let i = 1; i < p.length; i++) if (y <= p[i][1]) { const a = p[i - 1], b = p[i], t = (y - a[1]) / (b[1] - a[1] || 1); return a[0] + (b[0] - a[0]) * t; }
-  return p[p.length - 1][0];
+function meshes(list,p,cast=true){
+  return list.map(({cls,geo})=>{
+    const m=new THREE.Mesh(geo,(ACTIVE&&ACTIVE[cls])||MAT[cls]);m.name=cls;if(ACTIVE)m.customDepthMaterial=ACTIVE.depth;m.castShadow=cast&&cls!=='halo';m.receiveShadow=cls!=='halo';p.add(m);return m;
+  });
 }
-// Điểm trên mặt áo: ang = 0 là chính diện (-z), dương sang phải nhân vật (+x).
-const surfPt = (r, y, ang, lift = .014) => new V3(Math.sin(ang) * (r + lift), y, -Math.cos(ang) * (r + lift));
-// Ma trận đặt một họa tiết phẳng (mặt +z) áp lên bề mặt, hướng ra ngoài.
-const onSurf = (r, y, ang, s = 1, rz = 0, lift = .014) => { const p = surfPt(r, y, ang, lift); return Mx(p.x, p.y, p.z, 0, PI - ang, rz, s, s, s, 'YXZ'); };
-const front = (prof, x, y, lift = .014) => { const r = radiusAt(prof, y) + lift; return new V3(x, y, -Math.sqrt(Math.max(1e-4, r * r - x * x))); };
-const backPt = (prof, x, y, lift = .014) => { const r = radiusAt(prof, y) + lift; return new V3(x, y, Math.sqrt(Math.max(1e-4, r * r - x * x))); };
-// Ma trận cho một dải (hộp mỏng) nối hai điểm, mặt dẹt hướng ra ngoài thân.
-function stripM(p1, p2, w, th = .02) {
-  const up = new V3().subVectors(p2, p1), len = up.length(); up.normalize();
-  const mid = new V3().addVectors(p1, p2).multiplyScalar(.5), out = new V3(mid.x, 0, mid.z).normalize();
-  const right = new V3().crossVectors(up, out).normalize(), o2 = new V3().crossVectors(right, up).normalize();
-  const m = new THREE.Matrix4().makeBasis(right, up, o2); m.scale(new V3(w, len, th)); m.setPosition(mid); return m;
+function oval(F,p,r,c,mat='cloth',rot=null,n=14,h=9){
+  const [x,y,z]=p,[a,b,d]=typeof r==='number'?[r,r,r]:r;n=lod(n);h=lod(h,4);
+  const create=()=>F.patch(n,h,(u,t)=>{
+    const v=(t-.5)*(PI-.002),q=cos(v);
+    return [x+a*q*sin(tau*u),y+b*sin(v),z+d*q*cos(tau*u)];
+  },c,true,mat);
+  if(rot)F.local(tr(x,y,z,...rot).multiply(tr(-x,-y,-z)),create);else create();
 }
-const strip = (K, t, cls, p1, p2, w, c, th) => K.add(t, cls, P.box, stripM(p1, p2, w, th), c);
-// Dải bám mặt cong: chia thành n đoạn, mỗi điểm chiếu lại lên bề mặt áo (trước hoặc sau).
-function band(K, t, cls, prof, pt, x1, y1, x2, y2, w, c, lift = .02, th = .02, n = 7) {
-  let prev = pt(prof, x1, y1, lift);
-  for (let i = 1; i <= n; i++) { const k = i / n, p = pt(prof, x1 + (x2 - x1) * k, y1 + (y2 - y1) * k, lift); const ext = new V3().subVectors(p, prev).multiplyScalar(.08); strip(K, t, cls, prev.clone().sub(ext), p.clone().add(ext), w, c, th); prev = p; }
+const bead=(F,p,r,c=golden,mat='gold')=>oval(F,p,r,c,mat,null,10,7);
+// Nội suy bậc ba cho đường may và các mặt cắt.
+function spline(rows,t){
+  const n=rows.length-1,u=clamp(t)*n,i=min(n-1,Math.floor(u)),f=u-i;
+  const a=rows[max(0,i-1)],b=rows[i],c=rows[i+1],d=rows[min(n,i+2)];
+  if(!i&&f===0)return b.slice();
+  return b.map((v,k)=>v+.5*f*((c[k]-a[k])+f*((2*a[k]-5*v+4*c[k]-d[k])+f*(3*(v-c[k])+d[k]-a[k]))));
 }
-// Hoa phẳng (mai, sim...): n cánh quanh nhụy, áp theo ma trận M.
-function flower(K, t, cls, M, size, petal, center, n = 5) {
-  for (let i = 0; i < n; i++) { const a = i / n * PI * 2; K.add(t, cls, P.sphLo, mul(M, Mx(Math.sin(a) * size * .5, Math.cos(a) * size * .5, 0, 0, 0, -a, size * .3, size * .52, size * .1)), petal); }
-  K.add(t, cls, P.sphLo, mul(M, Mx(0, 0, size * .06, 0, 0, 0, size * .22, size * .22, size * .1)), center);
+function profile(rows,y){
+  let i=0;
+  while(i<rows.length-2 && y>rows[i+1][0])i++;
+  const a=rows[max(0,i-1)],b=rows[i],c=rows[i+1],d=rows[min(rows.length-1,i+2)];
+  const dy=c[0]-b[0],u=clamp((y-b[0])/dy);
+  return b.slice(1).map((x,j)=>{
+    const k=j+1,m=dy*(c[k]-a[k])/(c[0]-a[0]),n=dy*(d[k]-b[k])/(d[0]-b[0]);
+    return lerp(x,c[k],curve(u))+u*(1-u)*((1-u)*m-u*n);
+  });
 }
-// Sen phẳng (thêu trên áo): cánh nhọn xòe hình quạt + đài.
-function lotusFlat(K, t, cls, M, size, outer, inner, center) {
-  const fan = (n, spread, len, wid, c, z) => { for (let i = 0; i < n; i++) { const a = -spread / 2 + spread * i / (n - 1); K.add(t, cls, P.sphLo, mul(M, Mx(Math.sin(a) * len * .55, Math.cos(a) * len * .55, z, 0, 0, -a, wid, len * .55, size * .07)), c); } };
-  fan(5, 2.3, size, size * .17, outer, 0); fan(3, 1.1, size * .8, size * .16, inner, size * .03);
-  K.add(t, cls, P.sphLo, mul(M, Mx(0, -size * .08, size * .05, 0, 0, 0, size * .32, size * .12, size * .08)), center);
+// Mặt cắt gồm cao độ, hai bán trục, độ dời trước và độ dời ngang.
+function lathe(F,rows,color,mat='cloth',n=28,h=0,warp=null){
+  const a=rows[0][0],b=rows[rows.length-1][0];h=lod(h,4);
+  const path=Array.from({length:(h||rows.length-1)+1},(_,i)=>h?[lerp(a,b,i/h),...profile(rows,lerp(a,b,i/h))]:rows[i]);
+  F.patch(lod(n),path.length-1,(u,v)=>{
+    const [y,w,d=w,z=0,x=0]=path[Math.round(v*(path.length-1))],angle=u*tau;
+    const p=[x+w*sin(angle),y,z+d*cos(angle)];return warp?warp(p,angle,v):p;
+  },color,true,mat);
 }
-// Sen nổi 3D (cầm tay, cánh sen bay): cánh hướng lên quanh trục y.
-function lotusCup(K, t, cls, M, size, outer, inner, center) {
-  for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; K.add(t, cls, P.sphLo, mul(M, Mx(Math.sin(a) * size * .42, size * .35, Math.cos(a) * size * .42, .75, a, 0, size * .2, size * .48, size * .08, 'YXZ')), outer); }
-  for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2 + .3; K.add(t, cls, P.sphLo, mul(M, Mx(Math.sin(a) * size * .2, size * .42, Math.cos(a) * size * .2, .35, a, 0, size * .16, size * .4, size * .07, 'YXZ')), inner); }
-  K.add(t, cls, P.sphLo, mul(M, Mx(0, size * .3, 0, 0, 0, 0, size * .17, size * .1, size * .17)), center);
+// Dải ôm theo đường cong với hai bán trục điều khiển độ rộng và chiều dày.
+function sweep(F,pts,r,c,mat='cloth',n=8,h=0,ref=[0,0,1]){
+  const count=lod(h||max(3,3*(pts.length-1)),3), path=Array.from({length:count+1},(_,i)=>spline(pts,i/count));
+  let last=null;
+  const frame=path.map(([x,y,z,w=r,d=w],i)=>{
+    const Y=vec(...path[min(i+1,count)].slice(0,3)).sub(vec(...path[max(i-1,0)].slice(0,3))).normalize();
+    const X=Y.clone().cross(vec(...ref));if(X.lengthSq()<.00001)X.copy(last||vec(1,0,0));
+    if(last&&X.dot(last)<0)X.negate();
+    X.normalize();last=X;const Z=X.clone().cross(Y).normalize();
+    return [vec(x,y,z),X.multiplyScalar(max(.00005,w)),Z.multiplyScalar(max(.00005,d))];
+  });
+  F.patch(lod(n,5),count,(u,v)=>{
+    const [P,A,B]=frame[Math.round(v*count)];
+    return P.clone().addScaledVector(A,sin(tau*u)).addScaledVector(B,cos(tau*u)).toArray();
+  },c,true,mat);
 }
-const arc = (K, t, cls, M, r, th, c, a = PI * 1.3) => K.add(t, cls, G.tor(r, th, 4, 12, a), M, c);
-
-// ---------------------------------------------------------------------
-// TÓC & GƯƠNG MẶT
-// ---------------------------------------------------------------------
-const HAIR_CAP = [new THREE.SphereGeometry(.43, 18, 10, 0, PI * 2, 0, PI * .56), Mx(0, 1.4, .02, .38, 0, 0)];
-const HAIR_BACK = [new THREE.SphereGeometry(.3, 12, 8), Mx(0, 1.63, -.27, -.5, 0, 0, 1, .42, .5)];
-function hairParts(style, H = '#2a1f1a') {
-  const hair = [], bun = [];
-  if (style === 'female') {
-    hair.push([...HAIR_CAP, H], [new THREE.SphereGeometry(.44, 16, 10, 0, PI * 2, 0, PI * .6), Mx(0, 1.39, .05, .62, 0, 0, 1, 1, 1.02), H]);
-    // Mái thưa trên trán, hai lọn tóc mai, tóc dài phía sau chạm vai.
-    for (const [x, rz, s] of [[-.2, .55, 1], [-.06, .15, 1.1], [.09, -.2, 1], [.22, -.6, .9]]) hair.push([P.sph, Mx(x, 1.6, -.32, .5, 0, rz, .11 * s, .09, .065), H]);
-    for (const sx of [-1, 1]) hair.push([P.sph, Mx(sx * .37, 1.24, -.1, 0, 0, sx * .12, .085, .26, .1), H]);
-    hair.push([P.sph, Mx(0, 1.22, .2, -.15, 0, 0, .38, .42, .2), H]);
-    bun.push([new THREE.SphereGeometry(.16, 12, 8), Mx(0, 1.85, .15), H], [G.tor(.1, .035, 6, 14), Mx(0, 1.76, .14, PI / 2, 0, 0), H]);
-  } else if (style === 'short') {
-    hair.push([...HAIR_CAP, H], [P.sph, Mx(-.1, 1.66, -.3, .55, 0, .3, .2, .09, .1), H], [P.sph, Mx(.12, 1.67, -.29, .55, 0, -.25, .16, .08, .09), H]);
-  } else {
-    hair.push([...HAIR_CAP, H], [...HAIR_BACK, H]);
-    bun.push([new THREE.SphereGeometry(.17, 12, 8), Mx(0, 1.86, .14), H]);
-    if (style === 'bunPin') bun.push([P.cyl, Mx(0, 1.88, .14, 0, 0, PI / 2 - .25, .014, .5, .014), '#9a6a3a'], [P.sph, Mx(.24, 1.94, .14, 0, 0, 0, .03), '#c9a45c']);
-  }
-  return { hair, bun };
+const line=(F,p,q,r,c,mat='cloth',n=8)=>sweep(F,[p,q],r,c,mat,n,1,abs(p[2]-q[2])>abs(p[1]-q[1])+abs(p[0]-q[0])?[0,1,0]:[0,0,1]);
+function ring(F,p,rx,ry,t,c,mat='gold',hor=false,n=32){
+  F.patch(lod(n),6,(u,v)=>{const a=u*tau,b=v*tau,x=(rx+t*cos(b))*sin(a),y=(ry+t*cos(b))*cos(a),z=t*sin(b);
+    return [p[0]+x,p[1]+(hor?z:y),p[2]+(hor?y:z)]
+  },c,true,mat,!hor);
 }
-const hairCache = new Map();
-function hairGeo(style, color) {
-  const key = color ? `${style}|${color}` : style; // màu khác mặc định (tóc bạc của nhân vật phụ) lưu đệm riêng
-  if (!hairCache.has(key)) { const { hair, bun } = hairParts(style, color); hairCache.set(key, { hair: mergeColored(hair), bun: bun.length ? mergeColored(bun) : null }); }
-  return hairCache.get(key);
+function panel(F,vs,c,mat='cloth'){
+  const mid=vs[0].map((_,k)=>vs.reduce((s,p)=>s+p[k],0)/vs.length);
+  F.patch(vs.length,1,(u,v)=>v?mid:vs[Math.round(u*vs.length)],c,true,mat);
 }
-const BASE = (() => {
-  const merge = list => { const gs = list.map(([g, m]) => clean(g, m)); const o = mergeGeometries(gs, false); gs.forEach(g => g.dispose()); return o; };
-  const eye = new THREE.SphereGeometry(.055, 8, 6);
-  return {
-    head: merge([[new THREE.SphereGeometry(.4, 18, 14), Mx(0, 1.38, 0)], [new THREE.SphereGeometry(.07, 8, 6), Mx(-.39, 1.36, 0, 0, 0, 0, 1, 1.4, .8)], [new THREE.SphereGeometry(.07, 8, 6), Mx(.39, 1.36, 0, 0, 0, 0, 1, 1.4, .8)]]),
-    faceM: merge([[eye, Mx(-.14, 1.37, -.362, 0, 0, 0, 1, 1.3, .6)], [eye, Mx(.14, 1.37, -.362, 0, 0, 0, 1, 1.3, .6)], [P.box, Mx(0, 1.22, -.358, 0, 0, 0, .09, .022, .03)], [P.box, Mx(-.14, 1.47, -.355, 0, 0, .12, .11, .025, .03)], [P.box, Mx(.14, 1.47, -.355, 0, 0, -.12, .11, .025, .03)]]),
-    // Nữ: mắt có hàng mi, chân mày mảnh cong, môi hồng.
-    faceF: merge([[eye, Mx(-.14, 1.37, -.362, 0, 0, 0, 1.05, 1.35, .6)], [eye, Mx(.14, 1.37, -.362, 0, 0, 0, 1.05, 1.35, .6)], [P.box, Mx(-.2, 1.415, -.345, 0, -.3, .55, .05, .014, .02)], [P.box, Mx(.2, 1.415, -.345, 0, .3, -.55, .05, .014, .02)], [P.box, Mx(-.14, 1.48, -.352, 0, 0, .18, .1, .014, .02)], [P.box, Mx(.14, 1.48, -.352, 0, 0, -.18, .1, .014, .02)]]),
-    lips: merge([[P.sph, Mx(0, 1.225, -.37, 0, 0, 0, .035, .016, .015)]]),
-    shine: merge([[new THREE.SphereGeometry(.018, 6, 4), Mx(-.125, 1.395, -.392)], [new THREE.SphereGeometry(.018, 6, 4), Mx(.155, 1.395, -.392)]]),
-    blush: merge([[P.sph, Mx(-.23, 1.28, -.31, 0, -.5, 0, .075, .04, .025)], [P.sph, Mx(.23, 1.28, -.31, 0, .5, 0, .075, .04, .025)]]),
-    hand: (() => { const g = new THREE.SphereGeometry(.088, 10, 8); g.translate(0, -.57, 0); return g; })()
+function petal(F,p,w,h,angle,c,edge=null,mat='silk'){
+  const [x,y,z]=p,ca=cos(angle),sa=sin(angle);
+  const point=(u,v)=>{
+    const a=(2*u-1)*w*pow(max(0,sin(PI*v)),.77),b=h*v;
+    return [x+ca*a+sa*b,y+ca*b-sa*a,z+h*.11*sin(PI*v)*(1-.55*(2*u-1)**2)];
   };
-})();
-
-// ---------------------------------------------------------------------
-// TRANG PHỤC
-// ---------------------------------------------------------------------
-const ROBE = [[0, .1], [.42, .1], [.46, .17], [.41, .4], [.34, .66], [.28, .86], [.2, .99], [0, 1.03]];
-const shoes = (K, c, cls = 'cloth', sx = 1) => { for (const s of [-1, 1]) K.b(cls, P.sph, Mx(s * .15, .07, -.3, 0, 0, 0, .12 * sx, .072, .18), c); };
-const sleeve = (K, cls, rt, rb, len, c, open = true) => { const g = G.cyl(rt, rb, len, 12, open); K.arms(cls, g, Mx(0, -len / 2, 0), c); };
-const cuff = (K, cls, r, y, c, t = .032) => K.arms(cls, G.tor(r, t, 6, 16), Mx(0, y, 0, PI / 2, 0, 0), c);
-// Thân và tay trên: hai ống quần + phần hông.
-function trousers(K, c, rTop = .13, rBot = .12, top = .55, cls = 'cloth', hip = .33) { for (const s of [-1, 1]) K.b(cls, G.cyl(rTop, rBot, top - .08, 12), Mx(s * .135, (top + .08) / 2, 0), c); K.b(cls, G.lathe([[0, top - .06], [hip - .03, top - .06], [hip, top + .02], [0, top + .05]], 16), null, c); }
-
-const STYLES = {
-  // Áo tràng (bản V1): màu lấy từ món "Màu áo tràng" đang dùng.
-  coban(K, d, ao) {
-    const robe = ao.color, trim = ao.trim;
-    K.b('cloth', G.lathe(ROBE), null, robe);
-    for (const [g, m] of [[G.cyl(.36, .37, .1, 16), Mx(0, .58, 0)], [P.sphLo, Mx(0, .58, -.37, 0, 0, 0, .065)], [P.box, Mx(-.04, .46, -.41, 0, 0, .15, .06, .2, .03)], [P.box, Mx(.04, .46, -.41, 0, 0, -.15, .06, .2, .03)],
-      [G.tor(.17, .045, 6, 16), Mx(0, 1.0, 0, PI / 2, 0, 0)], [P.box, Mx(-.075, .84, -.29, .29, 0, .45, .05, .36, .035)], [P.box, Mx(.075, .84, -.29, .29, 0, -.45, .05, .36, .035)], [G.tor(.455, .03, 6, 24), Mx(0, .14, 0, PI / 2, 0, 0)]]) K.b('cloth', g, m, trim);
-    shoes(K, '#2a1d18');
-    sleeve(K, 'cloth', .095, .165, .5, robe, false); cuff(K, 'cloth', .157, -.48, trim);
-    if (d.pin === 'flower') flower(K, 'head', 'silk', Mx(-.3, 1.66, -.2, -.2, -.9, 0), .1, d.c.pin, '#f7d77a', 5);
-  },
-  // Nhân viên phụng sự: áo cổ trụ sáng màu, bảng tên nhỏ và quần suông kín đáo.
-  staff(K, d) {
-    const c = d.c, SH = [[0, .52], [.33, .52], [.345, .6], [.32, .78], [.27, .92], [.18, 1.0], [0, 1.03]];
-    K.b('silk', G.lathe(SH), null, c.shirt); trousers(K, c.pants, .135, .125, .52);
-    K.b('gold', G.tor(.338, .018, 6, 24), Mx(0, .54, 0, PI / 2, 0, 0), c.accent);
-    for (const s of [-1, 1]) K.b('silk', P.box, Mx(s * .065, .985, -.16, -.45, 0, s * .24, .085, .045, .018), c.trim);
-    strip(K, 'body', 'silk', front(SH, 0, .94, .025), front(SH, 0, .62, .025), .018, c.trim, .008);
-    const bp = front(SH, -.17, .8, .025);
-    K.b('cloth', P.box, Mx(bp.x, bp.y, bp.z, -.22, .45, 0, .08, .09, .012), '#f8f5ec');
-    K.b('cloth', P.box, Mx(bp.x, bp.y + .025, bp.z - .004, -.22, .45, 0, .082, .022, .012), c.badge);
-    shoes(K, c.shoe, 'gold', .95); sleeve(K, 'silk', .085, .11, .5, c.shirt, false); cuff(K, 'silk', .105, -.48, c.trim, .018);
-    if (d.gender === 'nu' && d.pin === 'flower') flower(K, 'head', 'silk', Mx(-.3, 1.66, -.2, -.2, -.9, 0), .095, c.accent, '#e8d39a', 5);
-  },
-  // Cán bộ đón khách: đồng phục xanh than, cổ sáng, vạch vai và thẻ trung tính.
-  airport(K, d) {
-    const c = d.c, SH = [[0, .52], [.33, .52], [.345, .6], [.32, .78], [.27, .92], [.18, 1.0], [0, 1.03]];
-    K.b('silk', G.lathe(SH), null, c.shirt); trousers(K, c.pants, .135, .125, .52);
-    for (const s of [-1, 1]) {
-      const a = front(SH, s * .16, .96, .024), b = front(SH, s * .23, .55, .03);
-      strip(K, 'body', 'silk', a, b, .09, c.jacket, .012);
-      const shoulder = front(SH, s * .23, .94, .03);
-      K.b('gold', P.box, Mx(shoulder.x, shoulder.y, shoulder.z, 0, 0, s * .08, .09, .025, .025), c.trim);
-      K.b('gold', P.sphLo, Mx(s * .11, .68, -.29, 0, 0, 0, .018), c.trim);
-    }
-    for (const s of [-1, 1]) K.b('silk', P.box, Mx(s * .065, .985, -.16, -.45, 0, s * .24, .085, .045, .018), c.shirt);
-    if (d.gender === 'nu') {
-      K.b('silk', P.box, Mx(0, .91, -.205, 0, 0, 0, .09, .06, .018), c.accent);
-      K.b('gold', P.sphLo, Mx(0, .91, -.23, 0, 0, 0, .025), c.trim);
-    } else {
-      K.b('silk', P.box, Mx(0, .955, -.19, -.3, 0, 0, .045, .045, .022), c.accent);
-      strip(K, 'body', 'silk', front(SH, 0, .93, .025), front(SH, 0, .68, .025), .055, c.accent, .01);
-    }
-    const bp = front(SH, -.17, .8, .03);
-    K.b('cloth', P.box, Mx(bp.x, bp.y, bp.z, -.2, .45, 0, .08, .09, .012), c.badge);
-    K.b('gold', P.box, Mx(bp.x, bp.y + .025, bp.z - .004, -.2, .45, 0, .08, .018, .012), c.trim);
-    if (d.gender === 'nu' && d.pin === 'flower') flower(K, 'head', 'silk', Mx(-.3, 1.66, -.2, -.2, -.9, 0), .085, c.accent, '#e8d39a', 5);
-    shoes(K, c.shoe, 'gold', .95); sleeve(K, 'silk', .085, .11, .5, c.jacket, false); cuff(K, 'silk', .105, -.48, c.trim, .018);
-  },
-  // Quản lý: vest may gọn, ve áo mảnh, sơ mi sáng và điểm sen nhỏ.
-  boss(K, d) {
-    const c = d.c, SH = [[0, .52], [.33, .52], [.345, .6], [.32, .78], [.27, .92], [.18, 1.0], [0, 1.03]];
-    K.b('silk', G.lathe(SH), null, c.shirt); trousers(K, c.pants, .135, .125, .52);
-    for (const s of [-1, 1]) {
-      const outerA = front(SH, s * .15, .98, .028), outerB = front(SH, s * .22, .55, .03);
-      strip(K, 'body', 'silk', outerA, outerB, .095, c.coat, .015);
-      const lapelA = front(SH, s * .11, .99, .04), lapelB = front(SH, s * .035, .73, .04);
-      strip(K, 'body', 'silk', lapelA, lapelB, .055, c.lapel, .012);
-      K.b('gold', P.sphLo, Mx(s * .17, .66, -.29, 0, 0, 0, .018), c.badge);
-    }
-    for (const s of [-1, 1]) K.b('silk', P.box, Mx(s * .065, .985, -.16, -.45, 0, s * .24, .085, .045, .018), c.shirt);
-    if (d.gender === 'nu') {
-      K.b('silk', P.box, Mx(0, .92, -.205, 0, 0, 0, .08, .055, .018), c.tie);
-      K.b('gold', P.sphLo, Mx(0, .92, -.23, 0, 0, 0, .025), c.badge);
-    } else {
-      K.b('silk', P.box, Mx(0, .955, -.19, -.3, 0, 0, .045, .045, .022), c.tie);
-      strip(K, 'body', 'silk', front(SH, 0, .93, .035), front(SH, 0, .67, .035), .055, c.tie, .01);
-    }
-    shoes(K, c.shoe, 'gold', .95); sleeve(K, 'silk', .085, .11, .5, c.coat, false); cuff(K, 'silk', .105, -.48, c.lapel, .018);
-  },
-  // Áo tu sĩ: giao lĩnh, tay rộng, cà sa vắt vai trái.
-  tusi(K, d) {
-    const c = d.c, PR = [[0, .07], [.47, .07], [.5, .15], [.44, .42], [.36, .68], [.29, .88], [.21, .99], [0, 1.03]];
-    K.b('cloth', G.lathe(PR), null, c.robe);
-    K.b('cloth', G.tor(.16, .04, 6, 16), Mx(0, 1.0, 0, PI / 2, 0, 0), c.inner);
-    band(K, 'body', 'cloth', PR, front, -.13, .98, .17, .6, .07, c.inner, .016);
-    band(K, 'body', 'cloth', PR, front, .12, .98, -.06, .74, .06, c.inner, .012);
-    // Cà sa: dải vàng nghệ từ vai trái chéo xuống hông phải, viền nâu sẫm, vắt qua vai.
-    for (const pt of [front, backPt]) {
-      band(K, 'body', 'cloth', PR, pt, -.17, .96, .27, .48, .19, c.sash, .03, .025);
-      for (const o of [-.09, .09]) band(K, 'body', 'cloth', PR, pt, -.17 + o, .96, .27 + o, .48, .018, c.line, .042, .02);
-    }
-    K.b('cloth', P.box, Mx(-.17, 1.0, 0, 0, 0, -.25, .2, .05, .44), c.sash);
-    K.b('cloth', G.tor(.49, .028, 6, 24), Mx(0, .1, 0, PI / 2, 0, 0), c.line);
-    shoes(K, c.shoe);
-    sleeve(K, 'cloth', .1, .25, .55, c.robe); cuff(K, 'cloth', .235, -.53, c.inner, .03);
-  },
-  // Công sở: sơ mi, cà vạt, quần âu, thắt lưng, thẻ nhân viên.
-  congso(K, d) {
-    const c = d.c, SH = [[0, .52], [.33, .52], [.345, .6], [.32, .78], [.27, .92], [.18, 1.0], [0, 1.03]];
-    K.b('silk', G.lathe(SH), null, c.shirt);
-    trousers(K, c.pants, .135, .125, .52);
-    K.b('gold', G.tor(.338, .022, 6, 24), Mx(0, .54, 0, PI / 2, 0, 0), c.belt);
-    K.b('gold', P.box, mul(Mx(...front(SH, 0, .54, .02).toArray()), Mx(0, 0, 0, 0, 0, 0, .07, .045, .02)), c.buckle);
-    // Cổ áo; nam đeo cà vạt, nữ dùng khăn cổ gọn.
-    for (const s of [-1, 1]) K.b('silk', P.box, Mx(s * .065, .985, -.16, -.5, s * .3, s * .7, .1, .05, .02), c.shirt);
-    if (d.gender === 'nu') {
-      K.b('silk', P.box, Mx(0, .94, -.2, 0, 0, 0, .09, .045, .02), c.tie);
-      K.b('gold', P.sphLo, Mx(0, .94, -.23, 0, 0, 0, .025), c.badge);
-    } else {
-      K.b('silk', P.box, Mx(...front(SH, 0, .955, .02).toArray(), -.3, 0, 0, .055, .05, .03), c.tie);
-      strip(K, 'body', 'silk', front(SH, 0, .94, .022), front(SH, 0, .66, .022), .07, c.tie);
-      K.b('silk', P.box, Mx(...front(SH, 0, .645, .024).toArray(), -.15, 0, PI / 4, .05, .05, .02), c.tie);
-    }
-    // Thẻ nhân viên ACV và túi áo.
-    const bp = front(SH, -.16, .8, .02); K.b('cloth', P.box, Mx(bp.x, bp.y, bp.z, -.25, .45, 0, .085, .11, .012), '#ffffff'); K.b('cloth', P.box, Mx(bp.x, bp.y + .035, bp.z - .004, -.25, .45, 0, .087, .03, .012), c.badge);
-    strip(K, 'body', 'silk', front(SH, -.12, .97, .016), bp.clone().add(new V3(0, .06, 0)), .012, c.badge);
-    const pp = front(SH, .15, .8, .018); K.b('silk', P.box, Mx(pp.x, pp.y, pp.z, -.25, -.45, 0, .09, .008, .012), '#d9d6cc');
-    shoes(K, c.shoe, 'gold', .95);
-    sleeve(K, 'silk', .085, .11, .5, c.shirt, false); cuff(K, 'silk', .105, -.48, c.shirt, .02);
-    if (d.gender === 'nu' && d.pin === 'flower') flower(K, 'head', 'silk', Mx(-.3, 1.66, -.2, -.2, -.9, 0), .085, c.tie, '#e8d39a', 5);
-  },
-  // Áo dài nam: thân ôm, hai tà, cổ đứng, khuy chéo, chữ Thọ vàng; quần trắng.
-  aodaiNam(K, d) {
-    const c = d.c, TOP = [[0, .55], [.32, .55], [.33, .62], [.31, .76], [.27, .89], [.19, .99], [0, 1.03]];
-    K.b('silk', G.lathe(TOP), null, c.main);
-    trousers(K, c.pants, .15, .16, .54, 'cloth', .29);
-    for (const [ts, tl] of [[PI - .95, 1.9], [-.95, 1.9]]) K.b('silk', G.cyl(.32, .37, .44, 14, true, ts, tl), Mx(0, .37, 0), c.main);
-    K.b('silk', G.cyl(.15, .16, .07, 14), Mx(0, 1.01, 0), c.main); K.b('gold', G.tor(.153, .011, 4, 20), Mx(0, 1.045, 0, PI / 2, 0, 0), c.gold);
-    const a = front(TOP, -.05, .99, .012), b = front(TOP, .24, .84, .012); strip(K, 'body', 'gold', a, b, .02, c.gold);
-    for (let i = 1; i <= 3; i++) K.b('gold', P.sphLo, Mx(...a.clone().lerp(b, i / 4).toArray(), 0, 0, 0, .016), c.gold);
-    // Chữ Thọ tròn trên ngực và mây vàng trên tà trước.
-    const med = onSurf(radiusAt(TOP, .76), .76, 0); arc(K, 'body', 'gold', mul(med, Mx(0, 0, 0)), .065, .011, c.gold, PI * 2);
-    K.add('body', 'gold', P.box, mul(med, Mx(0, 0, .005, 0, 0, 0, .07, .012, .01)), c.gold); K.add('body', 'gold', P.box, mul(med, Mx(0, 0, .005, 0, 0, 0, .012, .07, .01)), c.gold);
-    const pr = y => .32 + .05 * (.58 - y) / .44;
-    for (const [y, ang, s] of [[.42, -.35, 1], [.3, .25, 1.1], [.22, -.1, .9]]) { const M = onSurf(pr(y), y, ang); arc(K, 'body', 'gold', M, .04 * s, .01, c.gold); arc(K, 'body', 'gold', mul(M, Mx(.05 * s, -.01, 0, 0, 0, 2)), .028 * s, .009, c.gold); }
-    shoes(K, c.shoe); for (const s of [-1, 1]) K.b('gold', P.sphLo, Mx(s * .15, .07, -.47, 0, 0, 0, .03), c.gold);
-    sleeve(K, 'silk', .085, .11, .52, c.main, false); cuff(K, 'gold', .108, -.5, c.gold, .012);
-  },
-  // Lễ phục cổ phong: áo tấc đỏ, tay rất rộng, bổ tử, đai ngọc.
-  lephuc(K, d) {
-    const c = d.c, PR = [[0, .05], [.5, .05], [.53, .13], [.46, .4], [.37, .66], [.3, .87], [.21, .99], [0, 1.03]];
-    K.b('silk', G.lathe(PR), null, c.robe);
-    K.b('gold', G.tor(.51, .035, 6, 28), Mx(0, .09, 0, PI / 2, 0, 0), c.gold);
-    K.b('cloth', G.tor(.395, .04, 6, 28), Mx(0, .6, 0, PI / 2, 0, 0), c.band);
-    for (let i = 0; i < 8; i++) { const ang = i / 8 * PI * 2; K.b('gold', P.box, onSurf(.43, .6, ang, 1, 0, .015).multiply(Mx(0, 0, 0, 0, 0, 0, .06, .07, .02)), c.gold); }
-    band(K, 'body', 'cloth', PR, front, -.12, .985, .2, .64, .09, c.band, .016);
-    band(K, 'body', 'gold', PR, front, -.17, .985, .15, .64, .015, c.gold, .026);
-    K.b('cloth', G.tor(.17, .045, 6, 16), Mx(0, 1.0, 0, PI / 2, 0, 0), c.band);
-    // Bổ tử trước và sau: khung vàng, mặt trời đỏ, mây vàng.
-    for (const ang of [0, PI]) { const M = onSurf(radiusAt(PR, .79), .79, ang, 1, 0, .02);
-      K.add('body', 'gold', P.box, mul(M, Mx(0, 0, 0, 0, 0, 0, .27, .25, .015)), c.gold); K.add('body', 'silk', P.box, mul(M, Mx(0, 0, .009, 0, 0, 0, .23, .21, .01)), c.band);
-      K.add('body', 'silk', P.disc, mul(M, Mx(0, .03, .016, 0, 0, 0, .05)), '#c8352b'); arc(K, 'body', 'gold', mul(M, Mx(-.05, -.06, .016)), .03, .008, c.gold); arc(K, 'body', 'gold', mul(M, Mx(.05, -.06, .016, 0, 0, 1.2)), .03, .008, c.gold); }
-    shoes(K, c.shoe, 'gold');
-    sleeve(K, 'silk', .1, .3, .56, c.robe); cuff(K, 'cloth', .29, -.55, c.band, .035);
-  },
-  // Thiền hành: áo vạt chéo ngắn, quần ống rộng, dây thừng, túi vải đeo chéo, dép cỏ.
-  thienhanh(K, d) {
-    const c = d.c, J = [[0, .48], [.37, .48], [.36, .56], [.32, .74], [.27, .89], [.19, .99], [0, 1.03]];
-    K.b('cloth', G.lathe(J), null, c.jacket);
-    for (const s of [-1, 1]) K.b('cloth', G.cyl(.16, .2, .42, 12), Mx(s * .14, .29, 0), c.pants);
-    K.b('cloth', G.lathe([[0, .44], [.32, .44], [.34, .5], [0, .54]]), null, c.pants);
-    for (const s of [-1, 1]) K.b('cloth', G.tor(.19, .018, 5, 14), Mx(s * .14, .12, 0, PI / 2, 0, 0), c.rope);
-    K.b('cloth', G.tor(.16, .035, 6, 16), Mx(0, 1.0, 0, PI / 2, 0, 0), c.inner);
-    band(K, 'body', 'cloth', J, front, -.1, .98, .19, .52, .07, c.inner, .016);
-    K.b('cloth', G.tor(.345, .022, 5, 24), Mx(0, .62, 0, PI / 2, 0, 0), c.rope);
-    const k = front(J, .12, .62, .02); K.b('cloth', P.sphLo, Mx(k.x, k.y, k.z, 0, 0, 0, .035), c.rope);
-    strip(K, 'body', 'cloth', k, k.clone().add(new V3(.02, -.17, -.02)), .02, c.rope); strip(K, 'body', 'cloth', k, k.clone().add(new V3(.06, -.15, -.01)), .02, c.rope);
-    // Túi vải đeo chéo từ vai trái xuống hông phải.
-    band(K, 'body', 'cloth', J, front, -.19, .96, .3, .56, .035, c.bag, .03);
-    band(K, 'body', 'cloth', J, backPt, -.19, .96, .3, .56, .035, c.bag, .03);
-    K.b('cloth', P.box, Mx(.37, .5, -.04, 0, -.35, .1, .07, .2, .22), c.bag);
-    // Dép cỏ: đế, quai, bàn chân.
-    for (const s of [-1, 1]) { K.b('cloth', P.box, Mx(s * .15, .02, -.24, 0, 0, 0, .17, .03, .3), c.sole); K.b('cloth', P.sph, Mx(s * .15, .07, -.28, 0, 0, 0, .1, .055, .16), '#f2c9a3'); K.b('cloth', G.tor(.09, .016, 4, 12, PI), Mx(s * .15, .05, -.3, 0, PI / 2, 0, 1, 1, 1), c.sole); }
-    sleeve(K, 'cloth', .1, .16, .5, c.jacket); cuff(K, 'cloth', .155, -.47, c.inner, .03);
-  },
-  // Lễ phục Viên Mãn (cấp 99): áo ngà, vân kiên vàng, dải sen vàng trước ngực, áo choàng.
-  vienman(K, d) {
-    const c = d.c, PR = [[0, .05], [.48, .05], [.51, .13], [.45, .4], [.37, .66], [.3, .87], [.21, .99], [0, 1.03]];
-    K.b('silk', G.lathe(PR), null, c.robe);
-    K.b('silk', G.cyl(.27, .56, .9, 16, true, -1.2, 2.4), Mx(0, .52, 0), c.light);
-    K.b('gold', G.cyl(.34, .4, .05, 20), Mx(0, .955, 0), c.gold);
-    for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; K.b('gold', P.sphLo, Mx(Math.sin(a) * .39, .94, Math.cos(a) * .39, 0, 0, 0, .05, .035, .05), c.gold); }
-    band(K, 'body', 'gold', PR, front, 0, .93, 0, .1, .13, c.gold, .012, .02, 9);
-    for (const y of [.78, .58, .38, .2]) lotusFlat(K, 'body', 'silk', onSurf(radiusAt(PR, y) + .01, y, 0, 1, 0, .025), .1, c.accent, '#e86a7c', '#f5d36b');
-    K.b('gold', G.tor(.49, .035, 6, 28), Mx(0, .09, 0, PI / 2, 0, 0), c.gold);
-    K.b('gold', G.tor(.395, .03, 6, 28), Mx(0, .62, 0, PI / 2, 0, 0), c.gold);
-    shoes(K, c.gold, 'gold');
-    sleeve(K, 'silk', .1, .28, .56, c.robe); cuff(K, 'gold', .27, -.55, c.gold, .035); cuff(K, 'gold', .2, -.38, c.gold, .015);
-  },
-  // Áo dài nữ: dùng chung khung, mỗi bộ khác tà, độ xòe, họa tiết, phụ kiện, quần, khăn/nón.
-  aodai(K, d) {
-    const c = d.c, TOP = [[0, .56], [.3, .56], [.31, .62], [.29, .74], [.26, .86], [.19, .97], [.12, 1.0], [0, 1.03]];
-    const hem = d.hem ?? .14, flare = d.flare ?? .42, yTop = .6, panelR = y => .3 + (flare - .3) * (yTop - y) / (yTop - hem);
-    K.b('silk', G.lathe(TOP), null, c.main);
-    trousers(K, c.pants, .14, .165, .54, 'cloth', .27);
-    K.b('silk', G.cyl(.3, flare, yTop - hem, 16, true, PI - .85, 1.7), Mx(0, (yTop + hem) / 2, 0), c.main);
-    const bh = d.trail ? .02 : hem; K.b('silk', G.cyl(.3, flare + (d.trail ? .12 : 0), yTop - bh, 16, true, -.9, 1.8), Mx(0, (yTop + bh) / 2, d.trail ? .04 : 0), c.main);
-    K.b(d.goldCollar ? 'gold' : 'silk', G.cyl(.13, .14, .08, 14), Mx(0, 1.02, 0), d.goldCollar ? c.gold : c.main);
-    K.b('silk', G.tor(.132, .009, 4, 18), Mx(0, 1.06, 0, PI / 2, 0, 0), c.trim);
-    const a = front(TOP, -.04, .99, .01), b = front(TOP, .22, .85, .01); strip(K, 'body', 'silk', a, b, .018, c.trim);
-    for (let i = 1; i <= 3; i++) K.b('silk', P.sphLo, Mx(...a.clone().lerp(b, i / 4).toArray(), 0, 0, 0, .014), c.trim);
-    if (d.hemBeads) for (const [ts, n] of [[PI - .85, 9], [-.9, 9]]) for (let i = 0; i <= n; i++) { const th = ts + 1.7 * i / n, r = flare + .012; K.b('gold', P.sphLo, Mx(Math.sin(th) * r, hem + .015, Math.cos(th) * r, 0, 0, 0, .018), c.gold || c.trim); }
-    const P2 = (y, ang, s = 1, rz = 0) => onSurf(panelR(y), y, ang, s, rz, .016), B2 = (y, ang, s = 1, rz = 0) => onSurf(radiusAt(TOP, y), y, ang, s, rz, .016);
-    MOTIFS[d.motif]?.(K, c, P2, B2, hem);
-    if (d.scarf) { K.b('sheer', G.tor(.22, .05, 8, 22), Mx(0, .97, 0, PI / 2 - .15, 0, 0, 1, 1.15, 1), c.scarf); for (const s of [-1, 1]) strip(K, 'body', 'sheer', front(TOP, s * .12, .95, .03), new V3(s * .2, .5, -.36), .08, c.scarf, .01); }
-    if (d.overcoat) { K.b('sheer', G.cyl(.31, .56, .94, 18, true, PI + .55, PI * 2 - 1.1), Mx(0, .52, 0), c.coat); for (const s of [-1, 1]) strip(K, 'body', 'gold', new V3(s * .17, .98, -.22), new V3(s * .3, .06, -.42), .02, c.gold); }
-    for (const s of [-1, 1]) K.b('silk', P.sph, Mx(s * .14, .055, -.26, 0, 0, 0, .1, .05, .15), c.shoe);
-    sleeve(K, 'silk', .075, .095, .53, c.main, false);
-    if (d.overcoat) sleeve(K, 'sheer', .1, .27, .56, c.coat);
+  F.patch(4,7,point,typeof c==='string'?c:(u,v)=>mix(c[0],c[1],v),false,mat);
+  if(edge)for(const s of [0,1])sweep(F,Array.from({length:7},(_,i)=>point(s,i/6)),h*.019,edge,mat,5,7);
+}
+function lotus(F,p,s,outer=rose,inner=pearl,metal=golden){
+  const [x,y,z]=p;
+  for(const a of [-1.22,1.22,-.64,.64,0])petal(F,[x,y,z+s*(1.23-abs(a))*.075],s*.23,s*(1-abs(a)*.21),a,[inner,outer],metal);
+  petal(F,[x,y,z+.12*s],s*.21,.69*s,0,[outer,inner]);
+  bead(F,[x,y+.06*s,z+s*.135],.077*s,metal);
+}
+function flower(F,p,r,c,n=5,mid=golden){
+  const [x,y,z]=p;
+  for(let j=0;j<n;j++){
+    const a=tau*j/n;
+    oval(F,[x+sin(a)*r*.53,y+cos(a)*r*.53,z],[r*1.53/n,r*.486,.208*r],c,'silk',[.22,0,-a],10,6);
   }
+  bead(F,[x,y,z+r*.15],r*.219,mid);
+}
+function tassel(F,p,h,c){
+  const [x,y,z]=p;
+  F.local(tr(x,y,z),()=>{
+    line(F,[0,-h*.32,0],[0,0,0],h*.031,c);
+    bead(F,[0,-h*.23,0],h*.103);bead(F,[0,-h*.365,0],h*.077,light);
+    lathe(F,[[-h,.001],[-.985*h,.181*h],[-h*.86,.176*h],[-.49*h,.105*h],[-.405*h,.056*h]],
+      c,'silk',20,0,([x,y,z],a)=>[x*(1+.085*cos(10*a)),y,z*(1+.085*cos(10*a))]);
+  });
+}
+// Má, chóp mũi và cằm liền trên cùng bề mặt. Các nét mắt ôm theo độ cong mặt.
+const headRows=[
+  [1.211,.002,.002,.051],[1.22,.094,.103,.052],[1.242,.161,.163,.05],[1.285,.224,.217,.044],
+  [1.34,.259,.248,.031],[1.405,.268,.265,.016],[1.49,.277,.273,.004],[1.57,.281,.272,0],
+  [1.65,.255,.253,0],[1.72,.204,.21,0],[1.775,.121,.129,0],[1.8,.001,.001,0]
+];
+const bump=(x,y)=>.016*gauss(x/.017)*gauss((y-1.375)/.013)+.004*gauss(x/.015)*gauss((y-1.394)/.037)
+  +.005*gauss((abs(x)-.147)/.065)*gauss((y-1.358)/.049);
+function faceZ(x,y){
+  const [w,d,z]=profile(headRows,y);return z+d*sqrt(max(.001,1-(x/w)**2))+bump(x,y);
+}
+const fp=(x,y,l=0)=>[x,y,faceZ(x,y)+l];
+function portrait(F,kind,female){
+  const old=kind==='baHen', happy=['khachAoDaiDo','anhAn','baHen','nvAoDaiDo'].includes(kind);
+  const eyebrow=old?'#81716d':female?'#422521':'#37201e';
+  lathe(F,headRows,(u,v,[x,y,z])=>{
+    const a=abs(x),f=curve(z/.15);
+    const b=gauss((a-.172)/.056)*gauss((y-1.37)/.034)*f;
+    const nose=gauss(x/.021)*gauss((y-1.369)/.012)*f;
+    return shade(mix(skin,'#fa765d',b*(female?.58:.46)+nose*.32),1-.15*curve((1.293-y)/.08)-.09*curve((y-1.505)/.076));
+  },'cloth',64,56,([x,y,z])=>[x,y,z+curve(z/.1)*bump(x,y)]);
+  for(const s of side){
+    oval(F,[s*.263,1.348,.025],[.057,.065,.046],skin,'cloth',[0,.22*s,-.35*s],18,12);
+    oval(F,[s*.277,1.348,.055],[.028,.037,.016],'#efaa80','cloth',[0,.32*s,-.44*s]);
+    const cx=s*.107,cy=1.427+(old?.015:0),rw=female?.055:.046,rh=female?.044:.046;
+    const eye=(x,y,l)=>fp(x,y,l+.009*max(0,1-((x-cx)/rw)**2-((y-cy)/rh)**2));
+    function ellipse(x0,y0,w,h,l,c,k){
+      F.patch(32,6,(u,v)=>eye(x0+w*v*sin(tau*u),y0+h*v*cos(tau*u),l+.002*(1-v*v)),c,true,k||'silk');
+    }
+    const irisX=cx-s*.004;
+    ellipse(cx,cy,rw,rh,.0026,'#fff4dc','cloth');
+    ellipse(irisX,cy+.0006,.034,.043,.005,(u,t,p)=>mix('#291514','#a95c2d',curve((cy+.012-p[1])/.051)*(1-.65*t**5)));
+    ellipse(irisX,cy+.007,.023,.030,.007,'#241315');
+    const a=eye(irisX+.010,cy+.021,.0125);
+    oval(F,a,[.010,.0108,.0055],'#fffcf3','silk',null,12,8);
+    oval(F,eye(irisX-.013,cy-.021,.0106),.0038,'#ffdfa4','silk',null,9,6);
+    const lid=[];
+    for(let j=0;j<=11;j++){
+      const u=j/11,x=cx+s*rw*sin(PI*(u-.5)),y=cy+rh*sin(PI*u)+.002;
+      lid.push([...eye(x,y,.008),.001+.006*(sin(PI*u)**.62)*(female?1.21:.75),.0036]);
+    }
+    sweep(F,lid,0,'#281413','cloth',7,22);
+    if(female)for(let j=0;j<2;j++){
+      const y=cy+.016+j*.010;
+      sweep(F,[[...fp(cx+s*.041,y,.007),.006],[...fp(cx+s*.055,y,.008),.006],
+        [...fp(cx+s*(.065+.006*j),y+.012,.009),.0004]],0,'#30171a','cloth',7,6);
+    }
+    const by=cy+.085;
+    sweep(F,[[...fp(.063*s,by-.001,.004),.002],[...fp(.08*s,by+.006,.005),female&&!old?.006:.009],
+      [...fp(.111*s,by+.009,.005),female&&!old?.008:.011],[...fp(.14*s,by+.003,.005),.0056],
+      [...fp(.163*s,by-.009,.003),.0005]],0,eyebrow,'cloth',8,14);
+    if(['coSen','khachAoDaiDo','nvAoDaiDo'].includes(kind))for(let j=0;j<3;j++){
+      const x=(.151+j*.014)*s;
+      sweep(F,[fp(x-.003,1.356,.002),fp(x+.003,1.369,.002)],.0025,'#ef9276','cloth',6,2);
+    }
+  }
+  if(old) for(let j=0;j<2;j++){
+    const y=1.57+.018*j;sweep(F,[[...fp(-.052,y,.002),.0001],[...fp(0,y+.004,.002),.002],[...fp(.055,y,.002),.0001]],0,'#e9a476');
+  }
+  const w=old?.063:happy?.048:.046, y0=old?1.334:1.33;
+  function smile(t,v){
+    const x=(t*2-1)*w,k=1-(2*t-1)**2,y=y0+.011*(1-k)-(happy?.037:.009)*v*k**.67;
+    return fp(x,y,.003);
+  }
+  if(happy||kind==='khachKhmer'){
+    F.patch(26,6,smile,'#842f27',false,'cloth',true);
+    F.patch(20,4,(u,v)=>{const t=.14+.72*u,p=smile(t,1-.49*sin(PI*u)**.8*v);p[2]+=.002;return p},'#ec7062');
+  }
+  sweep(F,Array.from({length:11},(_,i)=>[...smile(i/10,0),.002+(happy?.0016:.0019)*sin(PI*i/10)]),0,female?'#a33f32':'#793222','cloth',7,18);
+  if(!happy)for(const s of side)bead(F,smile((s+1)/2,0),.0031,'#9f4434','cloth');
+}
+function knot(F,H,low=false){
+  const r=low?.146:.126,y=low?1.343:1.788,z=low?-.249:-.138;
+  oval(F,[0,y,z],[r*1.2,r,r*.93],H,'silk',null,24,14);
+  for(let i=-2;i<=2;i++){
+    const a=i*.531;
+    oval(F,[r*.73*sin(a),y+.26*r,z-.29*r*cos(a)],[.51*r,.80*r,.78*r],shade(H,1+.07*i),'silk',[.24,-a,-a*.53],16,12);
+  }
+}
+function hair(F,H,female,kind){
+  // Vòm tóc theo đường trán, thu nhỏ lọn tóc ở hai bên thái dương.
+  const old=kind==='baHen',long=kind==='khachAoDaiDo'||kind==='nvAoDaiDo',kh=kind==='khachKhmer';
+  F.patch(52,28,(u,v)=>{
+    const a=tau*u,f=cos(a),b=clamp((1-v)/.84)*(2.45-1.431*curve((f+.236)/1.14)+.069*sin(a+.2))+.001;
+    const m=.55+.45*curve(v/.16);
+    return [.312*m*sin(b)*sin(a),1.505+.338*m*cos(b),-.031+.32*m*sin(b)*f];
+  },(u,t)=>shade(H,.88+.13*t+.044*cos(12*u*tau)),true,'silk');
+  if(long){
+    lathe(F,[[.78,.014,.03,-.222],[.811,.177,.107,-.228],[.899,.263,.127,-.219],
+      [1.14,.244,.121,-.194],[1.337,.256,.159,-.137],[1.51,.272,.138,-.125],[1.64,.231,.132,-.124]],
+      H,'silk',36,24,([x,y,z],a)=>[x+.016*sin(y*15),y,z+.018*cos(9*a)]);
+    for(const s of side){
+      sweep(F,[[.18*s,1.483,-.191,.08,.086],[.214*s,1.258,-.145,.074,.079],
+        [.227*s,1.035,-.162,.075,.077],[.245*s,.884,-.203,.058,.064],[.159*s,.807,-.231,.004,.009]],0,shade(H,1.1),'silk',12,20);
+      oval(F,[s*.244,1.506,-.207],[.061,.087,.036],'#9a2137','silk',[0,.56*s,-.37*s]);
+    }
+    sweep(F,[[-.248,1.506,-.195],[-.173,1.521,-.304],[0,1.512,-.349],[.173,1.521,-.304],[.248,1.506,-.195]],.021,'#902032','silk',10,26,[0,1,0]);
+    for(const s of side)oval(F,[s*.068,1.508,-.355],[.082,.059,.034],'#ac2136','silk',[0,.18*s,.33*s]);
+    oval(F,[0,1.505,-.38],[.033,.042,.029],'#d53743','silk');
+  }
+  for(const s of side){
+    const left=s===-1,b=left?1:0,off=female?.061:.026;
+    const locks=[
+      [[off,1.737,.085,.02,.026],[.111*s,1.748,.114,.079,.072],[.231*s,1.638,.095,.08,.088],[.275*s,1.50,.01,.053,.073],[.256*s,1.365,-.103,.009,.012]],
+      [[off,1.697,.208,.026,.043],[(left?-.086:.144),1.715,.203,.078,.066],[.221*s,1.621,.153,.079,.066],[.284*s,1.512,.048,.045,.039],[.287*s,1.471,-.047,.003,.006]],
+      [[off,1.678,.184,.025,.031],[off+s*.051,1.694,.231,.065,.063],[s*(left?.123:.177),1.631+.023*(1-b),.231-.036*(1-b),.062,.059],[s*.229,1.548+.032*(1-b),.154,.043,.039],[s*.3,1.538,.046,.005,.013]]
+    ];
+    for(let i=0;i<locks.length;i++){
+      const L=locks[i];if(!female)for(const p of L){p[3]*=.79;p[4]*=.77}
+      sweep(F,L,0,shade(H,1+.083*i),'silk',14,21);
+    }
+    if(kh) sweep(F,[[s*.241,1.531,.111,.027],[s*.224,1.408,.143,.026],[s*.254,1.317,.133,.019],[s*.234,1.232,.116,.012],[s*.251,1.18,.113,.001]],0,H,'silk',10,18);
+    else sweep(F,[[s*.246,1.552,.092,.049],[s*.246,1.456,.109,.033],[s*.229,1.397,.124,.018],[s*.214,1.365,.126,.001]],0,H,'silk',10,14);
+  }
+  if(!female||kh)for(let i=0;i<2;i++){
+    sweep(F,[[i*.082+.021,1.7,.175,.029,.024],[i*.083+.012,1.649,.246,.05,.05],[i*.089-.019,1.591,.267,.041,.031],
+    [i*.084-(kh?.068:.083),1.569,.257,.002,.006]],0,shade(H,1.14),'silk',12,16);
+  }
+  if(female&&!long&&kind!=='player')knot(F,H,!kh&&kind!=='player');
+  if(old||kind==='coSen'||kind==='nvAoTrangNau'||kind==='nvAoDaiDo'){
+    F.local(tr(-.3,1.505,.101,.016,-.71,.29),()=>{
+      if(old){
+        line(F,[-.099,.077,0],[.107,-.026,0],.009,brown);
+        flower(F,[0,0,.026],.067,'#fff0c0');
+      }else lotus(F,[0,-.039,.018],.115,'#e05a86','#ffd68e');
+    });
+    if(old||kind==='nvAoDaiDo')tassel(F,[-.329,1.474,.12],.167,old?'#ae2936':golden);
+  }
+  if(old||kh)for(const s of side)bead(F,[s*.273,1.3,.067],old?.023:.018,old?pearl:golden,old?'silk':'gold');
+  if(kh)F.local(tr(-.262,1.672,.047,0,-.88,.14),()=>{
+    for(const [x,y,r] of [[.022,.074,.037],[-.016,.026,.044],[-.019,-.035,.04],[.028,-.003,.036]])flower(F,[x,y,.048],r,pearl);
+  });
+  if(old){
+    for(const s of side){
+      F.local(tr(.112*s,1.384,.28,0,s*.25,0),()=>{
+        ring(F,[0,0,0],.077,.056,.0047,'#d89a45','gold',false,38);
+        bead(F,[s*.083,0,0],.009);
+      });
+      sweep(F,[[s*.19,1.384,.262],[s*.243,1.378,.199],[s*.268,1.393,.05],[s*.276,1.38,-.028]],.0055,golden,'gold');
+    }
+    sweep(F,[[-.032,1.392,.301],[0,1.405,.306],[.032,1.392,.301]],.006,golden,'gold');
+  }
+}
+function turban(F,c,tail=false,formal=false){
+  F.local(tr(0,1.681,-.027,-.105,0,.019),()=>{
+    lathe(F,[[-.092,.287,.271],[-.077,.337,.329],[-.02,.344,.337],[.069,.321,.314],[.127,.26,.25],[.176,.145,.143],[.186,.003,.003]],c,'cloth',42,24);
+    for(const i of [0,1]){
+      const y=i*.071-.039;
+      lathe(F,[[y-.061,.303,.296],[y-.049,.342,.334],[y-.035,.351,.343],[y+.026,.35,.343],[y+.047,.338,.326],[y+.051,.3,.291]],shade(c,1+i*.146),'cloth',44,0,([x,b,z],a)=>[x*(1.018+i*.027),b+(tail?.029:.011)*sin(a+.55)*(i?-1:1),z*(1.032+i*.037)]);
+    }
+    if(formal)ring(F,[0,.009,0],.363,.362,.004,golden,'gold',true,48);
+  });
+  if(tail)for(let i=0;i<2;i++)sweep(F,[[-.224,1.622,-.165,.048,.024],[-.253,1.446,-.18,.046,.025],[-.294+i*.091,1.178-i*.049,-.184,.044,.013],[-.29+i*.093,1.148-i*.051,-.184,.005,.004]],0,shade(c,1+i*.19),'cloth',10,15);
+}
+// Quần âu cho áo sơ mi, áo phụng sự và vest nữ. Toàn bộ quần dùng một lưới liên tục.
+// Các vòng trên dùng chung đường đáy quần với cả hai ống, không có khối hông chồng thêm.
+function dressTrousers(F, female, color, underJacket=false) {
+  let vertices=[], quads=[];
+  const add=(x,y,z)=>vertices.push(vec(x,y,z))-1;
+  function join(lower,upper,flip=false) {
+    for(let i=0;i<lower.length;i++){
+      const j=(i+1)%lower.length;
+      const face=[lower[i],lower[j],upper[j],upper[i]];
+      quads.push(flip?face.reverse():face);
+    }
+  }
+  const frontHalf=12,count=2*frontHalf,legCount=frontHalf+4;
+  // Mỗi hàng cho biết cao độ, nửa bề ngang, độ sâu trước và sau.
+  const waist=female?[
+    [.701,.152,.114,.115],[.686,.164,.125,.128],[.665,.170,.128,.132],
+    [.638,.186,.132,.148],[.595,.209,.134,.168],[.544,.223,.133,.179],
+    [.502,.221,.124,.168]
+  ]:[
+    [.701,.169,.12,.123],[.686,.18,.131,.133],[.665,.184,.134,.137],
+    [.634,.191,.136,.143],[.591,.199,.136,.148],[.545,.202,.134,.149],
+    [.501,.2,.126,.141]
+  ];
+  let hips;
+  for(const [y,rx,frontDepth,backDepth] of waist) {
+    const ring=Array.from({length:count},(_,i)=>{
+      const a=tau*i/count,si=sin(a),co=cos(a);
+      const w=curve((.655-y)/.162);
+      // Tăng nhẹ độ tròn ở đường sườn.
+      const x=rx*si*(1+.076*w*co*co);
+      const z=(co>0?frontDepth:backDepth)*co*(1+.12*w*si*si);
+      const easing=curve((.589-y)/.095);
+      const ease=underJacket?1-.019*curve((y-.512)/.081):1;
+      return add(x*ease,y,z*ease*(1+easing*(co>0?.275:.234)*si*si));
+    });
+    if(hips)join(ring,hips);
+    hips=ring;
+  }
+  const crotch=[add(0,.461,-.084),add(0,.445,-.006),add(0,.459,.078)];
+  const legs=female?[
+    [.456,.105,.104,.106,.14],[.403,.1,.096,.101,.115],
+    [.314,.094,.083,.091,.095],[.252,.092,.079,.088,.09],
+    [.178,.092,.079,.087,.088],[.132,.092,.081,.089,.089],
+    [.122,.092,.081,.09,.089],[.119,.092,.078,.087,.086],[.121,.092,.058,.066,.065]
+  ]:[
+    [.456,.099,.098,.108,.122],[.404,.096,.092,.103,.111],
+    [.314,.094,.086,.098,.1],[.252,.093,.085,.098,.098],
+    [.178,.092,.085,.095,.095],[.132,.092,.086,.095,.095],
+    [.122,.092,.086,.095,.095],[.119,.092,.083,.092,.092],[.121,.092,.059,.067,.066]
+  ];
+  for(const sign of side){
+    let prev=Array.from({length:frontHalf+1},(_,i)=>hips[(count+sign*i)%count]).concat(crotch);
+    for(const [y,dx,rx,fd,bd] of legs){
+      const row=Array.from({length:legCount},(_,i)=>{
+        const a=(i-2)*tau/legCount,si=sin(a),co=cos(a);
+        const x=sign*(dx+rx*si*(1+.057*co*co));
+        return add(x,y,(co>0?fd:bd)*co*(1+.067*si*si));
+      });
+      join(row,prev,sign<0);
+      prev=row;
+    }
+  }
+  // Chia nhỏ Catmull–Clark để tiếp tuyến và hướng phản chiếu liền mạch qua hông.
+  function refine(){
+    const avg=list=>list.reduce((s,v)=>s.add(v),vec()).multiplyScalar(1/list.length);
+    const next=Array(vertices.length);
+    const around=vertices.map(()=>({faces:[],near:[],boundary:[]}));
+    const midpoints=quads.map(q=>avg(q.map(i=>vertices[i])));
+    const edges=new Map(), code=(i,j)=>min(i,j)*vertices.length+max(i,j);
+    quads.forEach((q,fi)=>{
+      q.forEach((a,i)=>{
+        const b=q[(i+1)%4],id=code(a,b);
+        if(!edges.has(id)){
+          around[a].near.push(vertices[b]);around[b].near.push(vertices[a]);
+          edges.set(id,{a,b,faces:[]});
+        }
+        edges.get(id).faces.push(midpoints[fi]);around[a].faces.push(midpoints[fi]);
+      });
+    });
+    for(const edge of edges.values()){
+      const {a,b,faces}=edge;
+      if(faces.length===1){
+        around[a].boundary.push(vertices[b]);around[b].boundary.push(vertices[a]);
+      }
+      edge.index=next.push(avg([vertices[a],vertices[b],...(faces.length===2?faces:[])]))-1;
+    }
+    around.forEach(({faces,near,boundary},i)=>{
+      const v=vertices[i],n=near.length;
+      next[i]=boundary.length
+        ?v.clone().lerp(avg(boundary),.25)
+        :v.clone().multiplyScalar(n-2).add(avg(faces)).add(avg(near)).divideScalar(n);
+    });
+    const newFaces=[];
+    quads.forEach((q,i)=>{
+      const center=next.push(midpoints[i])-1;
+      const ids=q.map((a,j)=>edges.get(code(a,q[(j+1)%4])).index);
+      q.forEach((a,j)=>newFaces.push([a,ids[j],center,ids[(j+3)%4]]));
+    });
+    vertices=next;quads=newFaces;
+  }
+  refine();refine();
+  if(!F.parts.has('cloth'))F.parts.set('cloth',{pos:[],idx:[],rgb:[],leg:[],low:[]});
+  const {pos,idx,rgb,leg,low}=F.parts.get('cloth'),base=pos.length/3;
+  const fabric=new THREE.Color(color);
+  for(const p of vertices){
+    const {x,y,z}=p;
+    const t=curve((.551-y)/.119)*curve((y-.118)/.062);
+    const iron=gauss((abs(x)-.092)/.022)*t;
+    p.z+=.0027*iron*curve((z-.052)/.03);
+    const ambient=1-.105*curve((y-.63)/.038)-.22*gauss(x/.029)*curve((.502-y)/.064)+.017*iron;
+    p.applyMatrix4(F.matrix);pos.push(-p.x,p.y,-p.z);leg.push(Math.sign(-p.x)*curve(abs(p.x)/.045)*curve((.5-p.y)/.1));low.push(lowW(p.y));
+    rgb.push(fabric.r*ambient,fabric.g*ambient,fabric.b*ambient);
+  }
+  for(const [a,b,c,d] of quads)idx.push(base+a,base+b,base+d,base+d,base+b,base+c);
+}
+// Rập trang phục nữ. Mỗi hàng là cao độ, nửa bề ngang, chiều sâu trước, sau.
+// Đường sườn và hai thân cùng lấy mẫu một mặt, kể cả khi có lớp viền nổi.
+function womenCut(style,hem) {
+  const service=style==='shirt', robe=style==='robe', elderly=style==='tailor';
+  let rows;
+  switch(style){
+    case 'office':
+      rows=[[hem,.162,.124,.124],[.711,.164,.126,.126],[.776,.155,.121,.119]];
+      break;
+    case 'shirt': case 'vest':
+      rows=[[hem,.226,.145,.187],[.608,.218,.144,.18],[.669,.19,.138,.148],
+        [.723,.17,.129,.129],[.782,service?.165:.158,.125,.12]];
+      break;
+    case 'aodai':
+      rows=[[hem,.266,.188,.191],[.326,.254,.177,.189],[.49,.236,.154,.19],
+        [.55,.23,.146,.187],[.601,.219,.143,.178],[.683,.18,.132,.141],
+        [.754,.159,.123,.12],[.792,.157,.124,.119]];
+      break;
+    case 'sampot':
+      rows=[[hem,.231,.166,.178],[.701,.21,.155,.16],[.754,.176,.136,.134],[.795,.165,.129,.124]];
+      break;
+    case 'robe':
+      rows=[[hem,.263,.182,.194],[hem+.039,.255,.176,.192],[.563,.239,.16,.186],
+        [.636,.222,.152,.169],[.735,.191,.135,.137],[.792,.185,.134,.133]];
+      break;
+    case 'tailor':
+      rows=[[hem,.253,.181,.192],[.615,.246,.175,.185],[.727,.207,.159,.153],[.805,.191,.15,.14]];
+      break;
+    default: return null;
+  }
+  // Độ rộng và độ rủ thay đổi theo kết cấu từng loại áo.
+  const ease=elderly?.014:robe?.009:service?.005:0;
+  const lift=elderly?.002:robe?-.011:service?-.005:style==='vest'?.003:0;
+  rows.push([.849,.169+ease,.142+ease,.125+ease*.7],
+    [.911,.191+ease*.7,.178+lift,.138+ease*.5],
+    [.966,.204+ease*.47,.193+lift,.144+ease*.4],
+    [1.011,.204+ease*.35,.182+lift,.141+ease*.2],
+    [1.069,.195,.147+lift*.44,.131],
+    [1.113,.182,.121,.121],[1.157,.142,.101,.101],[1.186,.068,.062,.062]);
+  return rows;
+}
+// Thân áo theo mặt cắt elip. Dùng chung phương trình cho mép áo và chi tiết thêu.
+function suit(F,d){
+  const {hem=.452,main,edge,slit=false,pants,shoe,style='',female,wide=false,short=false}=d;
+  const office=style==='office';
+  const long=hem<.35,tail=style==='sampot',fits=style==='vest'||style==='aodai'||tail;
+  const a=short?.202:tail?.229:long?.266:.25,b=a*(tail?.765:.706);
+  const prof=[[hem,a,b],[hem+(tail?.009:.045),a-.004,b-.004]];
+  if(hem<.497)prof.push([.605,short?.192:.221,.156]);
+  prof.push([tail?.727:.704,tail?.208:fits?.18:.195,.142],[.814,fits?.157:.18,.129],[.942,.19,.154],[1.049,.203,.14],[1.109,.188,.122],[1.157,.142,.101],[1.186,.068,.062]);
+  const cut=female?womenCut(style,hem):null;
+  if(cut)prof.splice(0,prof.length,...cut);
+  else if(office)prof.splice(0,4,[hem,.178,.131],[.711,.18,.131],[.771,.176,.13],[.84,.183,.138]);
+  function at(y,ang,dz=0){
+    const [w,b,back]=profile(prof,y);
+    const dr=office?0:curve((.8-y)/.5)*(.0052*sin(9*ang+y*1.63)+.0035*cos(13*ang-y));
+    if(cut){
+      const c=cos(ang),s=sin(ang);
+      // Rải độ cong ngang vải ở ngực áo và sau hông. Tại sườn dốc hai phía bằng nhau.
+      const depth=(b+back)*.5+(b-back)*.5*curve(abs(c)*2.8)*Math.sign(c);
+      const broad=.117*gauss((y-.956)/.107)*max(c,0)+.114*gauss((y-.55)/.16)*max(-c,0);
+      return [(w+dr+dz)*s,y,((depth+dr)*(1+broad*s*s)+dz)*c];
+    }
+    return [(w+dr+dz)*sin(ang),y,(b+dr+dz)*cos(ang)];
+  }
+  function front(x,y,l=.006){
+    const [w]=profile(prof,y),ang=Math.asin(max(-.998,min(.998,x/w)));
+    return [x,y,at(y,ang)[2]+l];
+  }
+  function stripe(y,t,col,m='silk',lift=.002){
+    F.patch(56,3,(u,v)=>at(y+t*v,u*tau,lift+.0015*sin(v*PI)),col,true,m);
+  }
+  function ribbon(points,w,c,m='silk',l=.007){
+    const path=Array.from({length:25},(_,i)=>spline(points,i/24));
+    F.patch(4,24,(u,v)=>{
+      const i=Math.round(v*24),[x,y]=path[i],[p,q]=path[max(0,i-1)],[r,s]=path[min(24,i+1)],h=w*(u-.5)/(Math.hypot(r-p,s-q)||1);
+      return front(x+h*(s-q),y-h*(r-p),(typeof l==='function'?l(v):l)+.0015*sin(u*PI));
+    },c,false,m,true);
+  }
+  function bodyPatch(vs,c,l=.006,mat='silk'){
+    const m=vs.length,k=cut?9:4;
+    const mid=vs.reduce(([x,y],[a,b])=>[x+a/m,y+b/m],[0,0]);
+    F.patch(m*k,cut?10:6,(u,v)=>{
+      const j=u*m,i=Math.floor(j),[p,q]=vs[i],[r,s]=vs[(i+1)%m];
+      return front(lerp(lerp(p,r,j-i),mid[0],v),lerp(lerp(q,s,j-i),mid[1],v),l+.002*sin(v*PI));
+    },c,true,mat);
+  }
+  if(office||(short&&cut)){
+    dressTrousers(F,female,pants,!office);
+  }else{
+    if(short)lathe(F,[[.47,.022,.032],[.485,.101,.068],[.521,.148,.089],[.556,.168,.106],[.609,.173,.124],[.655,.176,.132],[.69,.174,.132],[.719,.15,.116]],pants,'cloth',36,24);
+    if(short)lathe(F,[[hem-.004,.178,.129],[hem+.009,a-.005,b-.005],[hem+.041,.169,.122]],pants,'cloth',32);
+    if(!tail)for(const s of side)F.legs(-s,()=>{
+      const w=short?.091:wide?.116:.105,dx=w-.0055;
+      const rows=[[.119,.052,.068],[.131,w*.975,.089],[.153,w,.098],[.247,w*.97,.099],[.365,w,.101],[.498,w*.943,.106],[.619,w*.94,.112],[.694,w*.872,.112],[.724,.04,.067]];
+      F.local(tr(s*dx,0,0),()=>{
+        lathe(F,rows,(u,v,p)=>shade(pants,1-.18*curve((hem+.019-p[1])<0?.0:1-(hem-p[1])/.067)), 'cloth',24,22,
+          ([x,y,z],a)=>[x*(1+.01*sin(a*5+y*4.6))*(1-(short?.074:.227)*curve((y-.419)/.206))-s*(short?.018:.034)*curve((y-.423)/.211),y,z*.889-.002]);
+      });
+    });
+  }
+  for(const s of side)F.legs(-s,()=>{
+    const x=(tail?.084:short?.091:wide?.111:.102)*s;
+    F.local(tr(x,0,0,0,.127*s),()=>{
+      lathe(F,[[.049,.066,.074,.016],[.104,.061,.068,.011],[.193,.054,.06,0],[.237,.06,.066,0]],skin,'cloth',18);
+      lathe(F,[[.0002,.053,.095,.041],[.005,.084,.124,.041],[.017,.088,.127,.041],[.023,.087,.125,.041],[.027,.079,.119,.041]],female?'#aa7148':'#d6b688','cloth',28);
+      lathe(F,[[.018,.078,.119,.041],[.022,.089,.128,.041],[.037,.093,.13,.042],[.059,.091,.125,.04],[.074,.083,.106,.029],[.088,.074,.081,.005],[.097,.069,.072,-.003],[.092,.058,.064,-.004]],shoe,'silk',32);
+      if(style==='tailor')F.local(tr(0,.085,.119,-.7,0,0),()=>lotus(F,[0,-.014,.007],.034,'#f2937d',light));
+    });
+  });
+  lathe(F,[[1.09,.09,.089],[1.197,.077,.078],[1.269,.086,.087]],(u,v)=>shade(skin,.95-.23*v),'cloth',24);
+  const delta=y=>slit?.198*curve((.67-y)/(.68-hem)):0;
+  // Với áo liền sườn, nối vòng quanh thân để ánh sáng không bị gãy ở hai bên.
+  const whole=cut&&!slit;
+  for(const k of whole?[0]:[0,PI]){
+    const mat=style==='robe'?'cloth':'silk';
+    function point(u,v,off=0){
+      const y=lerp(hem,1.186,v),g=delta(y);
+      return at(y,whole?u*tau-PI/2:k+(u-.5)*(PI-g*2),off);
+    }
+    const n=lod(whole?80:cut?40:32,16);
+    F.patch(n,lod(cut?Math.ceil(71*(1.186-hem))+12:37,12),point,(u,v)=>shade(main,.98+.03*cos((whole?16:8)*u*PI)-.17*curve((v-.95)/.05)),whole,mat);
+    if(slit)for(const s of side)F.patch(3,21,(u,v)=>{
+      const y=lerp(hem,.649,v);
+      return at(y,k+s*(PI/2-delta(y)-u*.053),.0025);
+    },edge,false,'silk');
+    F.patch(n,2,(u,v)=>point(u,.012*v,.0025),edge,whole,'silk');
+    F.patch(n,2,(u,v)=>point(u,0,-.009*v),edge,whole,'silk');
+  }
+  function collar(c=main,rim=edge){
+    const atC=(u,v)=>{
+      const a=tau*u,drop=.032*gauss(min(u,1-u)/.046),r=lerp(.103,.091,v);
+      return [sin(a)*r,1.16+(.063-drop)*v-.012*cos(a),cos(a)*r];
+    };
+    F.patch(48,7,atC,c,true,'silk');
+    F.patch(48,2,(u,v)=>{let [x,y,z]=atC(u,.811+.19*v);return [x*1.018,y,z*1.018]},rim,true,'silk');
+    F.patch(48,2,(u,v)=>{let [x,y,z]=atC(u,1);return [x*(1-.16*v),y-.004*v,z*(1-.16*v)]},rim,true,'silk');
+  }
+  return {at,front,stripe,ribbon,bodyPatch,collar,prof,cut};
+}
+function button(F,D,x,y,r=.012,col=golden){
+  oval(F,D.front(x,y,.014),[r,r,r*.65],col,'gold');
+}
+function braided(F,D,x,y,tilt,c){
+  F.local(tr(...D.front(x,y,.012),0,x*4,tilt),()=>{
+    sweep(F,[[-.028,0,0],[-.018,0,.001],[.026,0,0]],.0065,c,'silk');
+    bead(F,[0,0,.004],.011,c);
+  });
+}
+function brooch(F,D,x,y,w,c,inner){
+  F.local(tr(...D.front(x,y,.018),-.19,x*3.9,.05),()=>lotus(F,[0,0,0],w,c,inner));
+}
+function robeTrim(F,D,edge,gold){
+  D.ribbon([[.1,1.159],[.048,1.119],[-.106,.965],[D.cut?-.155:-.164,.838],[-.171,.662],[-.199,.46]],.021,edge);
+  D.ribbon([[-.104,1.155],[-.051,1.115],[.006,1.067]],.022,edge);
+  if(gold){
+    for(const s of side)D.ribbon([[s*.097,1.16],[s*.08,1.118],[s*.031,.987],[0,.885]],.019,golden,'silk',.013);
+    bead(F,D.front(0,.887,.017),.02,golden);
+  }
+}
+function belt(F,D,y,w,c,style){
+  F.patch(48,8,(u,t)=>D.at(y+t*w,u*tau,.003+.009*sin(t*PI)**.4),c,true,'silk');
+  if(style==='tay'||style==='an'||style==='robe'){
+    const s=style==='an'?1:-1,x=s*.087;
+    for(let i=0;i<2;i++){
+      const d=(1-i)*.019;
+      const p=(u,t,l=0)=>D.front(x+(u-.5)*.074+s*((i?.009:.066)*t+.01),y+.044-t*(.25+d),.016+i*.008+.005*sin(PI*u)+l);
+      F.patch(5,14,p,shade(c,.85+i*.23),false,'silk',true);
+      for(const t of style==='tay'?[.69,.79,.85,.95]:[.955])F.patch(5,1,(u,v)=>p(u,t+v*.024,.0015),style==='tay'?(t<.75||t>.9?'#b26970':'#d8be97'):light,false,'silk',true);
+      if(style==='an'&&i)F.local(tr(...p(.5,.845,.003),0,.3),()=>lotus(F,[0,0,0],.027,'#f3c679',light));
+    }
+    if(style==='an')tassel(F,D.front(x+s*.017,y-.194,.029),.129,golden);
+    else oval(F,D.front(x,y+w*.49,.025),[.044,.031,.025],c,'silk');
+  }
+  if(style==='tay')for(const q of [.21,.69])D.stripe(y+w*q,.003,'#ab7380','silk',.0125);
+}
+function diamondBand(F,D,count,r,y,c,l=.004){
+  for(let i=0;i<count;i++){
+    const a=tau*i/count;
+    F.patch(4,1,(u,v)=>D.at(y+cos(tau*u)*r*(1-.55*v),a+sin(tau*u)*(2.76/count)*(1-.55*v),l),c,true);
+    F.patch(4,1,(u,v)=>D.at(y+cos(tau*u)*r*.23*v,a+sin(tau*u)*(.63/count)*v,l+.001),c,true);
+  }
+}
+function folkTrim(F,D){
+  const ink='#b96969',ivory='#ded1b5';
+  for(const y of [.441,.497]){D.stripe(y,.006,ink);D.stripe(y+.006,.004,ivory)}
+  diamondBand(F,D,37,.018,.474,ivory);
+  D.ribbon([[.065,1.151],[.019,1.124],[-.075,1.086],[-.148,1.021],[-.18,.932]],.016,ivory);
+  D.ribbon([[.065,1.151],[.019,1.124],[-.075,1.086],[-.148,1.021],[-.18,.932]],.006,ink,'silk',.009);
+  braided(F,D,-.044,1.1,-1.12,ivory);braided(F,D,-.123,1.049,-.86,ivory);
+  belt(F,D,.76,.057,'#454769','tay');
+}
+// Ống tay liên tục qua khuỷu, có mặt trong cùng nẹp cổ tay.
+function sleeve(F,s,E,W,main,r,trim,kind=''){
+  const S=vec(.147*s,1.089,0),Y=vec(...W).sub(vec(...E)).normalize(),A=vec(...E),B=vec(...W);
+  const f=kind==='puff',width=f?.081:.073;
+  const t=(p,w)=>[...p.toArray(),w,w*.99];
+  const pts=[t(S.clone().add(vec(-s*.029,.034,0)),.025),t(S,.064),t(S.clone().lerp(A,.26),width),t(S.clone().lerp(A,.69),.069),t(A.clone().lerp(S,.13),.07),t(A.clone().lerp(S,.047).lerp(B,.072),.071),t(A.clone().lerp(B,.24),.072),
+    t(A.clone().lerp(B,.58),lerp(.071,r,.53)),t(B.clone().addScaledVector(Y,-.023),r*.97),t(B,r)];
+  const ref=abs(Y.x)>.81?[0,0,1]:[1,0,0];
+  sweep(F,pts,0,main,kind==='robe'?'cloth':'silk',20,28,ref);
+  const pt=(d,w)=>t(B.clone().addScaledVector(Y,d),w);
+  sweep(F,[pt(-.07,r*.55),pt(-.028,r*.87),pt(.003,r*.87),pt(.002,r*.99)],0,shade(main,.45),'cloth',20,6,ref);
+  sweep(F,[pt(-.019,r*.972),pt(-.017,r*1.01),pt(-.001,r*1.019),pt(.003,r*.98),pt(.003,r*.862)],0,trim,'silk',22,9,ref);
+  if(kind==='folk'||kind==='puff'||kind==='gold'){
+    const c=kind==='folk'?'#d5c4a2':golden;
+    for(const d of kind==='folk'?[-.053,-.024]:[-.022]){
+      sweep(F,[pt(d-.004,r*(d<-.05?.943:1.001)),pt(d,r*(d<-.05?.946:1.008))],0,c,'silk',22,2,ref);
+    }
+    if(kind==='folk'){
+      const Z=vec(...ref),X=Y.clone().cross(Z).normalize();Z.copy(X.clone().cross(Y));
+      for(let i=0;i<17;i++)F.patch(4,1,(u,v)=>{
+        const a=tau*i/17+.16*sin(u*tau)*v,d=-.038+.01*cos(u*tau)*v,R=r*(1.003+(d+.024)*1.44);
+        return B.clone().addScaledVector(Y,d).addScaledVector(X,sin(a)*R).addScaledVector(Z,cos(a)*R).toArray();
+      },c,true,'silk');
+    }
+  }
+  const len=kind==='puff'?.092:kind==='soft'?.039:.066;
+  sweep(F,[pt(-.057,.041),pt(.009,.04),pt(len,.037),pt(len+.016,.02),pt(len+.018,.001)],0,skin,'cloth',14,10,ref);
+  if(f)sweep(F,[pt(.017,.042),pt(.026,.049),pt(.034,.046),pt(.038,.038)],0,golden,'gold',18,8,ref);
+}
+function fist(F,p,s,tilt=0){
+  F.local(tr(...p,0,0,tilt),()=>{
+    oval(F,[s*.013,.001,0],[.057,.061,.048],skin);
+    for(let i=0;i<4;i++){
+      const y=.031-.022*i;
+      sweep(F,[[s*.041,y,.008,.018],[s*.034,y,.033,.018],[-s*.007,y,.051,.014],[-s*(.027-i*.002),y,.044,.011],[-s*.029,y,.033,.002]],0,skin,'cloth',9,11);
+    }
+    oval(F,[-.026*s,.043,.012],[.028,.023,.031],skin,'cloth',[0,0,-s*.68]);
+  });
+}
+function fingers(F,p,s,ang=0){
+  F.local(tr(...p,0,0,ang),()=>{
+    oval(F,[0,0,0],[.048,.061,.038],skin);
+    for(let i=0;i<4;i++){
+      const x=(i-1.5)*.02*s,y=.087-(i===1?-.006:i===3?.011:0);
+      sweep(F,[[x,-.009,.015,.016],[x,-.044,.012,.015],[x,-y+.01,.017,.012],[x,-y,.017,.001]],0,skin,'cloth',9,9);
+    }
+    oval(F,[-.041*s,-.015,.014],[.015,.036,.019],skin,'cloth',[0,.1,-s*.34]);
+  });
+}
+function offer(F){
+  F.local(tr(-.413,.938,.23,.036,0,-.365),()=>{
+    sweep(F,[[.077,-.003,-.077,.041],[.051,.001,-.026,.04],[0,0,0,.036]],0,skin,'cloth',12,8,[0,1,0]);oval(F,[0,0,0],[.074,.034,.056],skin);
+    for(let i=0;i<4;i++){
+      const z=-.035+.022*i,x=-.124+.012*abs(1-i);
+      sweep(F,[[-.012,0,z,.019],[-.066,.005,z,.017],[x+.014,.019,z,.014],[x,.024,z,.001]],0,skin,'cloth',9,11);
+    }
+    sweep(F,[[.024,0,-.016,.024],[.002,.028,-.026,.022],[-.023,.063,-.038,.017],[-.032,.07,-.041,.002]],0,skin);
+  });
+}
+function namaste(F,s){
+  F.local(tr(.027*s,.982,.267,-.098,0,.182*s),()=>{
+    oval(F,[0,0,0],[.035,.067,.051],skin);
+    for(let i=0;i<4;i++){
+      const h=.132-.011*abs(i-1)-.006*i,z=.032-i*.021;
+      sweep(F,[[.003*s,.006,z,.018],[.002*s,.057,z,.016],[-.001*s,h-.014,z,.013],[-.008*s,h,z,.001]],0,skin,'cloth',9,11);
+    }
+    oval(F,[-.01*s,.007,.041],[.015,.044,.019],skin);
+  });
+}
+function basket(F,r,h,c='#cf8c4a',woven=false){
+  lathe(F,[[0,.001],[.002,.77*r],[.013,.86*r],[.044,.95*r],[h-.004,r],[h,.96*r],[h-.026,.86*r]],(u,v)=>shade(c,1+.097*cos(tau*u*24)),'cloth',48);
+  for(const [b,w] of [[.018,.899*r],[h-.012,r],[h,r]])ring(F,[0,b,0],w,w,.009,'#dfab66','silk',true,36);
+  if(woven)for(let i=0;i<18;i++)F.patch(4,1,(u,v)=>{
+    const a=tau*i/18+sin(tau*u)*v*.168,t=.48+cos(tau*u)*v*.265,R=r*(.939+.059*t)+.003;
+    return [R*sin(a),t*h,R*cos(a)];
+  },i%2?'#9a452c':'#93402d',true);
+  for(let i=0;i<24;i++){
+    const a=tau*i/24;
+    line(F,[sin(a)*(r+.001),h-.017,cos(a)*(r+.001)],[sin(a)*(r+.001),h+.004,cos(a)*(r+.001)],.005,'#efbc6a','cloth',6);
+  }
+}
+function bud(F,x,y,z,h){
+  const r=h*.392;
+  F.local(tr(x,y,z),()=>{
+    const grad=(u,v)=>mix('#fff09e','#ef6994',curve(.06+v*.98));
+    lathe(F,[[0,.003],[.14*h,r*.72],[.37*h,.94*r],[.64*h,.69*r],[.996*h,.001]],grad,'silk',16,11);
+    for(let i=0;i<6;i++){
+      F.patch(6,9,(u,t)=>{
+        const a=i*tau/6+(u-.5)*1.35*pow(sin(t*PI),.64)+t*.16,R=(.15+.9*sin(PI*pow(t,.819)))*r*(i%2?.978:1.025);
+        return [R*sin(a),t*h*(i%2?.945:.807),R*cos(a)];
+      },(u,v)=>mix('#fff5af',i%2?'#ff7395':'#f894ad',curve(v*.83+.32*abs(2*u-1))));
+    }
+  });
+}
+function tray(F,kind){
+  const sen=kind==='coSen',y=.744,z=.316;
+  F.local(tr(0,y,z),()=>{
+    if(kind==='nvAoDaiDo')lathe(F,[[.001,.002,.002],[.005,.192,.115],[.016,.211,.132],[.062,.222,.14],[.062,.21,.128],[.038,.194,.116]],'#8b4931','silk',36);
+    else basket(F,.2,.062);
+    for(let i=0;i<9;i++){
+      const a=i*tau/9;
+      oval(F,[.128*sin(a),.067,.113*cos(a)],[.076,.015,.093],i%2?'#799146':'#5d833d','cloth',[-.32,a,.03],12,6);
+    }
+    if(sen){
+      bud(F,0,.063,-.043,.209);
+      for(const s of side)bud(F,s*.092,.061,.055,.15);
+    }else{
+      for(const x of [-.119,-.036]){
+        const h=x<-.11?.243:.201;
+        F.local(tr(x,.05,-.005,0,0, .045),()=>{
+          lathe(F,[[0,.03],[h,.032],[h,.001]],'#c89447','cloth',16);
+          for(let i=0;i<9;i++){
+            const a=tau*i/9;line(F,[.028*sin(a),.049,.028*cos(a)],[.028*sin(a),h+.008*cos(3*a),.028*cos(a)],.006,'#dfad62','cloth',6);
+          }
+          lathe(F,[[.074,.036],[.11,.036]],'#a92232','silk',16);
+          ring(F,[0,.091,0],.037,.037,.004,golden,'gold',true,16);
+        });
+      }
+      bud(F,.085,.069,-.033,.173);bud(F,.113,.072,.059,.132);
+    }
+  });
+}
+function carrying(F,s,d,id){
+  sleeve(F,s,[.269*s,.824,.085],[.218*s,.782,.251],d.main,id==='coSen'?.101:.085,d.edge,id==='nvAoDaiDo'?'gold':'robe');
+  oval(F,[s*.174,.752,.311],[.067,.041,.066],skin,'cloth',[.11,0,.41*s]);
+  for(let i=0;i<3;i++){
+    const z=.36-i*.027;
+    sweep(F,[[.219*s,.755,z,.016],[.178*s,.727,z+.01,.018],[.126*s,.724,z+.021,.013],[.109*s,.73,z+.022,.001]],0,skin);
+  }
+  sweep(F,[[.211*s,.748,.327,.024],[.206*s,.786,.36,.02],[.173*s,.792,.406,.016],[.159*s,.794,.416,.002]],0,skin);
+}
+function sewing(F){
+  F.local(tr(-.365,.412,.122,0,.1,0),()=>{
+    basket(F,.165,.137,'#c98441',true);
+    sweep(F,Array.from({length:13},(_,i)=>[.146*cos(i*PI/12),.132+.169*sin(i*PI/12),0]),.014,'#da984d','silk',12,28);
+    for(const [x,z,c] of [[-.091,.029,'#c72a3a'],[-.04,-.045,'#283e64'],[-.028,.071,'#e4a131']]){
+      F.local(tr(x,.115,z),()=>{
+        lathe(F,[[0,.03],[.081,.03]],c,'silk',16);
+        for(const h of [.005,.08])ring(F,[0,h,0],.026,.026,.0055,pearl,'cloth',true,15);
+        for(let i=0;i<5;i++)ring(F,[0,.014+i*.012,0],.03,.03,.0013,shade(c,1.35),'cloth',true,16);
+      });
+    }
+    oval(F,[.069,.136,.041],[.054,.033,.055],'#c83942');
+    for(const [x,h] of [[.044,.185],[.077,.194],[.094,.181]]){
+      line(F,[.069,.128,.041],[x,h,.048],.002,light);
+      bead(F,[x,h,.048],.0065,pearl);
+    }
+    for(const s of side){
+      line(F,[.084-s*.018,.114,-.035],[.081+s*.019,.201,-.032],.005,light,'gold');
+      ring(F,[.081+s*.022,.217,-.032],.017,.023,.005,golden,'gold',false,16);
+    }
+    const tape=(u,v)=>[(u-.5)*.042-.037-.008*v,.14+.015*sin(PI*min(v*3,1))-.128*max(0,(v-.31)/.69),.12+min(.05,.14*v)];
+    F.patch(3,17,tape,'#ffddb0',false,'cloth',true);
+    for(let j=1;j<14;j++)F.patch(1,1,(u,v)=>{const p=tape(u*(j%3?.22:.67),j/14+v*.016);p[2]+=.002;return p},'#9b4633');
+  });
+}
+function drape(F){
+  F.local(tr(.281,.564,.234,.015,.06,.125),()=>{
+    const cloth=(u,v,k=0)=>[(u-.5)*.213,.415*v+.015*cos(tau*u)+.01*sin(6*u),.073+.018*cos(u*tau*2)+k];
+    F.patch(28,13,cloth,'#273f6a');
+    for(const u of [.081,.12,.86,.901])F.patch(1,12,(t,v)=>cloth(u+t*.021,v,.002),pearl);
+    for(const y of [.052,.095,.89,.929])F.patch(27,1,(u,v)=>cloth(u,y+v*.017,.002),pearl);
+    for(let i=0;i<2;i++){
+      F.local(tr(.019,i*.088+.085,.089,-.03,0,-.24),()=>lotus(F,[0,0,0],.052,'#d4b68f',pearl,pearl));
+    }
+    for(const z of [-.019,.037])sweep(F,[[-.098,.368,z,.044],[-.056,.416,z,.048],[.031,.437,z,.047],[.099,.41,z,.046],[.11,.353,z,.019]],0,'#253b62','silk',16,16);
+    sweep(F,[[-.098,.396,.076],[-.033,.46,.074],[.084,.464,.067],[.122,.417,.068]],.006,pearl,'silk');
+  });
+}
+function fan(F,a=.36,r=.286,c='#fff1d3'){
+  const n=a>.5?16:9;
+  const sheet=(u,v,l=0)=>{
+    const b=a*(2*u-1),w=lerp(r*.283,r,v);
+    return [sin(b)*w,cos(b)*w,.009*(1-cos(tau*u*n))*w/r+l];
+  };
+  F.patch(n*2,6,sheet,(u,v)=>mix(c,'#d5a873',(1-cos(u*n*tau))*.16),false,'silk');
+  for(let i=0;i<=n;i++)line(F,[0,-.036,0],sheet(i/n,.994,.002),i===0||i===n?.0038:.0022,'#ce9b61','silk');
+  F.patch(n*2,1,(u,v)=>sheet(u,.978+v*.022,.002),golden);
+  line(F,[0,-.058,0],[0,.086,0],.012,'#ad7146');
+  bead(F,[0,-.035,.015],.009,light);
+  sweep(F,[[.002,r*.35,.015],[-.014,r*.537,.017],[0,r*.648,.019]],.003,leaf);
+  petal(F,[-.011,r*.519,.019],.011,r*.135,-.9,leaf);
+  lotus(F,[0,r*.612,.021],r*.22,'#e48298','#ffe1b4');
+}
+function mapFold(F){
+  F.local(tr(.252,.94,.325,-.197,-.13,-.121),()=>{
+    const at=(x,y,l=.002)=>[x,y,.32*abs(x)+l];
+    for(const s of side){
+      F.patch(2,2,(u,v)=>at(.145*u*s,.218*v-.04,0),'#f9de96',false,'cloth',s<0);
+      F.patch(1,1,(u,v)=>at((.007+.125*u)*s,.19*v-.026),'#fff0bb',false,'cloth',s<0);
+      for(const [x,y] of [[.094,.10],[.073,.063],[.112,.077]])oval(F,at(x*s,y,.004),[.02,.031,.0025],x>.1?'#748b49':'#98a54d','cloth',[0,-.316*s,0]);
+      const block=(x0,y0,x1,y1,col,l)=>panel(F,[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(([x,y])=>at(x*s,y,l)),col);
+      block(.032,.016,.119,.036,'#97a852',.004);
+      block(.028,.056,.037,.096,'#783c2d',.007);
+      for(const [y,n] of [[.091,.061],[.12,.046]])panel(F,[[0,y],[n*.84,y],[n,y+.019],[n*.67,y+.013],[0,y+.029]].map(([x,h])=>at(x*s,h,.01)),'#b5352b');
+      block(.001,.045,.067,.053,'#b08547',.009);
+    }
+  });
+}
+function lute(F){
+  F.local(tr(.145,.592,.286,0,-.094,-.277),()=>{
+    oval(F,[0,0,-.027],[.129,.129,.063],'#9b5733','silk',null,28,18);
+    ring(F,[0,0,.037],.115,.115,.01,'#bf7838','silk');
+    oval(F,[0,0,.045],[.114,.114,.009],'#edb96e','cloth',null,32,12);
+    ring(F,[0,0,.047],.109,.109,.003,'#ebaa50','silk');
+    sweep(F,[[0,.111,.023,.024,.019],[0,.456,.023,.019,.016],[0,.82,.023,.017,.016],[0,.879,.023,.024,.016],[0,.889,.023,.003,.003]],0,'#bc763f','silk',12,22);
+    line(F,[-.035,-.041,.061],[.035,-.041,.061],.006,'#77411e');
+    for(const s of side){
+      const y=s>0?.807:.749;
+      line(F,[-.044*s,y,.024],[.066*s,y,.024],.008,'#834523');
+      oval(F,[.067*s,y,.024],[.021,.013,.012],'#98552c');
+      line(F,[.009*s,-.106,.064],[.006*s,y,.05],.0015,'#fff1bd','silk',5);
+    }
+    tassel(F,[.054,.806,.028],.172,'#b33636');bead(F,[0,-.104,.06],.009);
+  });
+}
+function sampot(F,D){
+  const color='#9c2e3a',thread='#e9a34d',dark='#722438';
+  const sk=(y,a,l=0)=>{
+    const b=curve((y-.22)/.44),dr=.0033*sin(a*15+1.9*y)-.043*curve((y-.665)/.036);
+    const fall=gauss((y-.536)/.185);
+    return [(.207+.008*b+.017*fall+dr+l)*sin(a),y,(.14+.013*b+.029*fall*max(0,-cos(a))+dr+l)*cos(a)];
+  };
+  F.patch(64,21,(u,v)=>sk(.196+.512*v,tau*u),color);
+  for(const [y,h] of [[.211,.008],[.229,.004],[.248,.003],[.31,.005],[.321,.008],[.35,.004]])F.patch(64,1,(u,v)=>sk(y+v*h,tau*u,.003),thread,true);
+  const row=(y,r,n,o)=>{for(let i=0;i<n;i++)F.patch(8,3,(u,v)=>{
+    const a=tau*u,k=.68+.32*cos(2*a)**2,t=(v<.5?v*1.42:.54+.45*v)*k;
+    return sk(y+cos(a)*t*r,(i+o)*tau/n+sin(a)*t*2.19/n,.004);
+  },(u,v)=>v>.5?thread:dark,true)};
+  for(let j=0;j<6;j++)row(.382+j*.055,.023,19,j%2*.5);
+  row(.279,.027,22,0);row(.339,.009,37,0);
+  F.patch(12,14,(u,v)=>sk(.185+.514*v,.209+u*.509,.012+.006*sin(u*PI)),shade(color,1.12));
+  for(let i=0;i<10;i++)for(const s of side)F.patch(2,1,(u,v)=>sk(.194+.048*i+.044*abs(u*2-1)+.004*v,.463+s*u*.214,.019),thread);
+  belt(F,D,.754,.027,'#ebb158','');flower(F,D.front(0,.767,.03),.033,golden,8,light);
+  for(const y of [1.125,1.011,.897,.811])button(F,D,0,y,.012,'#c94f5d');
+  brooch(F,D,.104,1.067,.034,golden,light);
+  // Một quai liền qua vai, hai đầu gắn vào miệng túi.
+  sweep(F,[[-.294,.641,.086],[-.26,.68,.014],[-.204,.748,-.05],[-.177,.872,-.072],
+    [-.164,.969,-.109],[-.16,1.069,-.104],[-.146,1.135,-.069],[-.133,1.157,.024],
+    [-.139,1.109,.119],[-.148,.957,.159],[-.162,.763,.127],[-.179,.665,.148]],
+    .009,'#d69442','silk',9,47);
+  F.local(tr(-.235,.585,.109,0,-.42,-.168),()=>{
+    lathe(F,[[-.084,.047,.029],[-.077,.073,.046],[-.052,.081,.049],[.059,.082,.049],[.083,.078,.044],[.084,.001,.001]],'#c8863f','cloth',22);
+    for(const y of [-.059,-.047,.054,.069])ring(F,[0,y,0],.08,.049,.005,'#f3bf68','silk',true,24);
+    for(let i=-1;i<=1;i++){
+      const a=.694*i;
+      F.local(tr(.08*sin(a),.005,.049*cos(a),0,a*.52),()=>{
+        panel(F,[[0,-.033,.002],[.027,0,.002],[0,.033,.002],[-.027,0,.002]],'#993643');flower(F,[0,0,.004],.013,'#f5c35c',5);
+      });
+    }
+  });
+}
+const cast={
+  coSen:['#80869e','#b0b4c7','#73778c','#503225',.45,'robe'],
+  baHen:['#90274d','#ba5364','#39272a','#ad2b30',.58,'tailor'],
+  anhAn:['#f8e6c1','#e2ac46','#37292a','#472f27',.272,'guide'],
+  khachAoDaiDo:['#b21a2d','#9c1727','#fff6e9','#a71725',.184,'aodai'],
+  khachTayNung:['#33365b','#373d60','#29283f','#28263e',.432,'tay'],
+  khachKhmer:['#c1445a','#ae344d',null,'#613b28',.68,'sampot'],
+  nvAoDaiDo:['#971730','#dba759','#fff4de','#9a2236',.198,'aodai'],
+  nvAoTrangNau:['#764934','#d3b086','#55332a','#4e2e24',.438,'robe']
 };
-// Họa tiết áo dài (P2: trên tà trước theo chiều cao/góc; B2: trên thân áo).
-const MOTIFS = {
-  lotus(K, c, P2, B2) {
-    const pt = (y, a) => new V3().setFromMatrixPosition(P2(y, a));
-    for (const [y, ang, s] of [[.44, -.32, 1.1], [.3, .28, .95], [.2, -.05, 1.25]]) { lotusFlat(K, 'body', 'silk', P2(y, ang), .12 * s, c.petal2, c.petal, '#f6d36b'); K.add('body', 'silk', P.disc, mul(P2(y - .06, ang + .14), Mx(0, 0, -.004, 0, 0, 0, .05 * s, .03 * s, 1)), c.leaf); strip(K, 'body', 'silk', pt(y - .04, ang), pt(Math.max(.16, y - .16), ang + .05), .01, c.leaf, .006); }
-    lotusFlat(K, 'body', 'silk', B2(.8, -.42), .08, c.petal2, c.petal, '#f6d36b');
-  },
-  mai(K, c, P2, B2) {
-    const pt = (y, a) => new V3().setFromMatrixPosition(P2(y, a));
-    strip(K, 'body', 'silk', pt(.5, -.55), pt(.22, .35), .016, c.branch, .008); strip(K, 'body', 'silk', pt(.38, -.18), pt(.46, .25), .012, c.branch, .008); strip(K, 'body', 'silk', pt(.3, .05), pt(.18, -.3), .012, c.branch, .008);
-    for (const [y, a, s] of [[.49, -.5, 1], [.43, -.3, .8], [.36, -.08, 1.1], [.45, .2, .9], [.29, .16, 1], [.24, .32, .8], [.22, -.22, .9], [.18, -.3, .7]]) flower(K, 'body', 'silk', P2(y, a), .055 * s, c.petal, c.gold, 5);
-    for (const [y, a] of [[.85, -.4], [.8, -.28]]) flower(K, 'body', 'silk', B2(y, a), .05, c.petal, c.gold, 5);
-  },
-  bamboo(K, c, P2, B2, hem) {
-    const pt = (y, a) => new V3().setFromMatrixPosition(P2(y, a));
-    for (const [a, top] of [[-.38, .5], [-.2, .4], [.3, .46]]) { strip(K, 'body', 'silk', pt(hem + .02, a), pt(top, a), .022, c.stalk, .006); for (let y = hem + .08; y < top; y += .09) K.add('body', 'silk', P.box, mul(P2(y, a), Mx(0, 0, .004, 0, 0, 0, .03, .008, .006)), c.leaf);
-      for (const [dy, rz] of [[-.02, .9], [-.06, -.8], [-.12, 1.1]]) K.add('body', 'silk', P.sphLo, mul(P2(top + dy, a + (rz > 0 ? .06 : -.06)), Mx(0, 0, .004, 0, 0, rz, .015, .055, .006)), c.leaf); }
-    for (const [dy, rz] of [[0, .7], [-.04, -.6]]) K.add('body', 'silk', P.sphLo, mul(B2(.8 + dy, .35), Mx(0, 0, .004, 0, 0, rz, .013, .045, .005)), c.leaf);
-  },
-  phoenix(K, c, P2, B2) {
-    const med = B2(.78, 0); arc(K, 'body', 'gold', med, .06, .011, c.gold, PI * 2); K.add('body', 'gold', P.disc, mul(med, Mx(0, 0, .004, 0, 0, 0, .035)), c.gold);
-    for (const [y, a, r, rz] of [[.5, -.35, .07, 0], [.42, -.15, .055, 1.2], [.34, .05, .065, 2.4], [.26, .22, .05, .6], [.2, -.25, .06, 1.8], [.44, .3, .045, 3]]) { arc(K, 'body', 'gold', mul(P2(y, a), Mx(0, 0, 0, 0, 0, rz)), r, .011, c.gold); K.add('body', 'gold', P.sphLo, mul(P2(y, a), Mx(r * .6, 0, .004, 0, 0, 0, .014)), c.gold); }
-    for (let i = 0; i < 6; i++) K.add('body', 'gold', P.sphLo, mul(P2(.48 - i * .05, -.5 + i * .02), Mx(0, 0, 0, 0, 0, .3, .012, .04, .006)), c.gold);
-  },
-  cloud(K, c, P2, B2) {
-    for (const [y, a, s] of [[.46, -.3, 1], [.34, .22, 1.2], [.22, -.1, 1]]) { const M = P2(y, a); arc(K, 'body', 'silk', M, .04 * s, .009, c.cloud); arc(K, 'body', 'silk', mul(M, Mx(.055 * s, .012, 0, 0, 0, 2.2)), .03 * s, .008, c.cloud); arc(K, 'body', 'silk', mul(M, Mx(-.05 * s, -.01, 0, 0, 0, -.8)), .025 * s, .008, c.cloud); }
-    for (const [y, a] of [[.4, .05], [.28, -.35], [.5, .3], [.18, .3]]) flower(K, 'body', 'silk', P2(y, a), .045, c.flower, '#ffffff', 5);
-    for (const [y, a] of [[.82, -.38], [.74, .3]]) flower(K, 'body', 'silk', B2(y, a), .04, c.flower, '#ffffff', 5);
-  },
-  royal(K, c, P2, B2, hem) {
-    lotusFlat(K, 'body', 'gold', P2(.32, 0), .22, c.gold, c.petal, '#fff3c4');
-    for (const s of [-1, 1]) for (let y = hem + .03; y < .58; y += .045) K.add('body', 'gold', P.sphLo, mul(P2(y, s * .82), Mx(0, 0, 0, 0, 0, 0, .014)), c.gold);
-    lotusFlat(K, 'body', 'gold', B2(.8, 0), .09, c.gold, c.petal, '#fff3c4');
-    for (const [y, a] of [[.5, -.4], [.48, .4], [.17, -.35], [.17, .35]]) flower(K, 'body', 'gold', P2(y, a), .045, c.gold, c.petal, 6);
+function costume(F,L,R,id,female){
+  const [main,edge,pants,shoe,hem,style]=cast[id],d={main,edge,pants,shoe,hem,style,female,slit:style==='aodai'||style==='guide',wide:!female||style==='tailor'};
+  const D=suit(F,d),hs=[L,R];
+  if(style==='robe'){
+    robeTrim(F,D,edge,id==='coSen');
+    if(id!=='coSen')brooch(F,D,.102,1.02,.058,golden,light);
+  }else D.collar(main,id==='khachAoDaiDo'?'#ffe9c9':edge);
+  if(style==='tailor'){
+    D.ribbon([[0,1.151],[.011,1.011],[.012,.849],[.006,.588]],.019,edge);
+    for(let i=0;i<5;i++)button(F,D,.009,1.124-.108*i,.012,'#ffda9c');
+    for(const i of [-1,1]){
+      const x=i*.105;
+      D.bodyPatch([[x-.056,.788],[x+.061,.788],[x+.055,.644],[x,.629],[x-.055,.645]],'#9d3457');
+      D.ribbon([[x-.06,.783],[x,.778],[x+.06,.783]],.009,edge,'silk',.012);
+    }
+    for(const [x,y,k] of [[-.083,.968,.076],[-.13,1.061,.045],[-.092,.68,.052],[.094,1.016,.052]]){
+      D.ribbon([[x,y],[x+.012,y-.021],[x+.006,y-.042]],.004,'#a8a467','silk',.013);
+      petal(F,D.front(x+.014,y-.022,.016),.009,.036,1.19,'#95ae69',light);
+      brooch(F,D,x,y,k,'#f79090',pearl);
+    }
+    sleeve(L,-1,[-.293,.887,.032],[-.335,.791,.092],main,.091,edge);
+    for(const [x,y,z] of [[-.244,1.016,.084],[-.29,.905,.102]])L.local(tr(x,y,z,.31,-.21,.3),()=>lotus(L,[0,0,0],.044,'#f99391',pearl));
+    sewing(L);fist(L,[-.363,.72,.121],-1,.062);
+    sleeve(R,1,[.285,.861,.006],[.256,.842,.186],main,.079,edge);
+    sweep(R,[[.25,.842,.202],[.241,.841,.272],[.231,.845,.328]],.035,skin,'cloth',12,8,[1,0,0]);drape(R);fingers(R,[.232,.853,.343],1,-1.34);
   }
-};
-
-// ---------------------------------------------------------------------
-// MŨ / KHĂN / TRÂM (ô "mu" và khăn/nón đi theo trang phục)
-// ---------------------------------------------------------------------
-function headwearParts(kind, color, d) {
-  const K = new Kit(), c = d?.c || {};
-  switch (kind) {
-    case 'non_la': K.h('cloth', G.cone(.68, .4, 24, true), Mx(0, 1.98, 0), color).h('cloth', G.tor(.67, .025, 4, 24), Mx(0, 1.785, 0, PI / 2, 0, 0), color); break;
-    case 'mu_ni': K.h('cloth', new THREE.SphereGeometry(.455, 18, 10, 0, PI * 2, 0, PI * .5), Mx(0, 1.42, .02), color).h('cloth', P.box, Mx(-.43, 1.26, .04, 0, 0, 0, .1, .34, .34), color).h('cloth', P.box, Mx(.43, 1.26, .04, 0, 0, 0, .1, .34, .34), color).h('cloth', P.sphLo, Mx(0, 1.88, .02, 0, 0, 0, .09), color); break;
-    case 'khan_van': K.h('cloth', G.tor(.41, .08, 8, 26), Mx(0, 1.56, .02, PI / 2 - .12, 0, 0), color).h('cloth', G.tor(.37, .075, 8, 26), Mx(0, 1.67, .03, PI / 2 - .1, 0, 0), color); break;
-    case 'mu_khandong': case 'khanDong': { const col = kind === 'khanDong' ? c.khan : color;
-      K.h('cloth', G.tor(.4, .075, 8, 26), Mx(0, 1.6, .03, PI / 2 - .14, 0, 0), col).h('cloth', G.tor(.37, .07, 8, 26), Mx(0, 1.69, .04, PI / 2 - .12, 0, 0), col).h('cloth', G.cyl(.33, .35, .06, 20), Mx(0, 1.74, .05, -.12, 0, 0), col); break; }
-    case 'mu_tramsen': lotusCup(K, 'head', 'silk', Mx(-.17, 1.88, .1, 0, 0, .5), .2, color, '#ffd6e5', '#f6d36b'); K.h('gold', P.cyl, Mx(0, 1.86, .14, 0, 0, PI / 2 - .2, .012, .45, .012), '#d9a441'); break;
-    case 'mu_nonlabt': case 'nonLaF': { const col = kind === 'nonLaF' ? c.hat : color, strap = kind === 'nonLaF' ? c.strap : '#c25a7a';
-      K.h('cloth', G.cone(.66, .42, 24, true), Mx(0, 2.0, 0), col).h('cloth', G.tor(.65, .022, 4, 24), Mx(0, 1.795, 0, PI / 2, 0, 0), col);
-      for (const s of [-1, 1]) K.h('silk', P.box, Mx(s * .38, 1.42, -.08, 0, 0, s * .12, .025, .72, .01), strap); K.h('silk', P.sphLo, Mx(0, 1.06, -.25, 0, 0, 0, .05, .03, .03), strap); break; }
-    case 'oSa': K.h('cloth', G.cyl(.31, .34, .24, 20), Mx(0, 1.68, .04), c.hat).h('cloth', P.sph, Mx(0, 1.8, .04, 0, 0, 0, .31, .1, .31), c.hat).h('cloth', P.sph, Mx(0, 1.82, .26, 0, 0, 0, .22, .2, .14), c.hat);
-      for (const s of [-1, 1]) K.h('cloth', P.sph, Mx(s * .36, 1.84, .27, 0, 0, s * .08, .17, .04, .01), c.hat); K.h('gold', G.tor(.335, .012, 4, 24), Mx(0, 1.57, .04, PI / 2, 0, 0), c.gold); break;
-    case 'crownM': case 'crownF': { const g = c.gold || '#e2b44f', f = kind === 'crownF';
-      K.h('gold', G.cyl(f ? .3 : .33, f ? .32 : .34, .1, 24, true), Mx(0, f ? 1.73 : 1.7, .03, -.15, 0, 0), g);
-      for (let i = -2; i <= 2; i++) { const a = i * .38, r = f ? .31 : .34; K.h('gold', P.sphLo, Mx(Math.sin(a) * r, (f ? 1.86 : 1.83) - Math.abs(i) * .03, -Math.cos(a) * r + .05, -.25, a, 0, .07, (i ? .13 : .18) * (f ? .9 : 1), .025, 'YXZ'), g); }
-      K.h('silk', P.sphLo, Mx(0, f ? 1.76 : 1.73, -.32, 0, 0, 0, .04), c.accent || '#c8352b');
-      if (f) for (const s of [-1, 1]) { K.h('gold', P.box, Mx(s * .33, 1.56, -.05, 0, 0, 0, .008, .26, .008), g); K.h('gold', P.sphLo, Mx(s * .33, 1.42, -.05, 0, 0, 0, .025), g); }
-      else K.h('gold', G.cone(.04, .14, 8), Mx(0, 1.98, .03), g); break; }
-    case 'khanVanF': K.h('silk', G.tor(.43, .095, 8, 26), Mx(0, 1.6, .03, PI / 2 - .2, 0, 0), c.khan).h('silk', G.tor(.39, .085, 8, 26), Mx(0, 1.71, .05, PI / 2 - .18, 0, 0), c.khan).h('gold', G.tor(.41, .012, 4, 26), Mx(0, 1.655, .04, PI / 2 - .19, 0, 0), c.gold).h('silk', P.sph, Mx(0, 1.76, .06, -.18, 0, 0, .35, .1, .35), c.khan); break;
-    case 'pin:lotus': lotusCup(K, 'head', 'silk', Mx(-.2, 1.84, .12, 0, 0, .6), .16, c.petal2, c.petal, '#f6d36b'); break;
-    case 'pin:mai': for (const [x, y, z] of [[-.24, 1.8, .1], [-.3, 1.72, .05], [-.18, 1.9, .14]]) flower(K, 'head', 'silk', Mx(x, y, z, 0, -1.2, 0), .07, c.petal, c.gold, 5); break;
-    case 'pin:ribbon': for (const s of [-1, 1]) K.h('silk', P.sph, Mx(s * .1, 1.84, .3, 0, 0, s * .5, .1, .055, .03), c.ribbon); K.h('silk', P.sphLo, Mx(0, 1.84, .31, 0, 0, 0, .035), c.ribbon); break;
+  if(style==='guide'||style==='tay'){
+    if(style==='guide'){
+      belt(F,D,.779,.058,'#d99a2c','an');
+      D.ribbon([[0,1.151],[-.072,1.124],[-.094,.886],[-.11,.613],[-.144,.278]],.012,golden);
+      for(let i=0;i<5;i++)braided(F,D,-.079-i*.009,1.104-i*.101,0,golden);
+    }else folkTrim(F,D);
+    const band=style==='tay'?'folk':'gold';
+    sleeve(L,-1,[-.292,.866,.026],[-.342,.904,.174],main,.114,main,band);offer(L);
+    sleeve(R,1,[.278,.857,.021],[.297,.876,.161],main,.1,main,band);
+    if(style==='guide'){
+      sweep(R,[[.3,.874,.176,.044],[.311,.887,.254,.042],[.336,.924,.345,.04]],0,skin,'cloth',12,8,[1,0,0]);mapFold(R);fist(R,[.337,.934,.357],1,-.15);
+    }else{
+      sweep(R,[[.299,.874,.175,.044],[.28,.873,.244,.042],[.221,.881,.311,.037]],0,skin,'cloth',12,8,[1,0,0]);lute(R);fist(R,[.22,.881,.322],1,-.14);
+    }
   }
-  return K.t.head.length ? K.build().head : null;
-}
-
-// ---------------------------------------------------------------------
-// VẬT CẦM TAY (theo hệ tay phải), HÀO QUANG (dưới chân / sau đầu), PHÁP Y
-// ---------------------------------------------------------------------
-const UPL = new V3(.296, .955, 0); // trục thẳng đứng thế giới khi tay phải nghiêng z=0.3
-const alignY = (dir, pos, sx = 1, sy = 1, sz = 1) => new THREE.Matrix4().compose(pos, new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), dir.clone().normalize()), new V3(sx, sy, sz));
-function heldParts(kind, color) {
-  const K = new Kit(), t = 'armR', hand = new V3(0, -.6, 0);
-  switch (kind) {
-    case 'chuong': K.add(t, 'cloth', P.cyl, Mx(0, -.6, -.1, PI / 2, 0, 0, .02, .16, .02), '#7a4f2c'); K.add(t, 'gold', G.lathe([[0, 0], [.09, 0], [.085, .04], [.06, .1], [.035, .14], [0, .15]], 14), Mx(0, -.79, -.18), color); K.add(t, 'gold', P.sphLo, Mx(0, -.8, -.18, 0, 0, 0, .025), '#8a6a2a'); K.add(t, 'cloth', P.cyl, Mx(0, -.66, -.18, 0, 0, 0, .008, .1, .008), '#7a4f2c'); break;
-    case 'den': { const tip = new V3(0, -.24, -.4); K.add(t, 'cloth', P.cyl, alignY(new V3(0, .36, -.4), new V3(0, -.42, -.2), .012, .54, .012), '#6b4a2b'); K.add(t, 'cloth', P.cyl, Mx(tip.x, tip.y - .05, tip.z, 0, 0, 0, .006, .1, .006), '#3a2a20');
-      K.add(t, 'glow', P.sph, Mx(0, tip.y - .22, tip.z, 0, 0, 0, .11, .13, .11), color); for (const y of [-.09, -.35]) K.add(t, 'gold', G.cyl(.06, .06, .025, 10), Mx(0, tip.y + y, tip.z), '#d9a441'); K.add(t, 'cloth', G.cone(.025, .1, 6), Mx(0, tip.y - .42, tip.z, PI, 0, 0), '#d9a441'); break; }
-    case 'o': { const top = hand.clone().addScaledVector(UPL, 1.95); K.add(t, 'cloth', P.cyl, alignY(UPL, hand.clone().addScaledVector(UPL, .97), .014, 1.95, .014), '#6b4a2b');
-      K.add(t, 'silk', G.cone(.8, .3, 18, true), alignY(UPL, top.clone().addScaledVector(UPL, -.06)), color); K.add(t, 'gold', G.tor(.8, .014, 4, 30), alignY(UPL, top.clone().addScaledVector(UPL, -.21)).multiply(Mx(0, 0, 0, PI / 2, 0, 0)), '#e2b44f');
-      for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; K.add(t, 'cloth', P.box, alignY(UPL, top.clone().addScaledVector(UPL, -.12)).multiply(Mx(Math.sin(a) * .4, -.08, Math.cos(a) * .4, 0, a, 1.2, .008, .82, .008, 'YXZ')), '#8a5a35'); } break; }
-    case 'sen': { const dir = new V3(.15, 1, -.25), top = hand.clone().addScaledVector(dir.clone().normalize(), .42); K.add(t, 'cloth', P.cyl, alignY(dir, hand.clone().lerp(top, .5), .012, .42, .012), '#4f8a4a'); lotusCup(K, t, 'silk', alignY(dir, top), .26, color, '#ffe1ec', '#f6d36b'); break; }
-    case 'tinhbinh': K.add(t, 'silk', G.lathe([[0, 0], [.06, 0], [.085, .06], [.06, .13], [.025, .19], [.03, .25], [0, .26]], 14), Mx(0, -.84, -.04), color); for (const [rz, l] of [[.3, .22], [-.2, .25], [.7, .18]]) { K.add(t, 'cloth', P.cyl, Mx(Math.sin(rz) * -l / 2, -.58 + Math.cos(rz) * l / 2, -.04, 0, 0, rz, .006, l, .006), '#5a7a3a'); K.add(t, 'cloth', P.sphLo, Mx(Math.sin(rz) * -l, -.58 + Math.cos(rz) * l, -.04, 0, 0, rz, .015, .05, .008), '#7fae5a'); } break;
-    case 'densen': K.add(t, 'cloth', P.cyl, alignY(new V3(0, .36, -.4), new V3(0, -.42, -.2), .012, .54, .012), '#6b4a2b'); K.add(t, 'cloth', P.cyl, Mx(0, -.3, -.4, 0, 0, 0, .006, .1, .006), '#3a2a20'); lotusCup(K, t, 'glowPink', Mx(0, -.52, -.4), .26, color, '#fff0f6', '#ffd86b'); break;
-    case 'quat': K.add(t, 'silk', new THREE.CircleGeometry(.32, 16, PI * .15, PI * .7), Mx(0, -.6, -.06, -.3, 0, 0), color); K.add(t, 'gold', G.tor(.32, .008, 4, 16, PI * .7), Mx(0, -.6, -.059, -.3, 0, PI * .15), '#c9a45c');
-      lotusFlat(K, t, 'silk', Mx(0, -.4, -.12, -.3, 0, 0), .1, '#f29bbb', '#ffd6e5', '#f6d36b'); break;
+  if(style==='sampot'){
+    sampot(F,D);
+    for(let i=0;i<2;i++){
+      const s=side[i],f=hs[i];
+      sleeve(f,s,[s*.248,.798,.08],[s*.083,.907,.24],main,.058,edge,'puff');namaste(f,s);
+    }
   }
-  return K.t[t].length ? K.build()[t] : null;
-}
-function fxParts(kind, color) {
-  const K = new Kit();
-  switch (kind) {
-    case 'canhsen': for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; K.b('glowPink', P.sphLo, Mx(Math.sin(a) * .72, .14 + (i % 2) * .08, Math.cos(a) * .72, .6, a, 0, .08, .17, .03, 'YXZ'), color); } break;
-    case 'tuongvan': for (let i = 0; i < 9; i++) { const a = i / 9 * PI * 2; for (const [dx, dy, s] of [[0, 0, 1], [.09, .03, .7], [-.08, .02, .65]]) K.b('glow', P.sphLo, Mx(Math.sin(a) * .7 + dx * Math.cos(a), .1 + dy, Math.cos(a) * .7 - dx * Math.sin(a), 0, 0, 0, .1 * s, .06 * s, .1 * s), color); } break;
-    case 'hq99': for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; K.b('glow', P.sphLo, Mx(Math.sin(a) * .62, .05, Math.cos(a) * .62, 1.2, a, 0, .09, .2, .03, 'YXZ'), '#f3d98e'); } break;
+  if(style==='aodai'){
+    const red=id==='khachAoDaiDo';
+    brooch(F,D,.092,1.014,.059,red?'#ee8790':golden,red?'#ffd4ad':light);
+    D.ribbon([[0,1.144],[-.102,1.108],[-.168,1.042]],.005,shade(main,.72));
+    if(red){
+      sleeve(L,-1,[-.229,.797,.039],[-.196,.703,.195],main,.091,edge);
+      sleeve(R,1,[.233,.832,.034],[.145,.751,.185],main,.082,edge);
+      L.local(tr(-.156,.684,.243,-.008,.026,-.348),()=>fan(L));
+      tassel(L,[-.176,.629,.243],.125,'#ad2432');
+      fist(L,[-.166,.676,.255],-1,-.33);fingers(R,[.104,.72,.235],1,-.695);
+    }
   }
-  return K.t.body.length ? K.build().body : null;
-}
-function haloParts() {
-  const K = new Kit(), Z = .44;
-  K.h('halo', new THREE.RingGeometry(.2, .52, 40), Mx(0, 1.42, Z), '#f6dc8f'); K.h('glow', G.tor(.53, .018, 6, 48), Mx(0, 1.42, Z), '#f3d98e'); K.h('glow', G.tor(.36, .01, 4, 40), Mx(0, 1.42, Z + .005), '#ffe9b0');
-  for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2; K.h('halo', P.box, Mx(Math.sin(a) * .7, 1.42 + Math.cos(a) * .7, Z + .01, 0, 0, -a, .025, i % 2 ? .18 : .28, .005), '#ffe9b0'); }
-  return K.build().head;
-}
-function phapyParts(color) {
-  const K = new Kit(), PR = ROBE.map(([r, y]) => [r ? r + .02 : 0, y]);
-  for (const pt of [front, backPt]) { band(K, 'body', 'cloth', PR, pt, -.19, .97, .29, .42, .24, color, .035);
-    for (let i = 1; i < 5; i++) { const k = i / 5, x = -.19 + .48 * k, y = .97 - .55 * k; band(K, 'body', 'cloth', PR, pt, x - .09, y - .05, x + .09, y + .05, .012, '#7a3d12', .05, .02, 2); }
-    for (const o of [-.12, .12]) band(K, 'body', 'cloth', PR, pt, -.19 + o, .97, .29 + o, .42, .015, '#7a3d12', .05); }
-  K.b('cloth', P.box, Mx(-.19, 1.01, 0, 0, 0, -.25, .25, .05, .46), color);
-  const r = front(PR, -.1, .86, .05); K.b('gold', G.tor(.035, .01, 6, 16), Mx(r.x, r.y, r.z), '#e2b44f');
-  return K.build().body;
-}
-function beadsGeo() {
-  const parts = []; for (let i = 0; i < 24; i++) { const a = i / 24 * PI * 2, x = Math.cos(a) * .24, z0 = Math.sin(a) * .22, t = -.5; parts.push([new THREE.SphereGeometry(i === 18 ? .06 : .042, 7, 5), Mx(x, 1.0 + (-z0) * Math.sin(-t) * -1, z0 * Math.cos(t)), '#ffffff']); }
-  parts.push([G.cone(.045, .16, 6), Mx(0, .8, -.31, 0, 0, PI), '#ffffff']); return mergeColored(parts);
-}
-let BEADS = null;
-
-// ---------------------------------------------------------------------
-// Lưu đệm hình học theo khóa → dùng chung cho mọi nhân vật mặc cùng món.
-// ---------------------------------------------------------------------
-const cache = new Map();
-const cached = (key, fn) => { if (!cache.has(key)) cache.set(key, fn()); return cache.get(key); };
-function outfitGeo(phuc, aoId) {
-  const it = ITEMS[phuc] || ITEMS.nam_coban, d = it.design || { style: 'coban' }, ao = ITEMS[aoId]?.slot === 'ao' ? ITEMS[aoId] : ITEMS.ao_lam;
-  return cached(`phuc:${phuc}|${d.style === 'coban' ? aoId : ''}`, () => { const K = new Kit(); STYLES[d.style](K, d, ao); return K.build(); });
-}
-
-function meshes(list, parent, cast = true) { const out = []; for (const { cls, geo } of list || []) { const m = new THREE.Mesh(geo, MAT[cls]); m.castShadow = cast && cls !== 'sheer' && cls !== 'halo'; m.receiveShadow = cls !== 'halo'; parent.add(m); out.push(m); } return out; }
-function clear(group) { for (const c of [...group.children]) group.remove(c); }
-
-/** Tạo nhân vật. eq: bộ trang bị (gt, phuc, ao, trang, mu, cam, hao, khoac). */
-export function createAvatar(eq = DEFAULT_EQUIP) {
-  const g = new THREE.Group(), pose = new THREE.Group(); g.add(pose);
-  const headG = new THREE.Group(); headG.position.y = 1.0; pose.add(headG); const hw = new THREE.Group(); hw.position.y = -1.0; headG.add(hw);
-  const add = (geo, m, parent, cast = true) => { const o = new THREE.Mesh(geo, m); o.castShadow = cast; parent.add(o); return o; };
-  add(BASE.head, SKIN, hw); add(BASE.shine, SHINE, hw, false); add(BASE.blush, BLUSH, hw, false);
-  const face = add(BASE.faceM, DARK, hw, false), lips = add(BASE.lips, LIPS, hw, false); lips.visible = false;
-  const hairG = new THREE.Group(), hatG = new THREE.Group(), haloG = new THREE.Group(); hw.add(hairG, hatG, haloG);
-  const dress = new THREE.Group(), khoacG = new THREE.Group(); pose.add(dress, khoacG);
-  const arms = [-1, 1].map(s => { const a = new THREE.Group(); a.position.set(s * .27, .93, 0); a.rotation.z = s * .3; pose.add(a); add(BASE.hand, SKIN, a); const sl = new THREE.Group(); a.add(sl); a.userData.sleeve = sl; return a; });
-  const held = new THREE.Group(); arms[1].add(held);
-  if (!BEADS) BEADS = beadsGeo();
-  const mB = new THREE.MeshStandardMaterial({ vertexColors: false, color: '#8a5a35', roughness: .45, metalness: .1 }), beads = add(BEADS, mB, pose); beads.visible = false;
-  const fx = new THREE.Group(); g.add(fx);
-  g.userData = { pose, head: headG, leftArm: arms[0], rightArm: arms[1], mats: { beads: mB }, beads, held, fx, halo: haloG, hairG, hatG, dress, khoacG, face, lips, look: {}, bun: null, hatCasual: false, heldCasual: false, sitting: false };
-  setLook(g, eq); return g;
-}
-
-/** Thay trang phục / phụ kiện: chỉ dựng lại phần thay đổi. */
-export function setLook(ch, rawEq) {
-  const u = ch.userData, eq = { ...DEFAULT_EQUIP, ...(rawEq || {}) }, L = u.look;
-  const gt = eq.gt === 'nu' ? 'nu' : 'nam'; let phuc = ITEMS[eq.phuc]?.slot === 'phuc' && ITEMS[eq.phuc].gender === gt ? eq.phuc : gt + '_coban';
-  const it = ITEMS[phuc], d = it.design || {};
-  const dressKey = `${phuc}|${d.style === 'coban' ? eq.ao : ''}`;
-  if (L.dress !== dressKey) {
-    L.dress = dressKey; const o = outfitGeo(phuc, eq.ao);
-    clear(u.dress); meshes(o.body, u.dress); for (const [a, k] of [[u.leftArm, 'armL'], [u.rightArm, 'armR']]) { clear(a.userData.sleeve); meshes(o[k], a.userData.sleeve); }
-    clear(u.hairG); const hs = hairGeo(d.hair || (gt === 'nu' ? 'female' : 'male'));
-    u.hairG.add(new THREE.Mesh(hs.hair, MAT.silk)); u.bun = null; if (hs.bun) { u.bun = new THREE.Mesh(hs.bun, MAT.silk); u.hairG.add(u.bun); }
-    meshes(o.head, u.hairG, false);
-    u.face.geometry = gt === 'nu' ? BASE.faceF : BASE.faceM; u.lips.visible = gt === 'nu';
-    const pinKind = d.pin && d.pin !== 'flower' ? 'pin:' + d.pin : null; if (pinKind) meshes(cached(`h:${phuc}:${pinKind}`, () => headwearParts(pinKind, null, d)), u.hairG, false);
-    u.builtinHead = d.head || null;
+  if(['coSen','nvAoDaiDo','nvAoTrangNau'].includes(id)){
+    tray(F,id);carrying(L,-1,d,id);carrying(R,1,d,id);
   }
-  // Mũ: khăn/nón đi theo trang phục được ưu tiên; mũ ở ô "mu" chỉ hiện khi trang phục không có sẵn.
-  const hatId = u.builtinHead ? null : (eq.mu && ITEMS[eq.mu]?.slot === 'mu' && (!ITEMS[eq.mu].gender || ITEMS[eq.mu].gender === gt) ? eq.mu : null);
-  const hatKey = u.builtinHead ? `b:${phuc}` : hatId || '';
-  if (L.hat !== hatKey) {
-    L.hat = hatKey; clear(u.hatG);
-    if (u.builtinHead) meshes(cached(`h:${phuc}:${u.builtinHead}`, () => headwearParts(u.builtinHead, null, d)), u.hatG);
-    else if (hatId) meshes(cached(`h:${hatId}`, () => headwearParts(hatId, ITEMS[hatId].color)), u.hatG);
-  }
-  u.hatCasual = u.builtinHead === 'nonLaF' || CASUAL_HATS.includes(hatId);
-  u.bunCovered = ['oSa', 'khanDong', 'khanVanF', 'crownM', 'nonLaF'].includes(u.builtinHead) || BUN_COVER.includes(hatId);
-  // Tràng hạt.
-  const tr = ITEMS[eq.trang]; u.beads.visible = !!(tr && tr.slot === 'trang'); if (u.beads.visible) { u.mats.beads.color.set(tr.color); u.beads.scale.setScalar(tr.big ? 1.07 : 1); }
-  // Vật cầm tay.
-  const cam = ITEMS[eq.cam]?.slot === 'cam' ? eq.cam : null;
-  if (L.cam !== cam) { L.cam = cam; clear(u.held); if (cam) meshes(cached(`c:${cam}`, () => heldParts(ITEMS[cam].design.kind, ITEMS[cam].color)), u.held); }
-  u.heldCasual = cam === 'cam_o'; u.hasHeld = !!cam;
-  // Hào quang / hiệu ứng.
-  const hao = ITEMS[eq.hao]?.slot === 'hao' ? eq.hao : null;
-  if (L.hao !== hao) { L.hao = hao; clear(u.fx); clear(u.halo); if (hao) { meshes(cached(`f:${hao}`, () => fxParts(ITEMS[hao].design.kind, ITEMS[hao].color)), u.fx, false); if (hao === 'hao_hq99') meshes(cached('halo', haloParts), u.halo, false); } }
-  // Pháp y khoác ngoài.
-  const kh = ITEMS[eq.khoac]?.slot === 'khoac' ? eq.khoac : null;
-  if (L.khoac !== kh) { L.khoac = kh; clear(u.khoacG); if (kh) meshes(cached(`k:${kh}`, () => phapyParts(ITEMS[kh].color)), u.khoacG); }
-  updateHall(ch, !!u.inHall);
 }
-
+// Tham số màu lấy từ danh mục đang dùng. Không thay quyền sở hữu hoặc cấp mở khóa.
+function apparel(F,d,c,ao,female){
+  const kind=d.style,robe=kind==='coban',aoDai=kind==='aodai'||kind==='aodaiNam',formal=['airport','boss'].includes(kind),biz=kind==='congso';
+  const main=robe?ao?.color||'#818a9d':c.jacket||c.coat||c.shirt||c.main||'#676b71';
+  const edge=robe?ao?.trim||'#52647b':c.trim||c.gold||c.lapel||shade(main,.77);
+  const isSilk=aoDai||formal,lining=c.tie||c.accent||c.gold||edge;
+  const hem=aoDai?(female?max(.171,(d.hem||.1)+.072):.26):robe?.327:formal?.576:biz?.678:.567;
+  const D=suit(F,{style:robe?'robe':aoDai?'aodai':formal?'vest':biz?'office':'shirt',main,edge,hem,slit:aoDai,pants:c.pants||'#434655',shoe:c.shoe||'#402924',short:!robe&&!aoDai,wide:!female&&aoDai,female});
+  if(robe){
+    robeTrim(F,D,edge,false);belt(F,D,.736,.054,edge,'robe');
+  }else if(aoDai){
+    D.collar();
+    if(female){
+      D.ribbon([[.02,1.141],[-.123,1.071],[-.166,1.008]],.006,edge);
+      if(d.motif==='cloud'){
+        for(const [x,y,w] of [[.049,1.041,.041],[-.093,.491,.042],[.071,.326,.055],[-.076,.375,.035]]){
+          F.local(tr(...D.front(x,y,.013),0,x*3.2,.214),()=>{
+            for(const i of [-1,0,1])sweep(F,[[i*w,-w*.2,0],[(i-.24)*w,w*.01,.001],[(i+.24)*w,.21*w,0],[(i+.55)*w,0,0]],.003,c.cloud,'silk');
+            flower(F,[0,.031,.007],w*.603,c.flower,5,golden);
+          });
+        }
+      }else{
+        for(const [x,y,w] of [[.092,1.027,.061],[-.112,.524,.074],[.008,.409,.088],[.088,.31,.059]]){
+          brooch(F,D,x,y,w,c.petal2,c.petal);
+          D.ribbon([[x,y],[x+.021,y-.052],[x-.008,y-.109]],.004,c.leaf);
+          petal(F,D.front(x+.019,y-.048,.017),.012,.041,-1.176,c.leaf);
+        }
+      }
+    }else{
+      D.ribbon([[.04,1.152],[-.082,1.106],[-.164,1.028],[-.184,.976]],.009,c.gold);
+      for(const [x,y] of [[-.052,1.117],[-.133,1.061]])braided(F,D,x,y,-.78,c.gold);
+      D.stripe(hem+.038,.006,c.gold);
+      for(const [x,y] of [[.074,.988],[-.052,.468],[.064,.386]]){
+        const p=D.front(x,y,.013);F.local(tr(...p,0,x*3.74,0),()=>{
+          ring(F,[0,0,0],.04,.04,.0024,c.gold,'silk');lotus(F,[0,-.018,.005],.043,c.gold,pearl);
+        });
+      }
+    }
+  }else if(kind==='staff'){
+    D.collar(main,lining);D.stripe(hem+.024,.009,lining);
+    D.ribbon([[0,1.163],[0,.601]],.015,c.trim);
+    for(let j=0;j<5;j++)button(F,D,0,1.11-.105*j,.0078,c.accent);
+    D.bodyPatch([[.038,1.025],[.14,1.025],[.14,.96],[.038,.96]],'#fff8dd',.013);
+    D.bodyPatch([[.038,1.023],[.14,1.023],[.14,1.006],[.038,1.006]],c.accent,.016);
+    for(const y of [.988,.978])D.ribbon([[.055,y],[.121,y]],.0027,lining,'cloth',.017);
+  }else{
+    if(formal){
+      D.bodyPatch([[-.084,1.153],[.084,1.153],[0,.842]],c.shirt);
+      for(const s of side){
+        D.bodyPatch([[s*.079,1.144],[s*.138,1.085],[s*.095,1.058],[s*.132,1.048],[0,.833]],shade(main,1.48),.011);
+        D.ribbon([[s*.08,1.143],[s*.063,1.054],[0,.842]],.005,edge,'silk',.014);
+        D.ribbon([[s*.069,.71],[s*.139,.728]],.018,shade(main,1.42),'silk',.01);
+        if(kind==='airport')button(F,D,s*.042,.755,.009,c.trim);
+      }
+      for(let i=0;i<2;i++)button(F,D,0,.815-i*.107,.011,edge);
+      if(kind==='airport')D.bodyPatch([[.117,1.026],[.171,1.026],[.171,.997],[.117,.997]],c.badge,.018);
+      else brooch(F,D,.12,1.017,.037,c.badge,light);
+    }else{
+      // Thắt lưng ôm mặt cạp, bo cả hai mép.
+      const h=female?.044:.049, mid=.689, x=female?.025:.029;
+      F.patch(64,10,(u,v)=>{
+        const a=tau*u,y=mid+h*(v-.5);
+        const r=.005+.0029*sin(v*PI)**.48+.0025*(1-v);
+        const p=D.at(y,a,r);
+        return p;
+      },c.belt,true,'silk');
+      for(const sign of side){
+        F.patch(64,3,(u,v)=>D.at(mid+sign*h*.5-sign*.0014*v,u*tau,.005+.0025*(sign<0?1:0)-.012*v),c.belt,true,'silk');
+      }
+      D.bodyPatch([[-x,mid+.014],[x,mid+.014],[x,mid-.014],[-x,mid-.014]],c.buckle,.011,'gold');
+      D.ribbon([[0,1.128],[0,.728]],.005,'#c1afa0');
+    }
+    D.collar(c.shirt,c.shirt);
+    for(const s of side)D.bodyPatch([[s*.074,1.161],[s*.094,1.087],[s*.066,1.054],[0,1.117]],'#fff9ec',.018);
+    if(female){
+      for(const s of side){
+        oval(F,D.front(s*.039,1.107,.035),[.048,.021,.016],lining,'silk',[.086,.1*s,.267*s]);
+        D.ribbon([[0,1.106],[.016*s,1.053],[s*.037,.991]],.026,lining,'silk',v=>.031-.018*curve(v));
+      }
+      bead(F,D.front(0,1.105,.047),.017,golden);
+    }else{
+      const y=formal?.881:.751;
+      D.bodyPatch([[-.013,1.09],[.013,1.09],[.024,y+.028],[0,y],[-.024,y+.028]],lining,.024);
+      D.bodyPatch([[-.029,1.117],[.029,1.117],[.015,1.083],[-.015,1.083]],shade(lining,.79),.027);
+    }
+  }
+  F.surface={at:D.at,front:D.front,cut:D.cut};
+  return [main,edge,robe?.103:aoDai?.084:.068,isSilk];
+}
+function playerSleeve(F,[main,edge,r,shiny]){
+  const material=shiny?'silk':'cloth';
+  lathe(F,[[-.501,.047],[-.497,r],[-.463,r*.98],[-.292,.071],[-.245,.066],[-.112,.072],[0,.071],[.036,.056],[.059,.027],[.061,.002]],main,material,22,22);
+  lathe(F,[[-.506,.05],[-.502,r+.002],[-.483,r+.003],[-.481,r-.002]],edge,'silk',24);
+}
+function playerHand(F,s,hold){
+  lathe(F,[[-.588,.028],[-.532,.038],[-.45,.044]],skin,'cloth',14);
+  if(hold)fist(F,[0,-.566,.012],s);else fingers(F,[0,-.558,0],s,-.066*s);
+}
+function hat(F,id,d,c){
+  const col=d.c||{};
+  if(['non_la','nonLaF','mu_nonlabt'].includes(id)){
+    const cone=c||col.hat||'#e8d5a2',strap=col.strap||'#af4751';
+    lathe(F,[[1.638,.507],[1.653,.512],[1.992,.019],[2.001,.002]],(u,t)=>shade(cone,.93+.053*cos(24*tau*u)),'cloth',72);
+    ring(F,[0,1.649,0],.51,.51,.009,'#c28842','silk',true,72);
+    for(const s of side)sweep(F,[[s*.400,1.708,.071],[s*.348,1.521,.081],[s*.286,1.282,.117],[s*.081,1.189,.11],[0,1.184,.101]],.01,strap,'silk',9,22);
+    bead(F,[0,1.182,.105],.016,strap,'silk');
+  }else if(['khan_van','khanVanF','khanDong','mu_khandong'].includes(id)){
+    const M=tr(0,-.004,.014).scale(vec(1.042,1,1.049));
+    F.local(M,()=>turban(F,(id==='khanVanF'||id==='khanDong')?col.khan:c||'#242333',false,id==='khanVanF'));
+    if(id==='khanVanF')F.local(tr(-.25,1.686,.256,0,-.717,0),()=>lotus(F,[0,-.03,0],.076,golden,light));
+  }else if(id==='mu_ni'){
+    F.patch(36,16,(u,t)=>[.348*cos(t*1.56)*sin(u*tau),1.528+.366*sin(t*1.56),-.018+.353*cos(t*1.56)*cos(tau*u)],c,true);
+    ring(F,[0,1.553,-.018],.346,.35,.024,shade(c,.76),'cloth',true);
+    oval(F,[0,1.893,-.02],.073,c);
+  }else if(id==='mu_tramsen'||id==='lotus'){
+    F.local(tr(-.299,1.558,.157,0,-.89,.19),()=>{lotus(F,[0,-.051,0],.106,c||rose,'#ffe9c9');tassel(F,[-.026,-.048,.009],.105,golden)});
+  }else if(id==='flower')F.local(tr(-.291,1.57,.154,0,-.91,.23),()=>flower(F,[0,0,.015],.052,col.pin||col.accent||rose));
+}
+function heldObject(F,k,c){
+  // Vị trí bàn tay phải trong hệ trục vai. Bù lại góc dang mặc định.
+  F.local(tr(0,-.573,.017,0,0,.3),()=>{
+    if(k==='quat')F.local(tr(0,0,.049,0,.25,.36),()=>fan(F,.835,.298,c));
+    if(k==='sen'){
+      sweep(F,[[-.011,-.068,0],[0,0,0],[-.054,.189,.063],[-.062,.274,.11]],.009,leaf);
+      F.local(tr(-.061,.242,.114,.37,0,.23),()=>bud(F,0,0,0,.128));
+      petal(F,[-.042,.173,.058],.029,.113,-.93,'#7a9c4f');
+    }
+    if(k==='chuong'){
+      line(F,[0,-.152,0],[0,.062,0],.014,brown);
+      lathe(F,[[-.208,.066],[-.193,.069],[-.162,.046],[-.122,.036],[-.112,.011]],c,'gold',28);
+      bead(F,[0,-.207,0],.022,'#8b5f29');ring(F,[0,-.19,0],.065,.065,.004,light,'gold',true);
+    }
+    if(k==='tinhbinh'){
+      lathe(F,[[-.219,.002],[-.212,.053],[-.154,.076],[-.101,.063],[-.044,.027],[.043,.019],[.062,.032]],c,'silk',26,23);
+      ring(F,[0,-.101,0],.062,.062,.004,golden,'gold',true);
+      for(const t of [-.63,.084,.69])F.local(tr(0,.042,0,0,0,t),()=>{
+        sweep(F,[[0,0,0],[-.012,.144,0],[.032,.257,0]],.004,'#74733c');
+        for(let j=0;j<4;j++)petal(F,[j*.008-.011,.106+j*.036,0],.013,.079,j%2?-.671:.567,leaf);
+      });
+    }
+    if(k==='den'||k==='densen'){
+      const x=-.156;
+      line(F,[.024,-.042,-.05],[x,.276,.278],.009,brown);line(F,[x,.276,.278],[x,.163,.278],.004,brown);
+      if(k==='den'){
+        oval(F,[x,.07,.278],[.095,.113,.095],c,'glow',null,24,12);
+        for(const h of [-.029,.169])ring(F,[x,h,.278],.048,.048,.009,golden,'gold',true);
+        for(let i=0;i<8;i++)F.local(tr(x,.07,.278,0,i*PI/4),()=>sweep(F,[[0,-.095,.051],[0,0,.097],[0,.095,.051]],.002,light,'gold',5,11));
+      }else{
+        for(let j=0;j<8;j++)F.local(tr(x,0,.278,0,j*tau/8),()=>oval(F,[0,.049,.06],[.044,.091,.025],c,'glowPink',[.51,0,0]));
+        bead(F,[x,.104,.278],.069,pearl,'glow');
+      }
+      tassel(F,[x,-.032,.278],.115,golden);
+    }
+    if(k==='o'){
+      line(F,[0,-.02,0],[-.072,0,.047],.013,brown);
+      F.local(tr(-.072,0,.047,.066,0,.049),()=>{
+        line(F,[0,-.081,0],[0,1.733,0],.011,brown);
+        lathe(F,[[1.418,.726],[1.478,.613],[1.664,.186],[1.697,.001]],(u,v)=>shade(c,1+.09*sin(20*tau*u)),'silk',60);
+        for(let i=0;i<20;i++){
+          const a=i*tau/20;
+          sweep(F,[[0,1.685,0],[.303*sin(a),1.601,.303*cos(a)],[.725*sin(a),1.418,.725*cos(a)]],.005,light,'silk',5,10);
+        }
+        ring(F,[0,1.418,0],.725,.725,.006,golden,'gold',true,60);
+      });
+    }
+  });
+}
+function accessory(F,id,c){
+  if(id==='canhsen')for(let i=0;i<9;i++){
+    const a=tau*i/9;
+    F.local(tr(.512*sin(a),.08+.05*(i%3),.512*cos(a),.659,a,.513),()=>petal(F,[0,0,0],.048,.165,0,[c,'#fff6ee'],null,'glowPink'));
+  }
+  if(id==='tuongvan')for(let i=0;i<5;i++){
+    F.local(tr(0,0,0,0,i*tau/5),()=>{
+      for(const j of [-1,0,1])oval(F,[.123*j,.102,.44],[.111,.058+(j===0?.034:0),.094],c,'sheer');
+    });
+  }
+  if(id==='hq99'){
+    ring(F,[0,.025,0],.42,.42,.011,c,'glow',true);
+    for(let i=0;i<16;i++)F.local(tr(0,0,0,1.207,i*tau/16,0),()=>petal(F,[0,.222,.036],.08,.182,0,['#f5a589',c],null,'glowPink'));
+  }
+}
+function mantle(F,D,c){
+  const pos=(s,t,d=0,k=1)=>{
+    const y=1.09-.482*t-.069*s,a=1.035-2.11*t+s*.509;
+    return D.at(y,k<0&&D.cut?PI-a:a,.014+.004*cos(PI*s)+d);
+  };
+  for(const k of [1,-1]){
+    const face=(s,t,d=0)=>{let p=pos(s,t,d,k);if(!D.cut)p[2]*=k;return p};
+    F.patch(9,27,(u,v)=>face((u-.5)*1.38,v),c,false,'silk');
+    for(const j of [-1,1])F.patch(1,26,(u,v)=>face(.637*j+u*.046,v,.002),light);
+    for(const j of [.23,.47,.71,.955])F.patch(13,1,(u,v)=>face((u-.5)*1.36,j+v*.009,.002),'#963e18');
+  }
+  oval(F,[.127,1.125,0],[.08,.044,.121],c,'silk',[0,0,-.2]);
+  ring(F,D.front(.065,1.011,.03),.026,.026,.005,golden);
+}
+function drawBeads(F,D,l,big){
+  // Tràng bồ đề gồm 108 hạt, đeo thành hai vòng.
+  for(let k=0;k<(big?2:1);k++){
+    const n=big?54:32,drop=k?.137:big?.092:.129;
+    // (22/12/2026) Dây vắt sau gáy và qua đỉnh vai sát chân cổ (y≈1.17, áo hẹp ≈ .12) rồi mới võng xuống trước ngực,
+    // góc dồn về giữa ngực — không cắt ngang khớp vai (x ≈ .18) nên không chui vào tay áo. Hạt rải đều theo chiều dài dây.
+    // Vòng chữ U gọn quanh chân cổ (theo phác thảo 22/12): đáy dừng ở trên ngực; vòng ngoài của chuỗi 108 hạt thấp hơn một chút.
+    const top=1.172-.004*k,low=(big?1.045:1.035)-(k?.045:0);void drop;
+    const raw=t=>{
+      const a=t*tau,f=max(0,cos(a))**1.3;
+      return D.at(lerp(top,low,f),a-.35*sin(2*a),l+k*.007+.004*(1-f));
+    };
+    const S=240,acc=[0];let prev=raw(0);
+    for(let i=1;i<=S;i++){const c=raw(i/S);acc.push(acc[i-1]+Math.hypot(c[0]-prev[0],c[1]-prev[1],c[2]-prev[2]));prev=c}
+    const point=t=>{
+      const want=(t%1)*acc[S];let j=1;while(j<S&&acc[j]<want)j++;
+      return raw((j-1+(want-acc[j-1])/((acc[j]-acc[j-1])||1))/S);
+    };
+    for(let i=0;i<n;i++){
+      const p=point(i/n),q=point((i+1)/n);
+      line(F,p,q,.0026,'#ccaf92','silk',4);
+      oval(F,p,big?.0104:.0157,'#fff8eb','silk',null,big?8:10,big?5:7);
+    }
+    if(!big||k===1){
+      const p=point(0);p[1]-=.006;p[2]+=.006;tassel(F,p,.099,'#f6cb98');
+    }
+  }
+}
+function geo(key,draw){
+  return cached(key,()=>{const f=new Form();draw(f);return f.build()});
+}
+function frame(){
+  const ch=group(),pose=group(ch),head=group(pose),hw=group(head);
+  head.position.y=1;hw.position.y=-1;
+  const [leftArm,rightArm]=side.map(s=>{
+    const a=group(pose);a.position.set(s*.176,1.087,0);a.rotation.z=s*.3;
+    a.userData.sleeve=group(a);a.userData.hand=group(a);return a;
+  });
+  const beads=group(pose),mB=std(.55,{metalness:.07});beads.material=mB;beads.visible=false;
+  const legU=legUni();
+  ch.userData={legU,pose,head,hw,leftArm,rightArm,faceG:group(hw),hairG:group(hw),hatG:group(hw),halo:group(hw),
+    dress:group(pose),khoacG:group(pose),held:group(rightArm),fx:group(ch),beads,mats:{beads:mB,set:matSet(legU)},look:{},bun:null,
+    hatCasual:false,heldCasual:false,sitting:false,inHall:false,face:null,lips:group(hw)};
+  return ch;
+}
+function facial(u,id,female,H){
+  clear(u.faceG);clear(u.hairG);
+  const key=id+':'+female;
+  const list=geo('face:'+key,F=>portrait(F,id,female));
+  u.face=meshes(list,u.faceG)[0];u.lips.visible=female;
+  meshes(geo('hair:'+key+':'+H,F=>hair(F,H,female,id)),u.hairG);
+  u.bun=null;
+  if(id==='player'&&female){
+    u.bun=group(u.hairG);meshes(geo('knot:'+H,F=>knot(F,H)),u.bun);
+  }
+}
+function cut(phuc,aoId,female){
+  const d=ITEMS[phuc].design||{style:'coban'},c=d.c||{},ao=ITEMS[aoId]?.slot==='ao'?ITEMS[aoId]:ITEMS.ao_lam;
+  const key=phuc+'|'+(d.style==='coban'?aoId:'');
+  return cached('cut:'+key,()=>{
+    const body=new Form(),arm=new Form();body.lower=true;
+    const pars=apparel(body,d,c,ao,female);playerSleeve(arm,pars);
+    return {body:body.build(),arm:arm.build(),D:body.surface,key};
+  });
+}
+export function createAvatar(eq=DEFAULT_EQUIP){
+  const ch=frame();setLook(ch,eq);return ch;
+}
+/** Giữ mã trang phục, điều kiện giới tính, cờ chính điện và khớp xoay của trò chơi. */
+export function setLook(ch,rawEq){
+  const keepA=ACTIVE;ACTIVE=ch.userData.mats.set;try{setLookIn(ch,rawEq)}finally{ACTIVE=keepA}
+}
+function setLookIn(ch,rawEq){
+  const eq={...DEFAULT_EQUIP,...(rawEq||{})},u=ch.userData,L=u.look,gt=eq.gt==='nu'?'nu':'nam',female=gt==='nu';
+  const phuc=ITEMS[eq.phuc]?.slot==='phuc'&&ITEMS[eq.phuc].gender===gt?eq.phuc:gt+'_coban';
+  const d=ITEMS[phuc].design||{},aoId=ITEMS[eq.ao]?.slot==='ao'?eq.ao:'ao_lam';
+  const o=cut(phuc,aoId,female);
+  if(L.npc){
+    for(const a of [u.leftArm,u.rightArm]){a.rotation.set(0,0,Math.sign(a.position.x)*.3);clear(a.userData.sleeve)}
+    delete L.npc;
+  }
+  if(L.dress!==o.key){
+    L.dress=o.key;clear(u.dress);meshes(o.body,u.dress);
+    for(const a of [u.leftArm,u.rightArm]){clear(a.userData.sleeve);meshes(o.arm,a.userData.sleeve)}
+    facial(u,'player',female,'#342321');u.builtinHead=d.head||null;
+  }
+  const hatId=u.builtinHead?null:ITEMS[eq.mu]?.slot==='mu'&&(!ITEMS[eq.mu].gender||ITEMS[eq.mu].gender===gt)?eq.mu:null;
+  const covered=u.builtinHead||hatId;
+  const hatKey=o.key+'|'+(covered||'');
+  if(L.hat!==hatKey){
+    L.hat=hatKey;clear(u.hatG);const which=covered||d.pin;
+    if(which)meshes(geo('hat:'+hatKey,F=>hat(F,which,d,hatId?ITEMS[hatId].color:null)),u.hatG);
+  }
+  u.hatCasual=covered==='nonLaF'||CASUAL_HATS.includes(hatId);
+  u.bunCovered=['khanDong','khanVanF','nonLaF','khan_van'].includes(covered)||BUN_COVER.includes(hatId);
+  const cam=ITEMS[eq.cam]?.slot==='cam'?eq.cam:null;
+  if(L.cam!==cam){
+    L.cam=cam;clear(u.held);
+    if(cam)meshes(geo('held:'+cam,F=>heldObject(F,ITEMS[cam].design?.kind,ITEMS[cam].color)),u.held);
+    for(const a of [u.leftArm,u.rightArm]){
+      const s=-Math.sign(a.position.x),hold=a===u.rightArm&&!!cam;
+      clear(a.userData.hand);meshes(geo('hand:'+s+':'+hold,F=>playerHand(F,s,hold)),a.userData.hand);
+    }
+  }
+  u.heldCasual=cam==='cam_o';u.hasHeld=!!cam;
+  const hao=ITEMS[eq.hao]?.slot==='hao'?eq.hao:null;
+  if(L.hao!==hao){
+    L.hao=hao;clear(u.fx);clear(u.halo);
+    if(hao){
+      meshes(geo('fx:'+hao,F=>accessory(F,ITEMS[hao].design?.kind,ITEMS[hao].color)),u.fx,false);
+      if(hao==='hao_hq99')meshes(geo('halo',F=>{for(const [r,w] of [[.422,.01],[.451,.004]])ring(F,[0,1.486,-.364],r,r,w,'#ffde6d','halo',false,64)}),u.halo,false);
+    }
+  }
+  const kh=ITEMS[eq.khoac]?.slot==='khoac'?eq.khoac:null;
+  if(L.kh!==kh||L.coatFit!==o.key){
+    L.kh=kh;L.coatFit=o.key;clear(u.khoacG);
+    if(kh)meshes(geo('coat:'+kh+o.key,F=>{F.lower=true;mantle(F,o.D,ITEMS[kh].color)}),u.khoacG);
+  }
+  const tr=ITEMS[eq.trang],beadKey=o.key+'|'+!!kh+'|'+!!tr?.big;
+  u.beads.visible=tr?.slot==='trang';
+  if(u.beads.visible){
+    if(L.beadKey!==beadKey){
+      L.beadKey=beadKey;clear(u.beads);
+      const list=geo('beads:'+beadKey,F=>drawBeads(F,o.D,kh?.031:.018,tr.big));
+      for(const obj of meshes(list,u.beads))obj.material=u.mats.beads;
+    }
+    u.mats.beads.color.set(tr.color);
+  }
+  updateHall(ch,!!u.inHall);
+}
+/** Nhân vật phụ giữ vai trò theo id. Euler đầu vào là mốc đứng yên.
+ *  Bù góc trong nhóm con để tay và đạo cụ luôn cùng chuyển động. */
+export function createSideNpc(spec){
+  const id=spec.id;
+  if(!Object.hasOwn(cast,id))return createAvatar({gt:spec.gender});
+  const ch=frame(),keepA=ACTIVE;ACTIVE=ch.userData.mats.set;try{return sideNpcIn(spec,ch)}finally{ACTIVE=keepA}
+}
+function sideNpcIn(spec,ch){
+  const id=spec.id,female=!['anhAn','khachTayNung'].includes(id),u=ch.userData;
+  const H=spec.hairColor??(id==='baHen'?'#bbaa9f':'#3a2622');
+  facial(u,id,female,H);
+  if(!female)meshes(geo('khan:'+id,F=>turban(F,id==='anhAn'?'#302729':'#333656',id==='khachTayNung')),u.hatG);
+  const shape=cached('npc:'+id,()=>{
+    const body=new Form(),l=new Form(),r=new Form();body.lower=true;costume(body,l,r,id,female);
+    return {body:body.build(),L:r.build(),R:l.build()};
+  });
+  meshes(shape.body,u.dress);
+  for(const [a,k] of [[u.leftArm,'L'],[u.rightArm,'R']]){
+    const [x,z]=spec.arms?.[k]||[0,0];a.rotation.set(x,0,z);
+    const bind=group(a.userData.sleeve);
+    bind.quaternion.copy(a.quaternion).invert();bind.position.copy(a.position).negate().applyQuaternion(bind.quaternion);
+    meshes(shape[k],bind);
+  }
+  u.look={npc:id};ch.name=id;return ch;
+}
 /** Vào chính điện: cất nón/mũ đi đường và ô; búi tóc ẩn khi mũ che. */
 export function updateHall(ch, inHall) {
   const u = ch.userData; u.inHall = inHall;
@@ -624,181 +1431,36 @@ function animateLevelAura(u, t) {
 }
 
 // ---------------------------------------------------------------------
-// NHÂN VẬT PHỤ CÓ TÊN (6 người, dựng theo ảnh tham chiếu docs/nhan-vat-phu/*.png)
-// Dùng CHUNG khung với avatar người chơi (đầu, mặt, tóc, khớp tay) → cùng tỉ lệ thân–đầu chibi;
-// chỉ thay trang phục + đạo cụ. Cỡ hiển thị do index.html đặt (1.05 như người chơi; nam cao thêm 4% theo trục Y).
+// ĐÁM ĐÔNG (22/12/2026): dựng sẵn một vai nhân vật phụ ở độ mịn `detail` rồi gộp thành MỘT hình học cho mỗi chất liệu
+// (đã áp sẵn tư thế tay theo spec.arms), để cảnh vẽ cả đám đông bằng InstancedMesh: ít lệnh vẽ, ít tam giác.
+// Trả về [{ geometry, material }] — chân ở y≈0, mặt hướng −Z như nhân vật trong trò chơi. Dùng lại theo (id, detail).
 // ---------------------------------------------------------------------
-const SH_TOP = [[0, .52], [.33, .52], [.345, .6], [.32, .78], [.27, .92], [.18, 1.0], [0, 1.03]];
-const headKhan = (K, col, tail = false) => {
-  K.h('cloth', G.tor(.4, .075, 8, 26), Mx(0, 1.6, .03, PI / 2 - .14, 0, 0), col).h('cloth', G.tor(.37, .07, 8, 26), Mx(0, 1.69, .04, PI / 2 - .12, 0, 0), col).h('cloth', G.cyl(.33, .35, .06, 20), Mx(0, 1.74, .05, -.12, 0, 0), col);
-  if (tail) K.h('cloth', P.box, Mx(-.3, 1.36, .16, .1, 0, .3, .1, .34, .05), col);
-};
-// Khay lễ phẩm hai tay bưng trước ngực (nhân viên quầy Lễ Phẩm): khay gỗ hoặc mẹt tre, hai bó hương buộc dây, hai búp sen trên lá.
-function shopTray(K, kind) {
-  const ty = .62, tz = -.5;
-  if (kind === 'basket') { K.b('cloth', G.cyl(.26, .21, .07, 18), Mx(0, ty, tz), '#c8a062'); K.b('cloth', G.tor(.255, .02, 5, 22), Mx(0, ty + .035, tz, PI / 2, 0, 0), '#a87f45'); }
-  else { K.b('cloth', P.box, Mx(0, ty, tz, 0, 0, 0, .52, .05, .3), '#6e4128'); for (const s of [-1, 1]) K.b('cloth', P.box, Mx(s * .25, ty + .04, tz, 0, 0, 0, .025, .05, .3), '#5a331f'); }
-  for (const [x, h] of [[-.13, .3], [-.03, .24]]) {
-    K.b('cloth', G.cyl(.048, .05, h, 10), Mx(x, ty + .04 + h / 2, tz), '#c49a5a');
-    K.b('silk', G.cyl(.05, .05, .06, 10), Mx(x, ty + .04 + h + .03, tz), '#b8344f');
-    K.b('silk', G.tor(.052, .008, 4, 12), Mx(x, ty + .04 + h * .45, tz, PI / 2, 0, 0), '#f1e3c4');
+const bakedNpc=new Map();
+export function bakeSideNpc(spec,detail=.3){
+  const key=spec.id+'|'+detail;if(bakedNpc.has(key))return bakedNpc.get(key);
+  // spec.equip: khách dựng từ trang phục người chơi (vd. áo dài) — tay theo spec.arms, cất nón như khi vào chính điện.
+  const keep=DETAIL;DETAIL=detail;let ch;try{ch=spec.equip?createAvatar({...DEFAULT_EQUIP,trang:null,...spec.equip}):createSideNpc(spec)}finally{DETAIL=keep}
+  if(spec.equip){const u=ch.userData;
+    if(spec.namaste){ // chắp tay trước ngực như khách Khmer: tay áo theo màu trang phục, hai bàn tay áp vào nhau (dựng sẵn trong thân)
+      const c=ITEMS[spec.equip.phuc]?.design?.c||{},main=c.main||'#eee7d7',edge=c.trim||main;
+      for(const a of [u.leftArm,u.rightArm])a.visible=false;
+      meshes(geo('namaste:'+spec.equip.phuc,F=>{for(const s of side){sleeve(F,s,[s*.248,.798,.08],[s*.083,.907,.24],main,.058,edge);namaste(F,s)}}),u.dress);
+    }else for(const [a,k] of [[u.leftArm,'L'],[u.rightArm,'R']]){const [x,z]=spec.arms?.[k]||[0,0];a.rotation.set(x,0,z)}
+    updateHall(ch,true)}
+  ch.updateMatrixWorld(true);const byMat=new Map();
+  ch.traverseVisible(o=>{if(!o.isMesh)return;const g=o.geometry.clone().applyMatrix4(o.matrixWorld),mt=MAT[o.name]||o.material;if(!byMat.has(mt))byMat.set(mt,[]);byMat.get(mt).push(g)});
+  const out=[];
+  for(const [material,list] of byMat){
+    let nv=0,ni=0;for(const g of list){nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
+    const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),col=new Float32Array(nv*3),lw=new Float32Array(nv),lo=new Float32Array(nv),idx=new Uint32Array(ni);let ov=0,oi=0;
+    for(const g of list){const n=g.attributes.position.count;pos.set(g.attributes.position.array,ov*3);nor.set(g.attributes.normal.array,ov*3);
+      if(g.attributes.color)col.set(g.attributes.color.array,ov*3);else col.fill(1,ov*3,(ov+n)*3);if(g.attributes.leg)lw.set(g.attributes.leg.array,ov);if(g.attributes.low)lo.set(g.attributes.low.array,ov);
+      if(g.index)for(let i=0;i<g.index.count;i++)idx[oi++]=g.index.array[i]+ov;else for(let i=0;i<n;i++)idx[oi++]=ov+i;
+      ov+=n;g.dispose()}
+    const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(pos,3));geometry.setAttribute('normal',new THREE.BufferAttribute(nor,3));
+    geometry.setAttribute('color',new THREE.BufferAttribute(col,3));geometry.setAttribute('leg',new THREE.BufferAttribute(lw,1));geometry.setAttribute('low',new THREE.BufferAttribute(lo,1));geometry.setIndex(new THREE.BufferAttribute(idx,1));geometry.computeBoundingSphere();
+    out.push({geometry,material});
   }
-  for (const [x, z] of [[.07, -.02], [.15, .04]]) K.b('silk', P.sph, Mx(x, ty + .05, tz + z, 0, 0, 0, .09, .025, .07), '#5f8f4e');
-  for (const [x, z] of [[.08, -.02], [.16, .03]]) { K.b('silk', P.sph, Mx(x, ty + .12, tz + z, 0, 0, 0, .055, .075, .055), '#f6c4d2'); K.b('silk', G.cone(.035, .07, 8), Mx(x, ty + .21, tz + z), '#e7859f'); }
-}
-const NPC_BUILD = {
-  // 1. Cô Sen phụng sự: áo lam xanh xám, dây vàng ở cổ, hai tay bưng mâm búp sen; hoa sen trên tóc.
-  coSen(K) {
-    const robe = '#7d8b9b', dark = '#5d6878', gold = '#d8bf6e';
-    K.b('cloth', G.lathe(ROBE), null, robe);
-    K.b('cloth', G.tor(.17, .045, 6, 16), Mx(0, 1.0, 0, PI / 2, 0, 0), dark);
-    band(K, 'body', 'cloth', ROBE, front, -.13, .98, .17, .58, .065, dark, .016);
-    for (const s of [-1, 1]) strip(K, 'body', 'gold', front(ROBE, s * .14, .99, .035), front(ROBE, s * .04, .66, .035), .022, gold, .008);
-    K.b('cloth', G.tor(.455, .03, 6, 24), Mx(0, .14, 0, PI / 2, 0, 0), dark);
-    shoes(K, '#3a2a20');
-    sleeve(K, 'cloth', .095, .165, .5, robe, false); cuff(K, 'cloth', .157, -.48, dark);
-    const ty = .64, tz = -.5;                                   // mâm tre trước ngực
-    K.b('cloth', G.cyl(.25, .19, .07, 18), Mx(0, ty, tz), '#c8a062'); K.b('cloth', G.tor(.245, .018, 5, 22), Mx(0, ty + .035, tz, PI / 2, 0, 0), '#a87f45');
-    K.b('silk', G.cyl(.22, .22, .012, 14), Mx(0, ty + .045, tz), '#5f8f4e');
-    for (const [x, z] of [[-.09, .03], [.09, .04], [0, -.08]]) { K.b('silk', P.sph, Mx(x, ty + .13, tz + z, 0, 0, 0, .07, .1, .07), '#f4b6c8'); K.b('silk', G.cone(.042, .09, 8), Mx(x, ty + .22, tz + z), '#e7859f'); }
-    lotusCup(K, 'head', 'silk', Mx(-.36, 1.58, .02, 0, 0, .9), .13, '#ef97b4', '#ffd6e5', '#f6d36b');
-  },
-  // 2. Bà Hến nghệ nhân may: áo đỏ mận thêu sen, khuy ngà, quần nâu sẫm, giày đỏ; kính tròn, hoa tai ngọc;
-  //    tay trái xách giỏ kim chỉ, tay phải vắt khăn xanh thêu sen.
-  baHen(K) {
-    const top = '#7e2a4a', edge = '#9b3a5f';
-    K.b('silk', G.lathe(SH_TOP), null, top); K.b('silk', G.cyl(.335, .37, .18, 16), Mx(0, .45, 0), top);
-    trousers(K, '#2b2023', .16, .17, .52, 'cloth', .3);
-    K.b('silk', G.tor(.16, .03, 6, 16), Mx(0, 1.0, 0, PI / 2, 0, 0), edge);
-    strip(K, 'body', 'silk', front(SH_TOP, 0, .99, .02), front(SH_TOP, 0, .56, .02), .03, edge, .008);
-    for (let i = 0; i < 4; i++) K.b('silk', P.sphLo, Mx(...front(SH_TOP, 0, .94 - i * .11, .03).toArray(), 0, 0, 0, .02), '#f3e2bf');
-    for (const [y, ang, s] of [[.84, -.38, 1], [.7, .4, .9], [.6, -.25, .8]]) lotusFlat(K, 'body', 'silk', onSurf(radiusAt(SH_TOP, y), y, ang, 1, 0, .02), .09 * s, '#f3a9b8', '#fbd1da', '#f5d36b');
-    for (const s of [-1, 1]) K.b('cloth', P.sph, Mx(s * .15, .07, -.3, 0, 0, 0, .12, .072, .18), '#9b2730');
-    sleeve(K, 'silk', .085, .12, .5, top, false); cuff(K, 'silk', .115, -.48, edge, .02);
-    for (const s of [-1, 1]) { K.h('gold', G.tor(.085, .012, 5, 18), Mx(s * .14, 1.37, -.4), '#d9a441'); K.h('silk', P.sphLo, Mx(s * .41, 1.24, -.02, 0, 0, 0, .035), '#f5f0e6'); }
-    K.h('gold', P.box, Mx(0, 1.385, -.405, 0, 0, 0, .06, .012, .012), '#d9a441');
-    flower(K, 'head', 'silk', Mx(-.26, 1.82, .1, 0, -1.2, 0), .09, '#f5ead2', '#d9a441', 5);
-    // Giỏ kim chỉ (tay trái): ống chỉ đỏ / vàng / xanh, gối cắm kim.
-    K.add('armL', 'cloth', G.cyl(.15, .12, .15, 14), Mx(0, -.8, -.04), '#c49a5a'); K.add('armL', 'cloth', G.tor(.15, .012, 4, 16), Mx(0, -.73, -.04, PI / 2, 0, 0), '#a87f45');
-    K.add('armL', 'cloth', G.tor(.12, .014, 5, 16, PI), Mx(0, -.72, -.04, 0, PI / 2, 0), '#a87f45');
-    for (const [x, c] of [[-.07, '#c8352b'], [0, '#e2b44f'], [.07, '#2c4a8a']]) K.add('armL', 'silk', G.cyl(.032, .032, .09, 8), Mx(x, -.69, -.07), c);
-    K.add('armL', 'silk', P.sphLo, Mx(.04, -.7, .03, 0, 0, 0, .045), '#c8352b');
-    // Khăn xanh thêu sen vắt trên tay phải.
-    K.add('armR', 'cloth', P.box, Mx(0, -.5, -.11, 0, 0, 0, .24, .3, .13), '#2c3e74');
-    for (const y of [-.38, -.62]) K.add('armR', 'silk', P.box, Mx(0, y, -.18, 0, 0, 0, .22, .018, .01), '#d8d2c0');
-    lotusFlat(K, 'armR', 'silk', Mx(0, -.5, -.18), .07, '#d8d2c0', '#efe9da', '#d8d2c0');
-  },
-  // 3. Anh An hướng dẫn: áo ngũ thân màu ngà viền vàng, khuy vàng, đai vàng có tua, khăn đóng đen;
-  //    một tay cầm bản đồ tham quan, tay kia mở lòng bàn tay mời khách.
-  anhAn(K) {
-    const ivory = '#efe6cf', gold = '#d9a441', TOP = [[0, .55], [.32, .55], [.33, .62], [.31, .76], [.27, .89], [.19, .99], [0, 1.03]];
-    K.b('silk', G.lathe(TOP), null, ivory); trousers(K, '#2a2324', .16, .17, .54, 'cloth', .29);
-    for (const [ts, tl] of [[PI - .95, 1.9], [-.95, 1.9]]) K.b('silk', G.cyl(.32, .38, .46, 14, true, ts, tl), Mx(0, .36, 0), ivory);
-    for (const ts of [PI - .95, PI + .95]) K.b('gold', P.box, Mx(Math.sin(ts) * .35, .36, Math.cos(ts) * .35, 0, ts, 0, .02, .46, .02), gold);
-    K.b('gold', G.tor(.37, .014, 4, 24), Mx(0, .14, 0, PI / 2, 0, 0), gold);
-    K.b('silk', G.cyl(.15, .16, .07, 14), Mx(0, 1.01, 0), ivory); K.b('gold', G.tor(.153, .012, 4, 20), Mx(0, 1.045, 0, PI / 2, 0, 0), gold);
-    const a = front(TOP, -.04, .99, .012), b = front(TOP, .24, .82, .012); strip(K, 'body', 'gold', a, b, .02, gold);
-    for (let i = 0; i < 4; i++) K.b('gold', P.sphLo, Mx(...front(TOP, .22, .9 - i * .09, .02).toArray(), 0, 0, 0, .022), gold);
-    K.b('gold', G.tor(.325, .035, 6, 24), Mx(0, .64, 0, PI / 2, 0, 0), gold);       // đai
-    const k = front(TOP, .12, .62, .04); strip(K, 'body', 'gold', k, k.clone().add(new V3(.02, -.3, -.04)), .07, gold, .015);
-    K.b('gold', G.cone(.03, .09, 8), Mx(k.x + .02, k.y - .36, k.z - .05), gold);
-    lotusFlat(K, 'body', 'gold', Mx(k.x + .01, k.y - .2, k.z - .04), .05, '#f6e3a8', '#fff3c4', '#f6e3a8');
-    shoes(K, '#3a2a20'); sleeve(K, 'silk', .09, .14, .52, ivory); cuff(K, 'gold', .136, -.5, gold, .014);
-    headKhan(K, '#2b2627');
-    // Bản đồ gấp đôi (tay trái): mặt giấy ngà, chùa đỏ, cây xanh.
-    for (const s of [-1, 1]) K.add('armL', 'cloth', P.box, Mx(s * .085, -.62, -.16, -.25, s * .35, 0, .16, .21, .01), '#f1e3b5');
-    K.add('armL', 'cloth', P.box, Mx(.09, -.6, -.175, -.25, .35, 0, .07, .04, .01), '#b8322b'); K.add('armL', 'cloth', P.box, Mx(-.08, -.66, -.175, -.25, -.35, 0, .1, .05, .01), '#6f9a54');
-  },
-  // 4. Khách hành hương áo dài đỏ: áo dài đỏ trơn, quần trắng, trâm sen cài ngực, quạt giấy vẽ sen.
-  khachAoDaiDo(K) {
-    STYLES.aodai(K, { c: { main: '#a51f2b', pants: '#f4efe6', trim: '#f6e3dc', shoe: '#9b1f2a' }, hem: .12, flare: .4 });
-    lotusFlat(K, 'body', 'silk', onSurf(.29, .86, -.35, 1, 0, .02), .06, '#f29bbb', '#ffd6e5', '#d9a441');
-    K.h('silk', P.sph, Mx(-.3, 1.5, .18, 0, 0, 0, .075), '#a51f2b');                  // dây buộc tóc đỏ
-    K.add('armR', 'silk', new THREE.CircleGeometry(.24, 16, PI * .15, PI * .7), Mx(0, -.58, -.08, -.3, 0, 0), '#efe1c4');
-    K.add('armR', 'gold', G.tor(.24, .008, 4, 16, PI * .7), Mx(0, -.58, -.079, -.3, 0, PI * .15), '#c9a45c');
-    lotusFlat(K, 'armR', 'silk', Mx(0, -.42, -.13, -.3, 0, 0), .08, '#f29bbb', '#ffd6e5', '#f6d36b');
-    K.add('armR', 'silk', G.cone(.025, .1, 6), Mx(0, -.72, -.06, PI, 0, 0), '#c8352b');
-  },
-  // 5. Khách Tày/Nùng: áo chàm cổ đứng, khuy chéo, viền dệt ở gấu / cổ tay, thắt lưng vải có dải buông,
-  //    quần ống rộng, khăn chàm quấn đầu; ôm đàn tính (bầu tròn, cần dài, tua đỏ).
-  khachTayNung(K) {
-    const ind = '#2f3352', ind2 = '#262a44', w1 = '#b8a79a', w2 = '#8a3b4a', J = [[0, .38], [.38, .38], [.37, .5], [.33, .72], [.27, .89], [.19, .99], [0, 1.03]];
-    K.b('cloth', G.lathe(J), null, ind); trousers(K, ind2, .17, .18, .44, 'cloth', .32);
-    K.b('silk', G.tor(.382, .022, 5, 26), Mx(0, .41, 0, PI / 2, 0, 0), w1); K.b('silk', G.tor(.378, .012, 5, 26), Mx(0, .45, 0, PI / 2, 0, 0), w2);
-    K.b('cloth', G.cyl(.15, .16, .07, 14), Mx(0, 1.01, 0), ind); band(K, 'body', 'silk', J, front, -.04, .98, .2, .8, .02, w1, .014);
-    for (const y of [.94, .86]) K.b('silk', P.box, Mx(...front(J, .13, y, .02).toArray(), 0, 0, 0, .05, .014, .02), w1);
-    K.b('cloth', G.tor(.35, .045, 6, 24), Mx(0, .62, 0, PI / 2, 0, 0), ind2);
-    const k = front(J, -.14, .6, .05); strip(K, 'body', 'cloth', k, k.clone().add(new V3(-.02, -.26, -.03)), .08, ind2, .016);
-    for (const dy of [-.17, -.21]) K.b('silk', P.box, Mx(k.x - .015, k.y + dy, k.z - .035, 0, 0, 0, .08, .012, .01), dy < -.18 ? w2 : w1);
-    shoes(K, '#2a2c44'); sleeve(K, 'cloth', .1, .15, .5, ind); cuff(K, 'silk', .145, -.46, w1, .022);
-    headKhan(K, ind, true);
-    // Đàn tính đeo chéo trước người (trên thân): bầu gỗ, mặt đàn, cần dài, đầu đàn có trục + tua đỏ.
-    K.b('cloth', G.cyl(.16, .16, .08, 20), Mx(.14, .54, -.43, PI / 2, 0, 0), '#8a5530'); K.b('cloth', P.disc, Mx(.14, .54, -.475, 0, PI, 0, .14), '#e2c08a');
-    const n0 = new V3(.06, .64, -.46), n1 = new V3(-.3, 1.42, -.42); strip(K, 'body', 'cloth', n0, n1, .045, '#b07a40', .03);
-    for (const dy of [0, .07]) K.b('cloth', P.box, Mx(n1.x + .04, n1.y - .06 - dy, n1.z, 0, 0, .4, .14, .02, .02), '#8a5530');
-    K.b('silk', G.cone(.025, .1, 6), Mx(n1.x + .08, n1.y - .2, n1.z, PI, 0, 0), '#b8322b');
-  },
-  // 7. Nhân viên quầy Lễ Phẩm (đón khách): áo dài đỏ đô thêu sen vàng trước ngực và cổ tay, quần ngà, giày đỏ;
-  //    tóc dài cài trâm sen hồng có tua vàng; hai tay bưng khay gỗ (hai bó hương buộc dây, hai búp sen trên lá).
-  nvAoDaiDo(K) {
-    const gold = '#d9a441';
-    STYLES.aodai(K, { c: { main: '#9b1f2d', pants: '#f2ebdf', trim: '#f3e2c4', shoe: '#8c1c27' }, hem: .1, flare: .4 });
-    lotusFlat(K, 'body', 'gold', onSurf(.285, .86, -.32, 1, 0, .02), .075, '#e2b44f', '#f3d27a', gold);
-    strip(K, 'body', 'gold', new V3(-.13, .8, -.265), new V3(-.05, .72, -.285), .012, gold, .006); // cành sen thêu
-    cuff(K, 'gold', .094, -.47, gold, .011); cuff(K, 'gold', .093, -.43, gold, .007);
-    lotusCup(K, 'head', 'silk', Mx(-.34, 1.66, .06, 0, 0, .85), .15, '#ef97b4', '#ffd6e5', '#f6d36b');
-    K.h('gold', P.cyl, Mx(-.36, 1.52, .08, 0, 0, .1, .008, .16, .008), gold); K.h('gold', P.sphLo, Mx(-.37, 1.43, .08, 0, 0, 0, .024), gold);
-    shopTray(K, 'wood');
-  },
-  // 8. Nhân viên quầy Lễ Phẩm (sắp lễ phẩm): áo tràng nâu cổ đứng, nẹp chéo và viền ngà, xẻ tà hai bên, quần nâu;
-  //    tóc búi thấp cài hoa sen nhỏ; hai tay bưng mẹt tre đựng hương và búp sen.
-  nvAoTrangNau(K) {
-    const br = '#5c3a2c', br2 = '#4b2f25', cr = '#ead7b8', J = [[0, .36], [.37, .36], [.36, .5], [.33, .72], [.27, .89], [.19, .99], [0, 1.03]];
-    K.b('cloth', G.lathe(J), null, br); trousers(K, br2, .16, .17, .42, 'cloth', .3);
-    K.b('silk', G.tor(.372, .016, 5, 26), Mx(0, .37, 0, PI / 2, 0, 0), cr);
-    for (const s of [-1, 1]) K.b('silk', P.box, Mx(s * .368, .47, 0, 0, 0, 0, .014, .22, .035), cr);
-    K.b('cloth', G.cyl(.14, .15, .07, 14), Mx(0, 1.01, 0), br); K.b('silk', G.tor(.142, .01, 4, 18), Mx(0, 1.05, 0, PI / 2, 0, 0), cr);
-    const a = front(J, -.04, .99, .012), b = front(J, .25, .8, .012); strip(K, 'body', 'silk', a, b, .02, cr);
-    strip(K, 'body', 'silk', b, front(J, .3, .4, .012), .02, cr);
-    lotusFlat(K, 'body', 'gold', onSurf(radiusAt(J, .84), .84, -.32, 1, 0, .02), .065, '#c9a45c', '#e3c27a', '#c9a45c');
-    shoes(K, '#4a2c22'); sleeve(K, 'cloth', .1, .165, .5, br, false); cuff(K, 'silk', .158, -.47, cr, .02);
-    lotusCup(K, 'head', 'silk', Mx(-.35, 1.6, .1, 0, 0, .95), .12, '#ef97b4', '#ffd6e5', '#f6d36b');
-    shopTray(K, 'basket');
-  },
-  // 6. Khách Khmer: áo lụa hồng cổ đứng, đai vàng khóa hoa, sampot đỏ sẫm hoa văn vàng, vòng tay vàng,
-  //    búi tóc cài hoa trắng, hoa tai vàng, túi dệt đeo vai; dáng chắp tay.
-  khachKhmer(K) {
-    const top = '#b33c5e', skirt = '#7d1f36', gold = '#d9a441';
-    K.b('silk', G.lathe(SH_TOP), null, top); K.b('silk', G.cyl(.335, .36, .12, 16), Mx(0, .5, 0), top);
-    const SK = [[0, .1], [.3, .1], [.315, .25], [.31, .45], [.3, .55], [0, .57]];
-    K.b('silk', G.lathe(SK, 18), null, skirt);
-    for (const y of [.14, .2]) K.b('gold', G.tor(.312, .012, 4, 24), Mx(0, y, 0, PI / 2, 0, 0), gold);
-    for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; for (const y of [.3, .42]) K.b('gold', P.box, Mx(Math.sin(a) * .315, y, -Math.cos(a) * .315, 0, -a, PI / 4, .03, .03, .01), gold); }
-    strip(K, 'body', 'silk', front(SK, .04, .54, .02), front(SK, .06, .11, .02), .06, '#8f2944', .01);
-    K.b('gold', G.tor(.345, .022, 5, 24), Mx(0, .56, 0, PI / 2, 0, 0), gold); flower(K, 'body', 'gold', onSurf(.35, .56, 0, 1, 0, .03), .07, gold, '#f3d27a', 6);
-    K.b('silk', G.cyl(.14, .15, .07, 14), Mx(0, 1.01, 0), top);
-    for (let i = 0; i < 3; i++) K.b('gold', P.sphLo, Mx(...front(SH_TOP, 0, .9 - i * .1, .03).toArray(), 0, 0, 0, .018), '#c03862');
-    for (const s of [-1, 1]) { K.b('cloth', P.sph, Mx(s * .14, .055, -.26, 0, 0, 0, .1, .05, .15), '#5a3a28'); K.h('gold', P.sphLo, Mx(s * .41, 1.24, -.02, 0, 0, 0, .03), gold); }
-    sleeve(K, 'silk', .08, .095, .53, top, false); cuff(K, 'gold', .09, -.47, gold, .016);
-    for (const [x, y, z] of [[-.22, 1.86, .1], [-.3, 1.78, .06], [-.16, 1.95, .13]]) flower(K, 'head', 'silk', Mx(x, y, z, 0, -1.2, 0), .065, '#f6f1e2', '#e7c45a', 5);
-    // Túi dệt đeo vai trái, túi ở hông phải.
-    band(K, 'body', 'cloth', SH_TOP, front, -.2, .97, .3, .58, .025, '#c9a45a', .03); band(K, 'body', 'cloth', SH_TOP, backPt, -.2, .97, .3, .58, .025, '#c9a45a', .03);
-    K.b('cloth', P.box, Mx(.36, .46, -.06, 0, -.3, .05, .09, .2, .2), '#c9a45a');
-    for (const y of [.42, .5]) K.b('silk', P.box, Mx(.37, y, -.17, 0, -.3, .05, .07, .02, .01), '#b8322b');
-  }
-};
-/** Tạo nhân vật phụ có tên. spec: { id, gender: 'nu'|'nam', hair, hairColor, arms: { L: [rx, rz], R: [rx, rz] } } */
-export function createSideNpc(spec) {
-  const ch = createAvatar({ gt: spec.gender, phuc: spec.gender + '_coban' }), u = ch.userData;
-  const o = cached(`npc:${spec.id}`, () => { const K = new Kit(); NPC_BUILD[spec.id](K); return K.build(); });
-  clear(u.dress); meshes(o.body, u.dress);
-  for (const [a, k] of [[u.leftArm, 'armL'], [u.rightArm, 'armR']]) { clear(a.userData.sleeve); meshes(o[k], a.userData.sleeve); }
-  clear(u.hairG); const hs = hairGeo(spec.hair || (spec.gender === 'nu' ? 'female' : 'male'), spec.hairColor);
-  u.hairG.add(new THREE.Mesh(hs.hair, MAT.silk)); if (hs.bun) u.hairG.add(new THREE.Mesh(hs.bun, MAT.silk));
-  meshes(o.head, u.hairG, false); clear(u.hatG); clear(u.held);
-  // Bỏ phụ kiện của bộ trang bị mặc định (tràng hạt, hào quang, pháp y): nhân vật phụ chỉ mang đạo cụ riêng.
-  u.beads.visible = false; clear(u.fx); clear(u.halo); clear(u.khoacG);
-  // Tư thế tay đứng yên theo ảnh tham chiếu (rx: đưa ra trước, rz: dang / khép).
-  for (const [arm, k] of [[u.leftArm, 'L'], [u.rightArm, 'R']]) { const p = spec.arms?.[k]; if (p) { arm.rotation.x = p[0]; arm.rotation.z = p[1]; } }
-  u.look = { npc: spec.id }; return ch;
+  out.kneel=extentsOf(out.map(o=>o.geometry),...LEG_POSE.kneel);
+  bakedNpc.set(key,out);return out;
 }

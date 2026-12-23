@@ -11,11 +11,11 @@
       "radius": 5.5,
       "icon": "📚",
       "title": "THƯ HIÊN · SÂN ĐỌC",
-      "board": ["Xong nhiệm vụ, ghé thư giãn", "31 đầu sách · 10 ghế đọc", "mỗi đoạn đọc đủ 20 giây"],
+      "board": ["Xong nhiệm vụ, ghé thư giãn", "Sách hay · 10 ghế đọc", "mỗi đoạn đọc đủ 20 giây"],
       "highlight": "+10 sen",
       "body": [
         "Làm xong nhiệm vụ trong ngày, có thời gian rảnh, mời quý đạo hữu ghé Thư Hiên Bình An — góc đọc sách yên tĩnh bên cây đa, phía tây Chính điện.",
-        "31 đầu sách: Kinh & nghi thức, Thiền & thực hành, Truyện & lịch sử Phật giáo, Phật giáo & đời sống, Văn hóa & tôn giáo. Sân đọc có 10 ghế gỗ để ngồi đọc thong thả.",
+        "Tủ sách được chọn lọc và bổ sung dần. Sân đọc có 10 ghế gỗ để ngồi đọc thong thả.",
         "Mỗi đoạn mới đọc đủ 20 giây được +10 sen (tối đa 100 búp sen mỗi ngày). Đọc dở lần sau bấm “Đọc tiếp” là về đúng trang.",
         "Mở nhanh: ☰ Menu → 📚 Thư viện, hoặc bấm nút bên dưới để đến Thư Hiên."
       ],
@@ -34,11 +34,11 @@
       "radius": 5.5,
       "icon": "✈",
       "title": "THÔNG BÁO",
-      "board": ["Từ ngày 24/12", "sẽ có xe điện đưa đón", "quý khách đến Sân bay"],
-      "highlight": "24/12",
+      "board": ["Từ tháng 9/2027", "sẽ có xe điện đưa đón", "quý khách đến Sân bay"],
+      "highlight": "9/2027",
       "body": [
-        "Từ ngày 24/12 sẽ có xe điện đưa đón quý khách đến Sân bay.",
-        "Vé bán tại quầy cạnh bãi xe điện (mở 07:45–16:30): đặt chỗ trước 300 búp sen/lượt; từ ngày 19/12/2026 giá 500 búp sen/lượt.",
+        "Từ tháng 9/2027 sẽ có xe điện đưa đón quý khách đến Sân bay.",
+        "Vé bán tại quầy cạnh bãi xe điện (mở 07:45–16:30): đặt chỗ trước 300 búp sen/lượt đến hết 31/05/2027; từ ngày 01/06/2027 giá 500 búp sen/lượt. Vé đã mua vẫn giữ nguyên hiệu lực.",
         "Kính mong quý khách theo dõi thông tin và hướng dẫn tại đây."
       ],
       "signature": "ACV · Bình An Tự"
@@ -53,11 +53,11 @@
       "icon": "☸",
       "title": "BÍCH LIÊN BẢO THÁP",
       "board": ["Đang trong quá trình tu sửa", "sẽ mở cửa tham quan từ"],
-      "highlight": "24/12",
+      "highlight": "25/01",
       "body": [
         "Hiện đang trong quá trình tu sửa.",
-        "Khu vực sẽ mở cửa tham quan từ ngày 24/12.",
-        "Vé xe điện ra tháp bán tại quầy cạnh bãi xe (mở 07:45–16:30): đặt chỗ trước 300 búp sen/lượt; từ ngày 19/12/2026 giá 500 búp sen/lượt.",
+        "Khu vực sẽ mở cửa tham quan và xe điện ra tháp bắt đầu chạy từ ngày 25/01/2027.",
+        "Vé xe điện ra tháp bán tại quầy cạnh bãi xe (mở 07:45–16:30): đặt chỗ trước 300 búp sen/lượt đến hết 30/12/2026; từ ngày 31/12/2026 giá 500 búp sen/lượt.",
         "Kính mong quý khách hoan hỷ chờ đợi."
       ],
       "signature": "ACV · Bình An Tự",
@@ -73,11 +73,11 @@
       "icon": "☸",
       "title": "KHUÔN VIÊN MỚI",
       "board": ["Khóa tu · Võ Thiếu Lâm", "Nhận đăng ký đến hết"],
-      "highlight": "19/12",
+      "highlight": "31/12",
       "body": [
         "Phía sau chùa sẽ xây dựng khuôn viên mới phục vụ Tăng Ni, Phật tử học khóa tu và dạy võ Thiếu Lâm trong tương lai.",
-        "Nhận đăng ký đến hết ngày 19/12/2026. Lớp nào nhiều người đăng ký hơn, Thầy Trụ trì sẽ tổ chức trước.",
-        "Dự kiến chiêu sinh từ ngày 24/12. Kính mong quý khách hoan hỷ đón chờ."
+        "Nhận đăng ký đến hết ngày 31/12/2026. Lớp nào nhiều người đăng ký hơn, Thầy Trụ trì sẽ tổ chức trước.",
+        "Dự kiến chiêu sinh từ ngày 25/01. Kính mong quý khách hoan hỷ đón chờ."
       ],
       "signature": "ACV · Bình An Tự",
       "signup": "khoa2026",

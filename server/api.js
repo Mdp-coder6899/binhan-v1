@@ -3,7 +3,7 @@
 // thử cục bộ dev-server.mjs (node:sqlite giả lập D1). Không giữ bí mật nào
 // trong mã phía trình duyệt: mã phiên chỉ lưu dạng SHA-256 ở máy chủ.
 // =====================================================================
-import { ACTIONS, QUESTS, ITEMS, SCHOOLS, SLOTS, DEFAULT_EQUIP, CONG_QUA, REPORT_REASONS, FEEDBACK_TYPES, VERSION, EQUIP_SLOTS, OPTIONAL_SLOTS, amountFor, levelFor, xpAtLevel, MAX_LEVEL, checkText, normalizeEquip, itemAllowed, FUNDS, BUILD_PROJECT, buildStage, SIGNUPS, OFFERING, BOAT, TICKETS, ticketPhase, counterOpen, PET_FUND, PET_NAME_MAX, petWearFits, questsForDay, CHECKIN } from '../public/js/catalog.js';
+import { ACTIONS, QUESTS, ITEMS, SCHOOLS, SLOTS, DEFAULT_EQUIP, CONG_QUA, REPORT_REASONS, FEEDBACK_TYPES, VERSION, EQUIP_SLOTS, OPTIONAL_SLOTS, amountFor, levelFor, xpAtLevel, MAX_LEVEL, checkText, normalizeEquip, itemAllowed, FUNDS, BUILD_PROJECT, buildStage, SIGNUPS, OFFERING, BOAT, TICKETS, ticketPhase, ticketOpen, counterOpen, PET_FUND, PET_NAME_MAX, petWearFits, questsForDay, CHECKIN } from '../public/js/catalog.js';
 
 import { pickSync, mergeData, SYNC_MAX_BYTES } from '../public/js/syncdata.js';
 import { LIBRARY } from './library-index.js';
@@ -1065,12 +1065,14 @@ route('POST', 'boat/call', true, async ({ env, u, t }) => {
 });
 
 // ---- Vé tham quan xe điện (TICKETS): giá và loại vé do máy chủ tính theo giờ máy chủ (không tin trình duyệt) -------------
-// Trước TICKETS.openAt: vé đặt trước giá pre; từ openAt: vé chính thức giá price. Quầy chỉ bán trong giờ làm việc TICKETS.hours = [07:45, 16:30) giờ VN.
+// Trước mốc mở bán của điểm đến (ticketOpen: TICKETS.dest[d].openAt hoặc TICKETS.openAt): vé đặt trước giá pre; từ mốc đó: vé chính thức giá price. Quầy chỉ bán trong giờ làm việc TICKETS.hours = [07:45, 16:30) giờ VN.
 // Trừ búp sen + tạo vé trong cùng giao dịch; gửi lặp cùng ref trả lại đúng vé cũ. Chưa có hủy/hoàn (chưa chốt chính sách).
 async function ticketView(env, u, t) {
   const { results } = await env.DB.prepare('SELECT id, dest, kind, price, status, created_at, used_at FROM tickets WHERE user_id=? ORDER BY created_at DESC LIMIT 50').bind(u.id).all();
   const ph = ticketPhase(t);
-  return { now: t, open: counterOpen(t), phase: ph.kind, price: ph.price, openAt: TICKETS.openAt, tickets: results.map(r => ({ id: r.id, dest: r.dest, kind: r.kind, price: r.price, status: r.status, at: r.created_at, usedAt: r.used_at })), ...(await wallet(env.DB, u.id)) };
+  // phases: giá / loại vé đang áp dụng theo từng điểm đến (mỗi nơi có thể có mốc mở bán riêng). phase/price/openAt: mốc chung (bản cũ).
+  const phases = Object.fromEntries(Object.keys(TICKETS.dest).map(d => { const p = ticketPhase(t, d); return [d, { phase: p.kind, price: p.price, openAt: ticketOpen(d).at }]; }));
+  return { now: t, open: counterOpen(t), phase: ph.kind, price: ph.price, openAt: TICKETS.openAt, phases, tickets: results.map(r => ({ id: r.id, dest: r.dest, kind: r.kind, price: r.price, status: r.status, at: r.created_at, usedAt: r.used_at })), ...(await wallet(env.DB, u.id)) };
 }
 route('GET', 'tickets', true, async ({ env, u, t }) => ticketView(env, u, t));
 route('POST', 'tickets/buy', true, async ({ env, u, body, t }) => {
@@ -1080,7 +1082,7 @@ route('POST', 'tickets/buy', true, async ({ env, u, body, t }) => {
   const prev = await env.DB.prepare('SELECT id FROM tickets WHERE user_id=? AND ref=?').bind(u.id, ref).first();
   if (prev) return { ok: true, ticketId: prev.id, duplicate: true, ...(await ticketView(env, u, t)) };
   if (!counterOpen(t)) fail(409, 'closed', `Quầy mở cửa từ ${TICKETS.hoursText}`);
-  const ph = ticketPhase(t), id = 'VE-' + randId(8);
+  const ph = ticketPhase(t, body.dest), id = 'VE-' + randId(8);
   await env.DB.batch([
     env.DB.prepare(`INSERT OR IGNORE INTO ledger(user_id,kind,action,amount,ref,created_at) SELECT ?, 'ticket', ?, ?, ?, ? WHERE (SELECT COALESCE(SUM(amount),0) FROM ledger WHERE user_id=?) >= ?`)
       .bind(u.id, body.dest, -ph.price, ref, t, u.id, ph.price),

@@ -240,7 +240,7 @@ export function initSocial(ctx) {
   // Thẻ mời ghé Thư Hiên cuối bảng nhiệm vụ: nổi bật (viền vàng, nút chính) khi đã nhận đủ thưởng mọi nhiệm vụ trong ngày.
   const relaxCard = done => { const D = ACTIONS.doc;
     return `<div class="quest-relax ${done ? 'done' : ''}"><b>${done ? '🎉 Đã xong nhiệm vụ hôm nay!' : '📚 Xong nhiệm vụ, có thời gian rảnh?'}</b>
-      <p>${done ? 'Thư thả ghé Thư Hiên: ngồi Sân đọc dưới bóng cây đa, đọc một cuốn sách hay.' : 'Ghé Thư Hiên ngồi đọc sách thư giãn — 31 đầu sách, 10 ghế đọc ở Sân đọc.'} Mỗi đoạn mới đọc đủ ${D.min} giây +${D.base} 🪷 (tối đa ${D.base * D.daily}/ngày).</p>
+      <p>${done ? 'Thư thả ghé Thư Hiên: ngồi Sân đọc dưới bóng cây đa, đọc một cuốn sách hay.' : 'Ghé Thư Hiên ngồi đọc sách thư giãn — tủ sách chọn lọc, 10 ghế đọc ở Sân đọc.'} Mỗi đoạn mới đọc đủ ${D.min} giây +${D.base} 🪷 (tối đa ${D.base * D.daily}/ngày).</p>
       <button class="small-btn ${done ? 'primary' : ''}" id="qLib">📚 Đến Thư Hiên</button></div>`; };
   const bindRelax = () => { const b = $('#qLib'); if (b) b.onclick = () => ctx.goLibrary(); };
   // Thẻ điểm danh 7 ngày (CHECKIN): ô đã qua tô vàng, ô hôm nay viền sáng; chưa điểm danh thì có nút nhận.

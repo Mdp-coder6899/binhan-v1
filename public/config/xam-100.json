@@ -1,0 +1,2207 @@
+{
+ "dataset_name": "Bình An Tự — 100 quẻ xăm thuần Việt",
+ "schema_version": "1.0.0",
+ "notice": "Mang tính tham khảo & giải trí – Vạn sự tùy duyên",
+ "cards": [
+  {
+   "id": 1,
+   "rank": "thuong_thuong",
+   "rankLabel": "Thượng Thượng · Đại Cát",
+   "title": "Sen Nở Đón Sương Mai",
+   "poem": [
+    "Hồ trong lặng sóng ánh bình minh,",
+    "Một đóa sen hồng nở trọn tình.",
+    "Gió thuận đưa hương xa vạn dặm,",
+    "Tâm an vạn sự tự viên thành."
+   ],
+   "summary": "Thời vận đang độ hanh thông rực rỡ như hoa sen nở đón nắng sớm. Mọi dự định thiện lành đều có nền tảng vững vàng để thành công.",
+   "details": {
+    "giaDao": "Trong nhà hòa thuận, đón nhận tin vui hoặc dịp sum họp ấm cúng.",
+    "congViec": "Rất thuận lợi để khởi đầu kế hoạch mới hoặc hoàn tất mục tiêu lớn, dễ gặp người đồng hành đáng tin.",
+    "taiLoc": "Tiền bạc hanh thông, thu nhập vững vàng từ chính năng lực và uy tín.",
+    "sucKhoe": "Tinh thần khoan khoái, thể lực dồi dào, giữ nhịp sinh hoạt đều đặn là tuyệt vời.",
+    "tinhDuyen": "Hòa hợp sâu sắc, sự chân thành giúp hai người thêm gắn bó.",
+    "xuatHanh": "Thượng lộ bình an, đi đâu cũng gặp thuận lợi và quý nhân hỗ trợ."
+   },
+   "advice": "Giữ lòng khiêm nhường khi đang thuận lợi và chia sẻ niềm vui tới những người xung quanh."
+  },
+  {
+   "id": 2,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Gió Xuân Qua Rặng Trúc",
+   "poem": [
+    "Gió xuân khe khẽ lướt vườn tre,",
+    "Lá biếc rì rào tiếng gọi hè.",
+    "Vững gốc bền thân không ngại bão,",
+    "Đường dài thong thả bước yên nghe."
+   ],
+   "summary": "Mọi việc tiến triển nhẹ nhàng và chắc chắn. Nhờ nền tảng kiên trì trước đây, bạn đang bước vào giai đoạn gặt hái ổn định.",
+   "details": {
+    "giaDao": "Gia đình yên ấm, người lớn khỏe mạnh, con cháu chăm ngoan.",
+    "congViec": "Tiến độ suôn sẻ, các vướng mắc nhỏ dần được tháo gỡ nhờ sự khéo léo.",
+    "taiLoc": "Có khoản thu đều đặn, nên tích lũy từng bước thay vì đầu tư nóng vội.",
+    "sucKhoe": "Cơ thể dẻo dai, chỉ cần chú ý ngủ đủ giấc để giữ tinh thần minh mẫn.",
+    "tinhDuyen": "Mối quan hệ phát triển tự nhiên, êm dịu và giàu sự thấu hiểu.",
+    "xuatHanh": "Di chuyển thuận lợi, nên chuẩn bị lịch trình sớm cho thêm chủ động."
+   },
+   "advice": "Kiên định với điều đúng đắn, mềm mỏng trong cách ứng xử như dáng cây trúc."
+  },
+  {
+   "id": 3,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Đò Chiều Đợi Bến Trong",
+   "poem": [
+    "Nắng ngả bên sông bóng nước dài,",
+    "Con đò neo bến đợi ban mai.",
+    "Vội vàng dễ lạc đường sương phủ,",
+    "Chậm rãi tìm duyên bước chẳng sai."
+   ],
+   "summary": "Thời điểm thích hợp để quan sát và củng cố nội lực hơn là hành động vội vã. Chờ đúng thời cơ sẽ nhẹ công mà hiệu quả cao.",
+   "details": {
+    "giaDao": "Bình yên, thỉnh thoảng có khác biệt nhỏ về quan điểm nhưng dễ dàng cảm thông.",
+    "congViec": "Giữ ổn định công việc hiện tại, tập trung rà soát chi tiết trước khi mở rộng.",
+    "taiLoc": "Ở mức đủ dùng, hạn chế chi tiêu cảm tính hoặc cho vay mượn thiếu cân nhắc.",
+    "sucKhoe": "Cần dành thời gian thư giãn, tránh thức khuya khiến cơ thể mỏi mệt.",
+    "tinhDuyen": "Cần thêm kiên nhẫn lắng nghe, đừng vội kết luận khi chưa hiểu hết lòng nhau.",
+    "xuatHanh": "Bình an, nhưng nên chọn giờ đi thong thả, tránh cập rập."
+   },
+   "advice": "Chậm lại một nhịp để lòng lắng trong, mọi câu trả lời sẽ tự hiện rõ."
+  },
+  {
+   "id": 4,
+   "rank": "tinh_tam",
+   "rankLabel": "Tĩnh Tâm · Cảnh Tỉnh",
+   "title": "Mây Mù Che Lối Núi",
+   "poem": [
+    "Sương giăng đỉnh núi lối quanh co,",
+    "Chớ vội băng rừng lúc gió to.",
+    "Dừng bước bên hiên pha ấm nước,",
+    "Chờ khi nắng rạng hết âu lo."
+   ],
+   "summary": "Hiện tại tầm nhìn còn đôi chút mơ hồ, chưa phải lúc đưa ra quyết định lớn. Sự bình tĩnh và cẩn trọng lúc này chính là phúc khí lớn nhất.",
+   "details": {
+    "giaDao": "Nên nhường nhịn lời nói, tránh mang áp lực bên ngoài về nhà.",
+    "congViec": "Cẩn thận kiểm tra giấy tờ, quy trình; hỏi thêm ý kiến người có kinh nghiệm trước khi ký kết.",
+    "taiLoc": "Giữ chặt ngân sách, tạm hoãn các kế hoạch đầu tư mạo hiểm.",
+    "sucKhoe": "Chú ý giữ ấm cơ thể, nghỉ ngơi đầy đủ và giải tỏa căng thẳng sớm.",
+    "tinhDuyen": "Tránh tranh cãi vì hiểu lầm nhỏ, hãy chọn sự im lặng dịu dàng để hóa giải.",
+    "xuatHanh": "Hạn chế đi xa vào lúc thời tiết xấu hoặc khi tinh thần chưa thật tỉnh táo."
+   },
+   "advice": "Lùi một bước để nhìn rõ đường đi, đức năng và sự điềm tĩnh luôn thắng mọi trở ngại."
+  },
+  {
+   "id": 5,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Chuông Chùa Vang Bến Giác",
+   "poem": [
+    "Một tiếng chuông ngân giữa sớm mai,",
+    "Đánh tan phiền muộn suốt đêm dài.",
+    "Lòng ngay ý thẳng trời xanh thấu,",
+    "Phúc lộc theo chân đến chẳng sai."
+   ],
+   "summary": "Những lo âu cũ dần tan biến, tinh thần sáng suốt trở lại. Sự ngay thẳng và tận tâm của bạn bắt đầu được ghi nhận xứng đáng.",
+   "details": {
+    "giaDao": "Có tin vui nhỏ làm ấm lòng cả nhà, mọi người gắn kết hơn.",
+    "congViec": "Nhận được sự tin cậy từ cấp trên hoặc đồng nghiệp, nhiệm vụ hoàn thành gọn gàng.",
+    "taiLoc": "Tài chính khởi sắc, có cơ hội nhận thưởng hoặc khoản thu bất ngờ nhỏ.",
+    "sucKhoe": "Ổn định, tinh thần nhẹ nhõm hơn; nếu mệt kéo dài thì nên đi khám.",
+    "tinhDuyen": "Dễ gặp gỡ nhân duyên thiện lành hoặc làm mới tình cảm hiện tại.",
+    "xuatHanh": "Đi công tác hay du lịch đều thuận hòa, gặp người tốt giúp đỡ."
+   },
+   "advice": "Mở đầu ngày mới bằng một lời chúc lành dành cho bản thân và mọi người."
+  },
+  {
+   "id": 6,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Nắng Ấm Sân Gạch Cổ",
+   "poem": [
+    "Nắng trải sân chùa gạch đỏ tươi,",
+    "Chim chuyền cành biếc hót vang trời.",
+    "Việc thường cứ giữ cho tròn vẹn,",
+    "Bình dị mà nên phúc một đời."
+   ],
+   "summary": "Cuộc sống đang ở nhịp cân bằng dễ chịu. Không có biến động lớn, nhưng chính sự đều đặn mỗi ngày đang xây nên thành quả bền vững.",
+   "details": {
+    "giaDao": "Êm đềm, bữa cơm gia đình là nguồn năng lượng quý giá nhất lúc này.",
+    "congViec": "Hoàn thành tốt các đầu việc thường nhật, chưa cần thay đổi hướng đi đột ngột.",
+    "taiLoc": "Thu chi cân đối, đủ đầy và an tâm.",
+    "sucKhoe": "Khỏe mạnh, nên duy trì thói quen đi bộ hoặc vận động nhẹ mỗi ngày.",
+    "tinhDuyen": "Sự quan tâm giản dị hàng ngày giữ cho tình cảm bền chặt.",
+    "xuatHanh": "Thuận lợi cho các chuyến đi gần, thăm hỏi người thân."
+   },
+   "advice": "Trân trọng những điều bình dị đang có, hạnh phúc nằm ngay ở hiện tại."
+  },
+  {
+   "id": 7,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Trăng Rằm Soi Giếng Ngọc",
+   "poem": [
+    "Giếng cổ trong veo bóng nguyệt tròn,",
+    "Gió lay mặt nước ánh vàng son.",
+    "Tâm minh trí sáng không mờ đục,",
+    "Vạn sự hanh thông nghĩa vẹn tròn."
+   ],
+   "summary": "Trí tuệ sáng suốt, nhìn thấu cốt lõi vấn đề. Đây là thời điểm rất tốt để giải quyết các việc tồn đọng hoặc lên kế hoạch dài hạn.",
+   "details": {
+    "giaDao": "Hòa khí vượng, các thành viên dễ dàng đồng lòng trong việc chung.",
+    "congViec": "Đưa ra được giải pháp thông minh, hiệu quả, ghi điểm rõ nét.",
+    "taiLoc": "Tích lũy tăng dần, các quyết định chi tiêu đều hợp lý và sinh ích.",
+    "sucKhoe": "Tâm an nên thân khỏe, giấc ngủ sâu và chất lượng.",
+    "tinhDuyen": "Rõ ràng, chân thành, không còn vướng bận nghi ngại.",
+    "xuatHanh": "Thuận lợi, dễ đạt được mục tiêu của chuyến đi."
+   },
+   "advice": "Giữ tâm trong như nước giếng ngọc, làm việc bằng sự minh bạch và tử tế."
+  },
+  {
+   "id": 8,
+   "rank": "thuong_thuong",
+   "rankLabel": "Thượng Thượng · Đại Cát",
+   "title": "Cánh Hạc Vượt Tầng Mây",
+   "poem": [
+    "Hạc trắng dang đôi cánh rộng bay,",
+    "Vượt qua đỉnh núi chạm tầng mây.",
+    "Chí cao gặp vận trời nâng bước,",
+    "Danh tiếng thơm lây khắp chốn này."
+   ],
+   "summary": "Vận khí vươn cao mạnh mẽ, mọi giới hạn cũ đều có thể vượt qua. Cơ hội bứt phá trong sự nghiệp và cuộc sống đang rộng mở trước mắt.",
+   "details": {
+    "giaDao": "Đón tin vui lớn về công danh, học hành hoặc sự thành đạt của người thân.",
+    "congViec": "Bước tiến vượt bậc, dự án lớn về đích ấn tượng, uy tín nâng cao rõ rệt.",
+    "taiLoc": "Vượng phát, thành quả xứng đáng với tầm nhìn và công sức bỏ ra.",
+    "sucKhoe": "Tràn đầy sinh lực, tinh thần hứng khởi và lạc quan.",
+    "tinhDuyen": "Rạng rỡ, có thể tiến tới cột mốc gắn kết mới đầy hạnh phúc.",
+    "xuatHanh": "Rất tốt cho các chuyến đi xa, công tác lớn hoặc mở rộng hợp tác."
+   },
+   "advice": "Bay cao nhưng không quên cội nguồn, dùng thành công để nâng đỡ người đi sau."
+  },
+  {
+   "id": 9,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Mưa Phùn Tưới Mạ Non",
+   "poem": [
+    "Lất phất mưa xuân thấm ruộng đồng,",
+    "Mạ non xanh mướt nảy mầm bông.",
+    "Hôm nay gieo hạt bằng tâm thiện,",
+    "Mai mốt mùa về gặt thóc hồng."
+   ],
+   "summary": "Mầm lành đang lớn lên từng ngày nhờ sự chăm chút bền bỉ. Đừng sốt ruột vì kết quả sẽ đến đúng mùa vụ một cách tròn đầy.",
+   "details": {
+    "giaDao": "Trẻ nhỏ ngoan ngoãn, gia đình có thêm sinh khí và hy vọng mới.",
+    "congViec": "Giai đoạn gieo trồng và học hỏi rất giá trị, mang lại lợi ích lâu dài.",
+    "taiLoc": "Tiền bạc tăng trưởng chậm mà chắc, nguồn thu bền vững.",
+    "sucKhoe": "Chế độ ăn uống thanh đạm giúp cơ thể hồi phục và khỏe khoắn.",
+    "tinhDuyen": "Tình cảm chớm nở hoặc ngày càng sâu đậm qua từng kỷ niệm nhỏ.",
+    "xuatHanh": "Bình an, dễ gặp cơ duyên mới trên đường đi."
+   },
+   "advice": "Làm tốt từng việc nhỏ hôm nay chính là đang tưới nước cho mùa gặt ngày mai."
+  },
+  {
+   "id": 10,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Đá Cuội Nghe Suối Reo",
+   "poem": [
+    "Suối nhỏ chảy qua bãi đá tròn,",
+    "Tháng năm gọt giũa nét thêm son.",
+    "Nhọc nhằn đôi chút đừng nao núng,",
+    "Rèn chí cho bền dạ chẳng mòn."
+   ],
+   "summary": "Đôi chút thử thách nhỏ hiện tại là cơ hội giúp bạn rèn giũa bản lĩnh. Kiên nhẫn đi qua, bạn sẽ thấy mình vững vàng và trưởng thành hơn nhiều.",
+   "details": {
+    "giaDao": "Cần chia sẻ gánh nặng việc nhà để mọi người cùng nhẹ nhàng.",
+    "congViec": "Có vài khâu cần làm đi làm lại cho chuẩn xác, nhưng kết quả cuối cùng ổn thỏa.",
+    "taiLoc": "Kiếm tiền bằng sức lao động chân chính, tuy vất vả chút nhưng rất bền.",
+    "sucKhoe": "Chú ý giữ gìn vai gáy và uống đủ nước trong ngày làm việc.",
+    "tinhDuyen": "Qua vài lần góp ý thẳng thắn, hai người hiểu tính nhau hơn.",
+    "xuatHanh": "Cần kiểm tra kỹ hành lý và phương tiện trước khi khởi hành."
+   },
+   "advice": "Xem khó khăn như dòng nước mát mài giũa viên đá thêm nhẵn mịn."
+  },
+  {
+   "id": 11,
+   "rank": "tinh_tam",
+   "rankLabel": "Tĩnh Tâm · Cảnh Tỉnh",
+   "title": "Đèn Dầu Giữa Gió Đêm",
+   "poem": [
+    "Ngọn đèn nhỏ bé trước hiên đêm,",
+    "Gió thổi lao xao khẽ chắn rèm.",
+    "Giữ lửa trong tâm đừng để tắt,",
+    "Qua cơn giá lạnh nắng lên thêm."
+   ],
+   "summary": "Năng lượng của bạn đang có dấu hiệu phân tán vì lo nghĩ quá nhiều việc cùng lúc. Hãy thu gọn mục tiêu, bảo vệ sức khỏe và sự bình an nội tâm.",
+   "details": {
+    "giaDao": "Quan tâm nhiều hơn tới cảm xúc của người thân thay vì chỉ lo công việc.",
+    "congViec": "Tránh ôm đồm quá sức; ưu tiên hoàn thành từng việc quan trọng nhất trước.",
+    "taiLoc": "Cẩn trọng với lời mời gọi lợi nhuận cao bất thường, giữ an toàn là trên hết.",
+    "sucKhoe": "Dấu hiệu mệt mỏi cần được lắng nghe; hãy ngủ sớm và bớt dùng thiết bị điện tử buổi tối.",
+    "tinhDuyen": "Đừng để sự im lặng kéo dài tạo khoảng cách, một câu hỏi thăm nhẹ sẽ sưởi ấm cả hai.",
+    "xuatHanh": "Hạn chế di chuyển đêm muộn, ưu tiên an toàn tuyệt đối."
+   },
+   "advice": "Che chắn ngọn lửa bình an trong lòng trước khi muốn sưởi ấm thế giới bên ngoài."
+  },
+  {
+   "id": 12,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Hoa Mai Nở Trước Hiên",
+   "poem": [
+    "Qua mùa đông lạnh nụ mai vàng,",
+    "Khoe sắc bên thềm đón nắng sang.",
+    "Nhẫn nại bao ngày nay kết quả,",
+    "Niềm vui gõ cửa thật nhẹ nhàng."
+   ],
+   "summary": "Khoảng thời gian chờ đợi đã qua, những tín hiệu khởi sắc đầu tiên đang xuất hiện. Sự kiên trì của bạn sắp được đền đáp ngọt ngào.",
+   "details": {
+    "giaDao": "Không khí tươi vui, ấm áp, có dịp tụ họp hoặc chúc mừng nhau.",
+    "congViec": "Nút thắt quan trọng được tháo gỡ, mở ra cơ hội thể hiện năng lực.",
+    "taiLoc": "Có lộc nhỏ bất ngờ hoặc khoản tiền mong đợi sớm về tay.",
+    "sucKhoe": "Tinh thần phấn khởi kéo theo sức khỏe cải thiện rõ rệt.",
+    "tinhDuyen": "Người độc thân dễ đón tín hiệu vui; người có đôi thêm phần lãng mạn.",
+    "xuatHanh": "Thuận lợi, đặc biệt tốt nếu đi về hướng có nắng ấm hoặc thăm người quen."
+   },
+   "advice": "Tin vào nhịp điệu của thời gian — hoa chỉ nở đẹp nhất khi đủ nắng gió."
+  },
+  {
+   "id": 13,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Cầu Đá Nối Đôi Bờ",
+   "poem": [
+    "Nhịp cầu đá vững bắc ngang sông,",
+    "Nối lại đôi bờ thỏa ước mong.",
+    "Hợp sức chung tay nên nghiệp lớn,",
+    "Chữ hòa giữ trọn đẹp bên lòng."
+   ],
+   "summary": "Quẻ của sự kết nối, hợp tác và hòa giải. Làm việc nhóm hoặc nhờ sự chung tay của mọi người sẽ mang lại kết quả vượt xa làm một mình.",
+   "details": {
+    "giaDao": "Các hiểu lầm trước đây dễ dàng được hóa giải, tình thân thêm khăng khít.",
+    "congViec": "Hợp tác, đàm phán, phối hợp liên phòng ban diễn ra vô cùng ăn ý.",
+    "taiLoc": "Cơ hội tài chính đến từ mạng lưới quan hệ uy tín và sự cộng tác minh bạch.",
+    "sucKhoe": "Tinh thần thư thái khi được chia sẻ, trò chuyện cùng người hiểu mình.",
+    "tinhDuyen": "Có người se duyên hoặc đôi bên tìm được tiếng nói chung quan trọng.",
+    "xuatHanh": "Đi cùng bạn đồng hành sẽ vui vẻ và thuận lợi hơn đi một mình."
+   },
+   "advice": "Chủ động xây cầu thay vì dựng tường, sự thiện chí luôn mở ra cánh cửa mới."
+  },
+  {
+   "id": 14,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Bóng Tùng Che Mát Sân",
+   "poem": [
+    "Cây tùng đứng thẳng giữa sân thanh,",
+    "Tán rộng quanh năm phủ bóng xanh.",
+    "Chẳng chạy theo hoa đua sớm nở,",
+    "Một lòng bền bỉ giữ an lành."
+   ],
+   "summary": "Sự ổn định và đáng tin cậy là thế mạnh lớn nhất của bạn lúc này. Không cần so sánh với ai, cứ giữ vững nguyên tắc tốt đẹp của mình.",
+   "details": {
+    "giaDao": "Gia phong vững vàng, người lớn là chỗ dựa tinh thần tin cậy.",
+    "congViec": "Đều đặn, chắc chắn; thích hợp củng cố chuyên môn sâu hơn.",
+    "taiLoc": "Ổn định, giữ được thành quả cũ, tránh thay đổi đột ngột.",
+    "sucKhoe": "Bền bỉ, duy trì thói quen sinh hoạt lành mạnh là đủ an tâm.",
+    "tinhDuyen": "Ít sóng gió, tình cảm chín chắn và đáng tin cậy.",
+    "xuatHanh": "Bình an, cứ đi theo lộ trình quen thuộc và an toàn."
+   },
+   "advice": "Sức mạnh thật sự nằm ở sự bền bỉ thầm lặng mỗi ngày."
+  },
+  {
+   "id": 15,
+   "rank": "thuong_thuong",
+   "rankLabel": "Thượng Thượng · Đại Cát",
+   "title": "Hoa Đăng Rực Sáng Sông",
+   "poem": [
+    "Nghìn đóa hoa đăng thả giữa dòng,",
+    "Lung linh soi sáng cả trời trong.",
+    "Tâm thành gửi nguyện bay cao vút,",
+    "Vạn dặm bình an thỏa ước lòng."
+   ],
+   "summary": "Phúc duyên tụ hội, nguyện ước thiện lành dễ gặp điều kiện chín muồi để trở thành hiện thực. Năng lượng tích cực đang lan tỏa mạnh quanh bạn.",
+   "details": {
+    "giaDao": "Sum vầy, rộn rã tiếng cười, mọi người đều mạnh khỏe bình an.",
+    "congViec": "Mọi khâu phối hợp trơn tru, dễ đạt thành tích nổi bật được tập thể ghi nhận.",
+    "taiLoc": "Dồi dào, thuận lợi, có điều kiện sẻ chia làm việc thiện.",
+    "sucKhoe": "An khang, tinh thần nhẹ nhõm, giấc ngủ êm đềm.",
+    "tinhDuyen": "Ngọt ngào, sâu sắc, đôi bên cùng hướng về tương lai tốt đẹp.",
+    "xuatHanh": "Vạn dặm hanh thông, gặp nhiều may mắn ngoài mong đợi."
+   },
+   "advice": "Thắp một ngọn đèn thiện ý cho người khác cũng là đang soi sáng đường mình đi."
+  },
+  {
+   "id": 16,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Chén Trà Ấm Buổi Sớm",
+   "poem": [
+    "Hương trà thoang thoảng sớm tinh mơ,",
+    "Ngồi ngắm mây trôi chẳng vội chờ.",
+    "Đắng nhẹ đầu môi sau ngọt dịu,",
+    "Đời người hiểu lẽ hết bơ vơ."
+   ],
+   "summary": "Mọi việc ban đầu có chút vất vả nhẹ nhưng càng về sau càng thuận và để lại dư vị tốt đẹp. Hãy đón nhận bằng tâm thế ung dung.",
+   "details": {
+    "giaDao": "Yên ổn, dành thời gian ngồi trò chuyện cùng gia đình sẽ thêm gắn bó.",
+    "congViec": "Lúc khởi đầu cần tập trung cao, sau khi vào guồng sẽ chạy rất êm.",
+    "taiLoc": "Vừa đủ, chi tiêu có kế hoạch giúp bạn luôn chủ động.",
+    "sucKhoe": "Uống đủ nước ấm, giảm đồ kích thích sẽ thấy cơ thể nhẹ nhàng hơn.",
+    "tinhDuyen": "Cần sự tinh tế trong cách bày tỏ để đối phương cảm nhận được sự chân thành.",
+    "xuatHanh": "Thong thả, tránh vội vàng dễ quên đồ hoặc lỡ nhịp."
+   },
+   "advice": "Nếm trải vị đời bằng sự điềm tĩnh, vị ngọt luôn ở lại sau cùng."
+  },
+  {
+   "id": 17,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Én Nhỏ Báo Mùa Sang",
+   "poem": [
+    "Cánh én chao nghiêng lượn nắng hồng,",
+    "Mang tin vui đến khắp non sông.",
+    "Đợi chờ bấy lâu nay hồi đáp,",
+    "Mở cửa đón chào gió ấm đông."
+   ],
+   "summary": "Sắp có tin vui hoặc phản hồi tích cực cho điều bạn đang mong đợi. Một chu kỳ mới nhiều hứng khởi đang bắt đầu.",
+   "details": {
+    "giaDao": "Có khách quý ghé thăm hoặc nhận tin tốt từ người thân phương xa.",
+    "congViec": "Hồ sơ, đề xuất hoặc kế hoạch đang chờ duyệt có triển vọng thuận lợi.",
+    "taiLoc": "Có lộc nhỏ từ công việc phụ hoặc khoản hoàn lại, tiền thưởng.",
+    "sucKhoe": "Tinh thần nhẹ nhõm, cơ thể khỏe khoắn hơn hẳn.",
+    "tinhDuyen": "Có cuộc trò chuyện hoặc cuộc hẹn mang lại nhiều cảm xúc tích cực.",
+    "xuatHanh": "Rất thuận lợi cho việc gặp gỡ đối tác, bạn bè."
+   },
+   "advice": "Đón nhận tin vui bằng nụ cười cởi mở và lòng biết ơn."
+  },
+  {
+   "id": 18,
+   "rank": "tinh_tam",
+   "rankLabel": "Tĩnh Tâm · Cảnh Tỉnh",
+   "title": "Lá Khô Rơi Xuống Suối",
+   "poem": [
+    "Chiếc lá thu vàng khẽ rụng rơi,",
+    "Theo dòng nước biếc trôi xa vời.",
+    "Chuyện cũ buông đi lòng nhẹ gánh,",
+    "Giữ chi phiền muộn nặng cuộc đời."
+   ],
+   "summary": "Đã đến lúc buông bỏ những chuyện cũ không còn phù hợp hoặc những muộn phiền đã qua. Càng níu giữ điều đã cũ, bạn càng khó đón điều mới mẻ.",
+   "details": {
+    "giaDao": "Không nên nhắc lại lỗi lầm cũ khi trò chuyện, hãy hướng tới sự cảm thông.",
+    "congViec": "Mạnh dạn bỏ qua cách làm rườm rà cũ kỹ, rà soát lại ưu tiên công việc.",
+    "taiLoc": "Cắt giảm các khoản chi không cần thiết, rà soát lại kế hoạch tài chính.",
+    "sucKhoe": "Tránh ôm căng thẳng trong lòng; hít thở sâu và đi dạo ngoài trời sẽ rất tốt.",
+    "tinhDuyen": "Cho nhau không gian riêng hợp lý, học cách tha thứ để lòng thanh thản.",
+    "xuatHanh": "Chú ý giữ gìn tư trang, không nên vội vã khi chuyển tuyến."
+   },
+   "advice": "Buông tay khỏi chiếc lá cũ để cành cây còn chỗ cho mầm xanh mọc lên."
+  },
+  {
+   "id": 19,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Bướm Vàng Dạo Vườn Cúc",
+   "poem": [
+    "Cúc vàng khoe sắc gió thu sang,",
+    "Đôi bướm vờn bay thật nhẹ nhàng.",
+    "Ung dung tự tại không tranh đoạt,",
+    "Phúc đến tự nhiên cửa mở toang."
+   ],
+   "summary": "Khi bạn làm việc bằng niềm vui và sự tự tại thay vì ganh đua, thành quả tốt đẹp sẽ tự tìm đến.",
+   "details": {
+    "giaDao": "Không khí nhẹ nhàng, vui vẻ, ít điều phải bận tâm.",
+    "congViec": "Sáng tạo tốt, hoàn thành công việc với phong thái chuyên nghiệp và thoải mái.",
+    "taiLoc": "Tài chính dễ chịu, có duyên với những cơ hội nhẹ nhàng mà hiệu quả.",
+    "sucKhoe": "Tâm trạng vui vẻ, cơ thể nhẹ nhõm; nhớ ngủ đủ và vận động đều.",
+    "tinhDuyen": "Duyên dáng, thu hút, mối quan hệ đầy ắp tiếng cười.",
+    "xuatHanh": "Chuyến đi mang lại nhiều trải nghiệm thư thái và cảm hứng mới."
+   },
+   "advice": "Làm hết mình với tâm thế nhẹ nhàng, đừng tự tạo áp lực quá mức."
+  },
+  {
+   "id": 20,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Lưới Đầy Cá Sớm Mai",
+   "poem": [
+    "Thuyền ra từ lúc rạng bình minh,",
+    "Kéo lưới đầy khoang sóng lặng tình.",
+    "Siêng năng chịu khó trời không phụ,",
+    "No ấm vuông tròn vẹn nghĩa sinh."
+   ],
+   "summary": "Công sức bạn bỏ ra thời gian qua sắp cho thấy kết quả rõ ràng, thiết thực. Sự chăm chỉ và đúng giờ mang lại lợi thế lớn.",
+   "details": {
+    "giaDao": "Đời sống đủ đầy, cùng nhau tận hưởng thành quả lao động.",
+    "congViec": "Hiệu suất cao, giải quyết dứt điểm nhiều việc quan trọng.",
+    "taiLoc": "Khá vượng, thu nhập cải thiện rõ rệt nhờ nỗ lực trực tiếp.",
+    "sucKhoe": "Chú ý bổ sung dinh dưỡng và nghỉ trưa ngắn để tái tạo sức lực.",
+    "tinhDuyen": "Sự chân chất, chu đáo ghi điểm tuyệt đối trong mắt người thương.",
+    "xuatHanh": "Đi sớm sẽ gặp nhiều thuận lợi và hoàn thành việc nhanh gọn."
+   },
+   "advice": "Biết ơn từng giọt mồ hôi của chính mình và sự giúp sức của người xung quanh."
+  },
+  {
+   "id": 21,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Hòn Đá Giữa Đồng Xanh",
+   "poem": [
+    "Giữa đồng lúa chín đá nằm ngơi,",
+    "Mặc gió mưa qua chẳng đổi dời.",
+    "Vững tâm giữ định không lay chuyển,",
+    "Bình an tự tại khắp nơi nơi."
+   ],
+   "summary": "Xung quanh có thể có nhiều luồng ý kiến khác nhau, nhưng chỉ cần bạn giữ vững lập trường đúng đắn thì mọi việc đều an ổn.",
+   "details": {
+    "giaDao": "Bình hòa, bạn là điểm tựa ổn định cho các thành viên khác.",
+    "congViec": "Kiên trì bám sát mục tiêu đã định, không bị xao nhãng bởi tin đồn.",
+    "taiLoc": "Giữ mức an toàn, chưa có biến động tăng giảm đáng kể.",
+    "sucKhoe": "Ổn định, nên vận động kéo giãn cơ thể tránh ngồi quá lâu.",
+    "tinhDuyen": "Đề cao sự tin tưởng lẫn nhau, không nghe lời bàn tán bên ngoài.",
+    "xuatHanh": "An toàn, nên đi đúng lộ trình đã chuẩn bị."
+   },
+   "advice": "Lòng vững như đá thì gió ngoài hiên không thể làm tâm xao động."
+  },
+  {
+   "id": 22,
+   "rank": "thuong_thuong",
+   "rankLabel": "Thượng Thượng · Đại Cát",
+   "title": "Rồng Mây Gặp Hội Lớn",
+   "poem": [
+    "Mây lành tụ hội rạng ban mai,",
+    "Gió thuận nâng lên vạn dặm dài.",
+    "Thời cơ chín muồi tay nắm vững,",
+    "Rạng rỡ công danh sáng tương lai."
+   ],
+   "summary": "Hội tụ đủ thiên thời, địa lợi, nhân hòa. Nếu bạn đang ấp ủ một kế hoạch chính đáng và đã chuẩn bị kỹ lưỡng, đây là thời điểm tuyệt vời để triển khai.",
+   "details": {
+    "giaDao": "Vượng khí, đón nhận tin mừng lớn, mọi người tự hào về nhau.",
+    "congViec": "Bước ngoặt tích cực, dễ đạt thành tựu lớn hoặc được giao trọng trách xứng đáng.",
+    "taiLoc": "Hanh thông rộng mở, công sức đầu tư đúng chỗ mang lại trái ngọt.",
+    "sucKhoe": "Sức khỏe sung mãn, tinh thần minh mẫn và quyết đoán.",
+    "tinhDuyen": "Viên mãn, đồng điệu cả về suy nghĩ lẫn mục tiêu sống.",
+    "xuatHanh": "Đại cát, đi xa gặp nhiều cơ hội tốt đẹp và bạn hiền."
+   },
+   "advice": "Gặp thời càng phải giữ đức, hành xử công minh để phúc khí bền lâu."
+  },
+  {
+   "id": 23,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Sương Sớm Trên Lá Sen",
+   "poem": [
+    "Hạt sương long lanh đọng lá xanh,",
+    "Gió khẽ rung rinh ánh nắng lành.",
+    "Tuy đẹp nhưng rồi tan theo nắng,",
+    "Hiểu lẽ vô thường dạ mới thanh."
+   ],
+   "summary": "Đừng quá bám chấp vào những chuyện nhỏ nhặt nhất thời (khen hay chê, vui hay buồn thoáng qua). Giữ cái nhìn rộng mở sẽ thấy lòng rất nhẹ.",
+   "details": {
+    "giaDao": "Hòa nhã, đừng để những tiểu tiết sinh hoạt làm mất vui.",
+    "congViec": "Tách bạch giữa cảm xúc cá nhân và công việc để xử lý khách quan.",
+    "taiLoc": "Bình ổn, tránh mua sắm theo hứng thú nhất thời.",
+    "sucKhoe": "Dậy sớm hít thở không khí trong lành giúp tinh thần sảng khoái cả ngày.",
+    "tinhDuyen": "Trân trọng khoảnh khắc bên nhau, đừng đòi hỏi sự hoàn hảo tuyệt đối.",
+    "xuatHanh": "Bình an, thích hợp đi vãn cảnh, thư giãn đầu óc."
+   },
+   "advice": "Để những chuyện nhỏ trôi qua nhẹ như giọt sương trên lá sen."
+  },
+  {
+   "id": 24,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Đường Quê Rợp Bóng Cau",
+   "poem": [
+    "Đường làng thẳng tắp bóng hàng cau,",
+    "Gió mát đưa hương thoảng trước sau.",
+    "Ngay thẳng bước đi không sợ lạc,",
+    "Nghĩa tình sau trước đẹp bền lâu."
+   ],
+   "summary": "Con đường bạn đang đi là đúng hướng. Sự chân thành và ngay thẳng sẽ giúp bạn đi xa mà không phải lo nghĩ nhiều.",
+   "details": {
+    "giaDao": "Đầm ấm, gắn kết với họ hàng, cội nguồn.",
+    "congViec": "Rõ ràng, minh bạch, tiến triển thuận lợi theo đúng lộ trình.",
+    "taiLoc": "Ổn định và có chiều hướng tăng nhờ uy tín cá nhân tốt.",
+    "sucKhoe": "Tốt, tinh thần an vui.",
+    "tinhDuyen": "Thủy chung, chân tình, dễ nhận được sự ủng hộ của gia đình hai bên.",
+    "xuatHanh": "Đường đi thông thoáng, thuận lợi cả đi lẫn về."
+   },
+   "advice": "Giữ lối sống thẳng thắn như thân cau, lòng ngay thì bước chân luôn vững."
+  },
+  {
+   "id": 25,
+   "rank": "tinh_tam",
+   "rankLabel": "Tĩnh Tâm · Cảnh Tỉnh",
+   "title": "Thuyền Gặp Ngược Dòng Nước",
+   "poem": [
+    "Con thuyền đẩy nhẹ ngược dòng trôi,",
+    "Sóng vỗ mạn tàu chớ rối bời.",
+    "Chắc mái vững tay tìm khúc lặng,",
+    "Qua rồi ghềnh thác nước êm thôi."
+   ],
+   "summary": "Công việc hoặc kế hoạch có thể gặp đôi chút lực cản tạm thời. Đừng nóng giận hay bỏ cuộc; chỉ cần điều chỉnh nhịp độ và giữ chắc tay lái là sẽ vượt qua.",
+   "details": {
+    "giaDao": "Tránh tranh luận gay gắt khi cả hai bên đều đang mệt.",
+    "congViec": "Chuẩn bị phương án dự phòng, giải quyết từng nút thắt một cách kiên nhẫn.",
+    "taiLoc": "Chi tiêu có thể phát sinh ngoài dự tính nhỏ, nên giữ quỹ dự phòng.",
+    "sucKhoe": "Không nên làm việc quá sức, chú ý nghỉ ngơi khi thấy đau đầu hoặc mỏi mắt.",
+    "tinhDuyen": "Cần sự nhẫn nại và bao dung hơn trong giai đoạn này.",
+    "xuatHanh": "Kiểm tra thời tiết, lộ trình kỹ trước khi đi, không nên đi gấp."
+   },
+   "advice": "Giữ tay chèo vững vàng khi nước ngược, sóng gió qua rồi sẽ thấy mình mạnh mẽ hơn."
+  },
+  {
+   "id": 26,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Chim Khuyên Hót Đầu Cành",
+   "poem": [
+    "Chim nhỏ đầu cành cất tiếng ca,",
+    "Ban mai nắng chiếu khắp hiên nhà.",
+    "Một lời ái ngữ thêm duyên tốt,",
+    "Bạn quý quanh mình chẳng ở xa."
+   ],
+   "summary": "Lời nói chân thành, thiện chí và khả năng giao tiếp của bạn sẽ mở ra nhiều cơ hội tốt đẹp trong thời gian tới.",
+   "details": {
+    "giaDao": "Tiếng cười rộn rã, trò chuyện cởi mở giúp gia đình thêm hiểu nhau.",
+    "congViec": "Thuyết trình, trao đổi, đàm phán đều đạt hiệu quả rất cao.",
+    "taiLoc": "Có tin vui tài chính từ sự giới thiệu hoặc hợp tác mới.",
+    "sucKhoe": "Tinh thần vui vẻ, tràn đầy năng lượng tích cực.",
+    "tinhDuyen": "Rất thuận lợi để bày tỏ tình cảm hoặc hàn gắn hiểu lầm.",
+    "xuatHanh": "Gặp nhiều người niềm nở, dễ kết giao bạn mới."
+   },
+   "advice": "Tặng một lời khen chân thành hôm nay, bạn sẽ nhận lại cả bầu trời thiện cảm."
+  },
+  {
+   "id": 27,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Lúa Chín Cúi Đầu Chờ",
+   "poem": [
+    "Bông lúa càng đầy càng cúi bông,",
+    "Nắng vàng trải rộng khắp cánh đồng.",
+    "Khiêm cung giữ trọn điều hay lẽ,",
+    "Đẹp cả danh thơm lẫn tấm lòng."
+   ],
+   "summary": "Bạn đang có năng lực và thành quả đáng quý, nhưng sự khiêm tốn sẽ giúp bạn bảo vệ và nhân rộng phúc khí ấy lâu dài hơn.",
+   "details": {
+    "giaDao": "Kính trên nhường dưới, gia đạo thuận hòa.",
+    "congViec": "Tốt, nên lắng nghe thêm góp ý từ đồng nghiệp để hoàn thiện hơn nữa.",
+    "taiLoc": "Ổn định, có tích lũy, không nên phô trương.",
+    "sucKhoe": "Tốt, chú ý ăn uống điều độ, không bỏ bữa.",
+    "tinhDuyen": "Nhún nhường một chút sẽ giữ trọn niềm vui cho cả hai.",
+    "xuatHanh": "Bình an, cư xử hòa nhã đi đâu cũng được quý mến."
+   },
+   "advice": "Càng vững vàng càng khiêm nhường như bông lúa chín vàng trên đồng."
+  },
+  {
+   "id": 28,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Đèn Lồng Đỏ Trước Cổng",
+   "poem": [
+    "Đèn lồng treo đỏ trước tam quan,",
+    "Ánh ấm soi đường bước nhẹ nhàng.",
+    "Chào đón bình an vào cửa ngõ,",
+    "Gia đình sum họp phúc tràn lan."
+   ],
+   "summary": "Ngôi nhà và đời sống tinh thần đang ngập tràn năng lượng ấm áp. Những điều tốt đẹp đang hướng về phía bạn.",
+   "details": {
+    "giaDao": "Rất tốt, thuận lợi cho tiệc sum họp, cưới hỏi, mừng thọ hoặc tân gia.",
+    "congViec": "Môi trường làm việc thân thiện, nhận được sự hỗ trợ kịp thời.",
+    "taiLoc": "Có khoản thu vui vẻ, chi tiêu cho gia đình mang lại nhiều hạnh phúc.",
+    "sucKhoe": "Khỏe mạnh, tinh thần ấm áp và an tâm.",
+    "tinhDuyen": "Ấm nồng, dễ đi đến cam kết gắn bó bền vững.",
+    "xuatHanh": "Đi về bình an, có người đón tiếp chu đáo."
+   },
+   "advice": "Giữ cho tổ ấm luôn có ánh sáng của sự lắng nghe và yêu thương."
+  },
+  {
+   "id": 29,
+   "rank": "thuong_thuong",
+   "rankLabel": "Thượng Thượng · Đại Cát",
+   "title": "Suối Nguồn Chảy Về Biển",
+   "poem": [
+    "Suối nhỏ len rừng vượt núi sâu,",
+    "Hôm nay hòa biển rộng muôn màu.",
+    "Kiên tâm bền chí không dừng bước,",
+    "Đạt trọn ước mơ sáng mai sau."
+   ],
+   "summary": "Hành trình dài hơi của bạn đang tiến tới đích lớn rực rỡ. Mọi trải nghiệm từng qua đều hội tụ để tạo nên thành công xứng đáng.",
+   "details": {
+    "giaDao": "Hưng thịnh, hòa thuận, các thế hệ cùng chia sẻ niềm vui.",
+    "congViec": "Dự án lớn hoặc mục tiêu dài hạn đạt kết quả xuất sắc, mở ra tầm vóc mới.",
+    "taiLoc": "Dồi dào, dòng tiền lưu thông thuận lợi và bền vững.",
+    "sucKhoe": "Dồi dào sinh lực, tinh thần rộng mở và đầy hứng khởi.",
+    "tinhDuyen": "Chín muồi, sâu sắc, đồng hành bền chặt qua mọi chặng đường.",
+    "xuatHanh": "Đại thuận lợi, đặc biệt tốt cho những chuyến đi mở mang tầm nhìn."
+   },
+   "advice": "Lòng rộng như biển lớn thì bao nhiêu phúc lành cũng có chỗ nương náu."
+  },
+  {
+   "id": 30,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Ghế Đá Dưới Cây Bồ Đề",
+   "poem": [
+    "Dưới gốc bồ đề mát gió đưa,",
+    "Dừng chân nghỉ tạm giữa ban trưa.",
+    "Thở sâu một nhịp quên ồn ã,",
+    "Lại thấy đường đời đẹp như xưa."
+   ],
+   "summary": "Bạn cần một khoảng lặng ngắn để nạp lại năng lượng. Đừng cố chạy liên tục; nghỉ đúng lúc sẽ giúp bạn đi tiếp nhanh và sáng suốt hơn.",
+   "details": {
+    "giaDao": "Bình yên, cùng nhau tận hưởng một ngày cuối tuần thảnh thơi.",
+    "congViec": "Tạm dừng rà soát lại tiến độ, sắp xếp lại bàn làm việc cho gọn gàng.",
+    "taiLoc": "Bình ổn, không cần lo nghĩ quá nhiều.",
+    "sucKhoe": "Rất cần giấc ngủ trưa hoặc một buổi nghỉ ngơi trọn vẹn.",
+    "tinhDuyen": "Êm đềm, ở bên nhau im lặng cũng thấy dễ chịu.",
+    "xuatHanh": "Phù hợp đi vãn cảnh, nghỉ dưỡng nhẹ nhàng gần nhà."
+   },
+   "advice": "Cho phép bản thân được nghỉ ngơi mà không thấy áy náy."
+  },
+  {
+   "id": 31,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Gió Thuận Căng Buồm Trắng",
+   "poem": [
+    "Buồm trắng căng lên đón gió lành,",
+    "Con tàu lướt nhẹ sóng màu xanh.",
+    "Hướng đi đã rõ đừng chần chừ,",
+    "Tiến bước hôm nay việc chóng thành."
+   ],
+   "summary": "Điều kiện thuận lợi đang ủng hộ bạn. Nếu đã cân nhắc kỹ, hãy mạnh dạn bắt tay thực hiện ngay thay vì do dự quá lâu.",
+   "details": {
+    "giaDao": "Thuận hòa, mọi người ủng hộ quyết định tích cực của bạn.",
+    "congViec": "Triển khai nhanh, ít trở ngại, sớm thấy tiến triển rõ rệt.",
+    "taiLoc": "Khởi sắc, cơ hội tốt đến khá nhanh.",
+    "sucKhoe": "Tốt, năng động, tinh thần hứng khởi.",
+    "tinhDuyen": "Chủ động một bước nhỏ sẽ mang lại kết quả ngọt ngào.",
+    "xuatHanh": "Rất thuận lợi, khởi hành suôn sẻ; đi sớm một chút để thêm thong thả."
+   },
+   "advice": "Khi gió thuận đã tới, hãy tự tin giương buồm và giữ đúng hướng thiện."
+  },
+  {
+   "id": 32,
+   "rank": "tinh_tam",
+   "rankLabel": "Tĩnh Tâm · Cảnh Tỉnh",
+   "title": "Hòn Sỏi Trong Chiếc Giày",
+   "poem": [
+    "Đường dài chẳng ngại núi non cao,",
+    "Chỉ ngại sỏi nhỏ vướng chân vào.",
+    "Dừng lại phủi đi cho sạch sẽ,",
+    "Bước tiếp nhẹ nhàng chẳng tổn hao."
+   ],
+   "summary": "Một vài chi tiết nhỏ bị bỏ qua có thể gây phiền toái nếu không xử lý sớm. Hãy dành chút thời gian rà soát kỹ những điều tưởng chừng bé nhỏ.",
+   "details": {
+    "giaDao": "Giải quyết dứt điểm những khúc mắc nhỏ thay vì để dồn nén.",
+    "congViec": "Kiểm tra lại số liệu, lỗi chính tả, lịch hẹn và điều khoản nhỏ trước khi gửi đi.",
+    "taiLoc": "Xem kỹ hóa đơn, hợp đồng và các khoản chi định kỳ nhỏ lẻ.",
+    "sucKhoe": "Đừng chủ quan với các dấu hiệu nhẹ như đau mỏi hay mất ngủ kéo dài.",
+    "tinhDuyen": "Nói rõ điều mình bận tâm một cách nhẹ nhàng thay vì giận dỗi ngầm.",
+    "xuatHanh": "Kiểm tra kỹ giấy tờ tùy thân, vé và lịch trình trước giờ khởi hành."
+   },
+   "advice": "Cẩn trọng từ việc nhỏ là cách tốt nhất để bảo vệ những thành quả lớn."
+  },
+  {
+   "id": 33,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Vườn Rau Xanh Sau Mưa",
+   "poem": [
+    "Sau cơn mưa nhỏ luống rau xanh,",
+    "Đất ẩm mầm vươn lá mượt cành.",
+    "Chăm chút mỗi ngày bằng tay sạch,",
+    "Đời vui thanh đạm lại an lành."
+   ],
+   "summary": "Sau một chút vất vả vừa qua, mọi thứ đang hồi phục tươi mới và đầy sức sống. Thành quả bền vững đến từ sự chăm chút hằng ngày.",
+   "details": {
+    "giaDao": "Bình an, sức khỏe cả nhà tốt lên, bữa cơm đầm ấm.",
+    "congViec": "Các vấn đề tồn đọng dần xanh tươi trở lại, tiến độ ổn định.",
+    "taiLoc": "Tích tiểu thành đại, nguồn thu đều và chắc chắn.",
+    "sucKhoe": "Rất tốt, nên tăng cường rau xanh và thực phẩm tươi lành.",
+    "tinhDuyen": "Sau mưa trời lại sáng, hai người thêm trân trọng nhau.",
+    "xuatHanh": "Mát mẻ, thuận lợi, tâm trạng dễ chịu."
+   },
+   "advice": "Hạnh phúc bền nhất là hạnh phúc tự tay mình gieo trồng mỗi ngày."
+  },
+  {
+   "id": 34,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Sách Mở Dưới Đèn Vàng",
+   "poem": [
+    "Đèn vàng soi sáng trang thư xanh,",
+    "Chăm chỉ trau dồi trí tuệ lành.",
+    "Kiến thức tích đầy không phí uổng,",
+    "Gặp duyên ứng dụng tự công thành."
+   ],
+   "summary": "Quẻ rất tốt cho việc học hỏi, nghiên cứu, thi cử và nâng cao tay nghề. Đầu tư vào tri thức lúc này sẽ sinh lợi lâu dài nhất.",
+   "details": {
+    "giaDao": "Con cháu chăm học, người lớn ham tìm hiểu điều hay.",
+    "congViec": "Nên học thêm kỹ năng mới hoặc nghiên cứu kỹ tài liệu trước khi hành động.",
+    "taiLoc": "Chi cho học tập và phát triển bản thân là khoản đầu tư đáng giá.",
+    "sucKhoe": "Bảo vệ đôi mắt khi đọc sách hoặc làm việc lâu trước màn hình.",
+    "tinhDuyen": "Hai người tìm thấy nhiều điểm chung qua sách vở và câu chuyện sâu sắc.",
+    "xuatHanh": "Thuận lợi cho các chuyến đi học tập, hội thảo, giao lưu chuyên môn."
+   },
+   "advice": "Mỗi ngày học thêm một điều hay, trí sáng thì đường đời tự rộng."
+  },
+  {
+   "id": 35,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Cá Chép Vờn Hoa Sen",
+   "poem": [
+    "Cá chép thong dong lượn dưới sen,",
+    "Nước trong in bóng nắng êm đềm.",
+    "Nhẹ nhàng xoay chuyển qua dòng chảy,",
+    "May mắn tìm về chẳng đợi thêm."
+   ],
+   "summary": "Sự linh hoạt và khéo léo giúp bạn xoay chuyển tình thế rất nhẹ nhàng. Vận may nhỏ liên tiếp ghé thăm.",
+   "details": {
+    "giaDao": "Vui vẻ, hòa khí sinh tài, không khí nhẹ nhõm.",
+    "congViec": "Ứng biến nhanh nhạy, xử lý gọn những tình huống phát sinh.",
+    "taiLoc": "Khá tốt, có cơ hội sinh lời nhẹ nhàng từ sự nhanh nhạy.",
+    "sucKhoe": "Linh hoạt, dẻo dai, tinh thần lạc quan.",
+    "tinhDuyen": "Duyên lành tự nhiên, dễ tạo ấn tượng tốt đẹp với người đối diện.",
+    "xuatHanh": "Suôn sẻ, có thêm niềm vui bất ngờ dọc đường."
+   },
+   "advice": "Linh hoạt thích nghi như nước mà vẫn giữ nguyên sự trong lành của tâm."
+  },
+  {
+   "id": 36,
+   "rank": "thuong_thuong",
+   "rankLabel": "Thượng Thượng · Đại Cát",
+   "title": "Mặt Trời Lên Đỉnh Núi",
+   "poem": [
+    "Vầng dương rực rỡ vượt non đông,",
+    "Tan hết mây mù tỏa nắng hồng.",
+    "Khí thế hừng lên tâm sáng rạng,",
+    "Mưu cầu chính đáng ắt thành công."
+   ],
+   "summary": "Ánh sáng xua tan mọi băn khoăn cũ. Mọi việc đi vào giai đoạn rõ ràng, thuận lợi và rực rỡ nhất.",
+   "details": {
+    "giaDao": "Đầm ấm, rạng rỡ tin vui, mọi thành viên đều bình an khỏe mạnh.",
+    "congViec": "Rất xuất sắc, kế hoạch được thông qua thuận lợi, uy tín khẳng định vững chắc.",
+    "taiLoc": "Vượng tài, thu nhập khả quan, các nút thắt tài chính được tháo gỡ.",
+    "sucKhoe": "Rất khỏe mạnh, tinh thần tràn đầy nhiệt huyết.",
+    "tinhDuyen": "Ấm áp, rõ ràng, hạnh phúc tròn đầy.",
+    "xuatHanh": "Đại lợi, khởi hành buổi sáng càng thêm phần hanh thông."
+   },
+   "advice": "Tỏa sáng bằng sự ấm áp và tử tế như ánh mặt trời ban mai."
+  },
+  {
+   "id": 37,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Cối Xay Quay Đều Đặn",
+   "poem": [
+    "Nhịp nhàng vòng quay chẳng nghỉ ngơi,",
+    "Gạo trắng thơm ngon đẹp ý người.",
+    "Kiên nhẫn làm tròn phần trách nhiệm,",
+    "Thành công đến chậm, vững muôn đời."
+   ],
+   "summary": "Không có đường tắt, nhưng sự cần mẫn đều đặn của bạn đang mang lại nền tảng cực kỳ chắc chắn.",
+   "details": {
+    "giaDao": "Bình an, mọi việc trong nhà đi vào nề nếp.",
+    "congViec": "Khối lượng việc khá đều, cứ làm từng bước gọn gàng sẽ đạt chuẩn cao.",
+    "taiLoc": "Thu nhập ổn định theo công sức, an tâm chi tiêu.",
+    "sucKhoe": "Giữ giờ giấc ăn ngủ khoa học sẽ tránh được mệt mỏi.",
+    "tinhDuyen": "Cần chút sáng tạo nhỏ để làm mới nhịp sống quen thuộc.",
+    "xuatHanh": "Bình thường, an toàn, cứ thong thả di chuyển."
+   },
+   "advice": "Đừng coi nhẹ sức mạnh của kỷ luật nhẹ nhàng mỗi ngày."
+  },
+  {
+   "id": 38,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Hạt Giống Nảy Trong Đá",
+   "poem": [
+    "Khe đá khô cằn nảy mầm xanh,",
+    "Vươn lên đón nắng gió trong lành.",
+    "Ý chí kiên cường không lùi bước,",
+    "Chẳng ngại gian nan vẫn hóa thành."
+   ],
+   "summary": "Dù hoàn cảnh tưởng chừng còn hạn chế, nghị lực và sự sáng tạo của bạn vẫn tìm ra lối đi tuyệt vời để vươn lên.",
+   "details": {
+    "giaDao": "Đồng lòng vượt qua khó khăn giúp tình cảm gia đình càng sâu sắc.",
+    "congViec": "Giải quyết được bài toán khó, biến thách thức thành dấu ấn cá nhân.",
+    "taiLoc": "Có bước chuyển biến tích cực từ chỗ tưởng chừng bế tắc.",
+    "sucKhoe": "Sức bền tốt, khả năng hồi phục nhanh.",
+    "tinhDuyen": "Tình cảm bền bỉ vượt qua thử thách thời gian hay khoảng cách.",
+    "xuatHanh": "Ban đầu hơi vất vả chút nhưng kết quả chuyến đi rất đáng giá."
+   },
+   "advice": "Nơi nào có ý chí thiện lành, nơi đó luôn có lối mở."
+  },
+  {
+   "id": 39,
+   "rank": "tinh_tam",
+   "rankLabel": "Tĩnh Tâm · Cảnh Tỉnh",
+   "title": "Gió Lớn Chớ Ra Khơi",
+   "poem": [
+    "Sóng bạc ngoài khơi nổi gió chiều,",
+    "Thuyền nên nán lại bến neo yêu.",
+    "Chờ khi biển lặng buồm căng gió,",
+    "Giữ trọn bình an đáng quý nhiều."
+   ],
+   "summary": "Chưa phải thời điểm thích hợp cho các quyết định mạo hiểm hay thay đổi lớn đột ngột. Ở thế phòng thủ an toàn lúc này là lựa chọn khôn ngoan.",
+   "details": {
+    "giaDao": "Dành thời gian quây quần bên gia đình, bảo vệ sự yên ổn chung.",
+    "congViec": "Tạm hoãn các quyết định rủi ro cao, tập trung củng cố nội bộ.",
+    "taiLoc": "Tuyệt đối không đầu tư theo phong trào; giữ tiền mặt và tài sản an toàn.",
+    "sucKhoe": "Tránh đi mưa gió, cẩn thận khi vận động mạnh.",
+    "tinhDuyen": "Không nên đưa ra lời nói lúc nóng giận, hãy đợi cả hai cùng bình tĩnh.",
+    "xuatHanh": "Nếu không thật sự cấp bách, nên lùi lịch đi xa sang ngày thời tiết đẹp hơn."
+   },
+   "advice": "Biết lúc nào nên tiến và lúc nào nên dừng chính là trí tuệ bậc cao."
+  },
+  {
+   "id": 40,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Bầu Trời Sau Cơn Dông",
+   "poem": [
+    "Cơn mưa rào tạnh ánh cầu vồng,",
+    "Rửa sạch bụi trần sáng khoảng không.",
+    "Lo âu ngày cũ theo mây hết,",
+    "Đón lấy bình yên nở giữa lòng."
+   ],
+   "summary": "Khó khăn lớn nhất đã ở lại phía sau. Không khí quanh bạn trở nên trong lành, rõ ràng và nhẹ nhõm hơn rất nhiều.",
+   "details": {
+    "giaDao": "Mọi căng thẳng tan biến, gia đình tìm lại sự ấm áp vui tươi.",
+    "congViec": "Nút thắt được gỡ bỏ, cơ hội mới hiện ra sáng rõ hơn trước.",
+    "taiLoc": "Dần hồi phục và đi vào quỹ đạo tích cực.",
+    "sucKhoe": "Hồi phục tốt, tinh thần nhẹ nhõm hẳn.",
+    "tinhDuyen": "Hiểu lầm được hóa giải, hai người hiểu và thương nhau nhiều hơn.",
+    "xuatHanh": "Thuận lợi, đường sá quang đãng, lòng người phơi phới."
+   },
+   "advice": "Sau mỗi cơn mưa, hãy ngẩng đầu nhìn bầu trời trong xanh hơn trước."
+  },
+  {
+   "id": 41,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Tiếng Sáo Trúc Chiều Quê",
+   "poem": [
+    "Chiều buông tiếng sáo vẳng đồng xa,",
+    "Cò trắng từng đôi lượn mái nhà.",
+    "Nhẹ gánh bon chen lòng tự tại,",
+    "Một ngày thanh thản quý hơn hoa."
+   ],
+   "summary": "Cuộc sống đang gọi mời bạn sống chậm hơn và tận hưởng sự thanh thản. Bớt so đo hơn thua sẽ thấy ngày trôi qua vô cùng dễ chịu.",
+   "details": {
+    "giaDao": "Bình dị, êm ấm, tràn ngập cảm giác thân thuộc.",
+    "congViec": "Hoàn thành ở mức tốt, không cần tự tạo thêm áp lực cạnh tranh.",
+    "taiLoc": "Đủ dùng, cảm thấy hài lòng với những gì mình có.",
+    "sucKhoe": "Nghe nhạc nhẹ hoặc thư giãn buổi tối giúp tinh thần rất tốt.",
+    "tinhDuyen": "Nhẹ nhàng, chân thành, không phô trương mà bền lâu.",
+    "xuatHanh": "Thích hợp về thăm quê hoặc đến nơi yên tĩnh gần gũi thiên nhiên."
+   },
+   "advice": "Biết đủ là giàu, biết buông bớt lo âu là tự do."
+  },
+  {
+   "id": 42,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Dòng Sông Uốn Lượn Mềm",
+   "poem": [
+    "Sông không đâm thẳng núi đá cao,",
+    "Uốn lượn vòng quanh vẫn chảy vào.",
+    "Khéo léo mềm lòng mà bền chí,",
+    "Việc khó đến đâu cũng ngọt ngào."
+   ],
+   "summary": "Sự uyển chuyển và khéo léo sẽ giải quyết được vấn đề mà sự cứng nhắc không làm nổi. Hãy chọn cách tiếp cận mềm mỏng nhưng kiên định mục tiêu.",
+   "details": {
+    "giaDao": "Cách góp ý nhẹ nhàng giúp mọi người vui vẻ lắng nghe.",
+    "congViec": "Thương lượng, phối hợp thuận lợi nhờ thái độ cầu thị và thông minh.",
+    "taiLoc": "Khá tốt, tìm ra hướng đi mới linh hoạt và hiệu quả hơn.",
+    "sucKhoe": "Tập thở đều, giãn cơ giúp khí huyết lưu thông tốt.",
+    "tinhDuyen": "Sự dịu dàng là chìa khóa mở mọi cánh cửa trái tim.",
+    "xuatHanh": "Đường đi tuy có chút vòng vèo nhưng rất an toàn và thuận lợi."
+   },
+   "advice": "Mềm mại như nước nhưng có thể đi qua mọi địa hình để tới biển lớn."
+  },
+  {
+   "id": 43,
+   "rank": "thuong_thuong",
+   "rankLabel": "Thượng Thượng · Đại Cát",
+   "title": "Bồ Đề Trổ Lộc Vàng",
+   "poem": [
+    "Bồ đề đại thụ tỏa hương thanh,",
+    "Lộc biếc chồi vàng nở khắp cành.",
+    "Phúc đức tổ tiên cùng tâm thiện,",
+    "Đem về an lạc trọn đời xanh."
+   ],
+   "summary": "Phúc đức tích tụ từ lòng thiện và sự tử tế đang nở hoa rực rỡ. Bạn được che chở về mặt tinh thần, gặp dữ hóa lành, gặp lành thêm vượng.",
+   "details": {
+    "giaDao": "Đại cát, gia đình hưng vượng, kính trên nhường dưới, đón nhiều niềm vui.",
+    "congViec": "Rất thuận lợi, đặc biệt những việc mang lại giá trị cho cộng đồng sẽ thành công lớn.",
+    "taiLoc": "Vững vàng, sung túc, có dư dả để chăm lo gia đình và làm điều thiện.",
+    "sucKhoe": "An khang, tinh thần sáng suốt và bình an sâu sắc.",
+    "tinhDuyen": "Nhân duyên thiện lành, gặp người cùng chí hướng sống tử tế.",
+    "xuatHanh": "Thượng lộ bình an, đi đâu cũng gặp người quý mến giúp đỡ."
+   },
+   "advice": "Tiếp tục gieo nhân lành mỗi ngày, cội phúc càng sâu thì tán càng rộng."
+  },
+  {
+   "id": 44,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Gương Đồng Lau Lại Sáng",
+   "poem": [
+    "Gương xưa bám bụi khẽ lau đi,",
+    "Lại sáng trong veo chẳng kém gì.",
+    "Tự soi lại mình từng ngày một,",
+    "Sửa điều chưa trọn đẹp tâm trí."
+   ],
+   "summary": "Đây là dịp tốt để nhìn lại bản thân, sắp xếp lại thói quen và làm mới các mối quan hệ hay dự án bị bỏ quên.",
+   "details": {
+    "giaDao": "Cùng nhau dọn dẹp, chăm chút lại không gian sống mang lại sinh khí mới.",
+    "congViec": "Rà soát lại hồ sơ, kế hoạch cũ sẽ phát hiện điểm cải thiện rất giá trị.",
+    "taiLoc": "Tổng kết lại thu chi giúp bạn tối ưu nguồn tiền tốt hơn.",
+    "sucKhoe": "Nên khám sức khỏe định kỳ hoặc chỉnh lại thói quen ăn ngủ cho chuẩn.",
+    "tinhDuyen": "Hâm nóng lại tình cảm bằng một kỷ niệm đẹp ngày xưa.",
+    "xuatHanh": "Bình an, thích hợp quay lại những nơi quen thuộc."
+   },
+   "advice": "Mỗi ngày tự soi lòng mình một lần để giữ tâm luôn sáng rõ."
+  },
+  {
+   "id": 45,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Thác Bạc Giữa Rừng Xanh",
+   "poem": [
+    "Thác trắng tuôn trào giữa núi xanh,",
+    "Vang lên khí thế thật trong lành.",
+    "Nhiệt huyết dâng cao không chùng bước,",
+    "Mở lối tương lai rạng rỡ thành."
+   ],
+   "summary": "Nguồn năng lượng mạnh mẽ và cảm hứng sáng tạo đang tuôn trào. Hãy tận dụng sức bật này để đẩy nhanh các kế hoạch quan trọng.",
+   "details": {
+    "giaDao": "Gia đình năng động, có nhiều dự định mới đầy hứng khởi.",
+    "congViec": "Đột phá tốt, giải quyết công việc nhanh gọn và đầy quyết tâm.",
+    "taiLoc": "Dòng tiền lưu thông mạnh, có cơ hội gia tăng thu nhập.",
+    "sucKhoe": "Rất dồi dào sinh lực, thích hợp tập thể dục tăng cường thể lực.",
+    "tinhDuyen": "Nồng nhiệt, chân thành, tạo nhiều kỷ niệm đáng nhớ.",
+    "xuatHanh": "Thuận lợi, tràn đầy hứng khởi khám phá."
+   },
+   "advice": "Dùng nguồn năng lượng dồi dào vào những việc mang lại lợi ích bền vững."
+  },
+  {
+   "id": 46,
+   "rank": "tinh_tam",
+   "rankLabel": "Tĩnh Tâm · Cảnh Tỉnh",
+   "title": "Đêm Sương Lạnh Giữ Ấm",
+   "poem": [
+    "Đêm khuya sương xuống lạnh hiên ngoài,",
+    "Khoác thêm áo ấm đợi ban mai.",
+    "Lời nói cẩn ngôn phòng sơ suất,",
+    "An phận tu thân chẳng sợ sai."
+   ],
+   "summary": "Cần chú trọng sự kín đáo, chừng mực trong lời nói và giữ gìn sức khỏe. Không nên tham gia vào chuyện thị phi hoặc tranh cãi không thuộc phần việc của mình.",
+   "details": {
+    "giaDao": "Giữ hòa khí, quan tâm sức khỏe người lớn tuổi và trẻ nhỏ khi giao mùa.",
+    "congViec": "Làm tròn bổn phận của mình, hạn chế bàn tán chuyện nội bộ.",
+    "taiLoc": "Giữ ở mức thận trọng, tránh đứng ra bảo lãnh hoặc hùn hạp thiếu rõ ràng.",
+    "sucKhoe": "Giữ ấm cổ họng, tránh tắm khuya và ngủ đủ giấc.",
+    "tinhDuyen": "Tránh nói lời làm tổn thương nhau khi đang mệt mỏi.",
+    "xuatHanh": "Chú ý giữ ấm và kiểm tra an toàn kỹ càng trước khi đi."
+   },
+   "advice": "Giữ miệng khi nóng, giữ tâm khi lạnh — bình an sẽ luôn ở cạnh bạn."
+  },
+  {
+   "id": 47,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Đôi Chim Xây Tổ Ấm",
+   "poem": [
+    "Từng cọng rơm vàng góp tổ xinh,",
+    "Đôi chim chăm chỉ vẹn ân tình.",
+    "Góp nhỏ lâu ngày nên nhà vững,",
+    "An cư lạc nghiệp đẹp đời mình."
+   ],
+   "summary": "Rất thuận lợi cho các kế hoạch gắn liền với gia đình, nhà cửa, tích lũy dài hạn và xây dựng nền móng vững chắc.",
+   "details": {
+    "giaDao": "Cực kỳ ấm áp, thuận lợi cho chuyện sửa sang nhà cửa hoặc đón thành viên mới.",
+    "congViec": "Xây dựng nền tảng chắc chắn, hợp tác ăn ý với cộng sự thân thiết.",
+    "taiLoc": "Tích lũy đều đặn, hướng tới các tài sản bền vững.",
+    "sucKhoe": "Ổn định, cảm giác an toàn tinh thần giúp cơ thể khỏe khoắn.",
+    "tinhDuyen": "Rất đẹp, hướng đến sự gắn bó nghiêm túc và lâu dài.",
+    "xuatHanh": "Thuận lợi, đi đâu cũng mong sớm trở về tổ ấm vui vẻ."
+   },
+   "advice": "Xây dựng hạnh phúc từ những hành động chăm sóc nhỏ bé mỗi ngày."
+  },
+  {
+   "id": 48,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Đường Mòn Qua Đồi Thông",
+   "poem": [
+    "Lối nhỏ xuyên qua rặng thông xanh,",
+    "Không khí trong veo gió mát lành.",
+    "Chẳng cần chen chúc nơi phố thị,",
+    "Tự chọn đường riêng bước an lành."
+   ],
+   "summary": "Bạn không cần chạy theo đám đông. Chọn cách làm phù hợp với nhịp điệu và thế mạnh riêng của mình sẽ mang lại sự bình yên và hiệu quả riêng.",
+   "details": {
+    "giaDao": "Yên ổn, tôn trọng sở thích và không gian riêng của mỗi người.",
+    "congViec": "Làm việc độc lập đạt chất lượng tốt, không bị ảnh hưởng bởi sự ồn ào.",
+    "taiLoc": "Bình ổn, tự chủ tài chính theo kế hoạch riêng.",
+    "sucKhoe": "Rất hợp với các hoạt động ngoài trời, hít thở không khí trong lành.",
+    "tinhDuyen": "Mối quan hệ chân thực, không cần phô trương với ai.",
+    "xuatHanh": "Thuận lợi cho các chuyến đi yên bình, tránh chỗ quá đông đúc."
+   },
+   "advice": "Tự tin đi con đường lành của riêng mình mà không cần so bì với người khác."
+  },
+  {
+   "id": 49,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Nụ Cười Trước Cổng Chùa",
+   "poem": [
+    "Bước tới cổng chùa nở nụ cười,",
+    "Gặp ai cũng thấy mến thương người.",
+    "Tâm vui cảnh vật thêm tươi đẹp,",
+    "Hạnh phúc nở hoa giữa cuộc đời."
+   ],
+   "summary": "Thái độ sống lạc quan và cởi mở của bạn đang thu hút rất nhiều duyên lành. Mọi việc diễn ra nhẹ nhàng hơn bạn nghĩ.",
+   "details": {
+    "giaDao": "Đầy ắp tiếng cười, không khí thân ái và chan hòa.",
+    "congViec": "Mối quan hệ đồng nghiệp cực tốt, dễ nhận được sự giúp đỡ nhiệt tình.",
+    "taiLoc": "Có lộc vui, tiền bạc lưu thông dễ chịu.",
+    "sucKhoe": "Tinh thần phơi phới là liều thuốc bổ quý nhất lúc này.",
+    "tinhDuyen": "Tỏa sáng tự nhiên, dễ nhận được sự yêu mến và quan tâm.",
+    "xuatHanh": "Gặp nhiều niềm vui nhỏ và những người bạn đồng hành dễ thương."
+   },
+   "advice": "Nụ cười chân thành là món quà thiện lành dễ trao đi nhất mỗi ngày."
+  },
+  {
+   "id": 50,
+   "rank": "thuong_thuong",
+   "rankLabel": "Thượng Thượng · Đại Cát",
+   "title": "Trăng Tròn Đêm Trung Thu",
+   "poem": [
+    "Đêm rằm trăng sáng tỏ muôn nơi,",
+    "Đoàn tụ bên nhau thỏa tiếng cười.",
+    "Viên mãn trong ngoài không khuyết thiếu,",
+    "Phúc lành trọn vẹn đẹp đôi mươi."
+   ],
+   "summary": "Quẻ của sự viên mãn, tròn đầy và đoàn viên. Những điều bạn tâm huyết bấy lâu đang đi đến kết quả trọn vẹn nhất.",
+   "details": {
+    "giaDao": "Đại cát, gia đình sum họp vui vầy, tình thân gắn bó keo sơn.",
+    "congViec": "Hoàn thành xuất sắc mục tiêu, dự án về đích tròn trịa được khen thưởng.",
+    "taiLoc": "Sung túc, đầy đủ, các kế hoạch tài chính đạt đúng kỳ vọng.",
+    "sucKhoe": "Rất tốt, cả thân và tâm đều an lạc.",
+    "tinhDuyen": "Viên mãn, ngọt ngào, rất thuận lợi cho chuyện trăm năm.",
+    "xuatHanh": "Thuận cho những chuyến đi sum họp; cầu chúc đường đi bình an, đầy ắp niềm vui."
+   },
+   "advice": "Khi mọi sự tròn đầy, hãy nhớ tri ân những người đã đồng hành cùng mình."
+  },
+  {
+   "id": 51,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Bến Đò Sớm Sương Tan",
+   "poem": [
+    "Sương sớm bên sông khẽ tan dần,",
+    "Hiện ra bến nước nắng trong ngần.",
+    "Mơ hồ bấy lâu nay sáng tỏ,",
+    "Nhẹ bước lên đò chẳng phân vân."
+   ],
+   "summary": "Những điều trước đây còn lăn tăn, chưa rõ ràng nay bắt đầu sáng tỏ. Bạn có đủ thông tin để đưa ra lựa chọn đúng đắn.",
+   "details": {
+    "giaDao": "Các băn khoăn trong nhà được giải tỏa rõ ràng, nhẹ lòng.",
+    "congViec": "Phương hướng làm việc rõ nét, tiến độ tăng tốc trở lại.",
+    "taiLoc": "Nhìn thấy cơ hội rõ ràng và thực tế hơn.",
+    "sucKhoe": "Tinh thần sáng sủa, ngủ ngon giấc hơn trước.",
+    "tinhDuyen": "Hiểu rõ lòng mình và lòng người, không còn ngập ngừng.",
+    "xuatHanh": "Thuận lợi, đường đi thông suốt."
+   },
+   "advice": "Khi tâm hết nghi ngại, bước chân sẽ tự nhiên vững vàng."
+  },
+  {
+   "id": 52,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Viên Đá Lát Đường Chùa",
+   "poem": [
+    "Từng viên gạch phẳng lát sân dài,",
+    "Lặng lẽ nâng chân khách vãng lai.",
+    "Cống hiến âm thầm không kể công,",
+    "Phúc phần tự tích đến ngày mai."
+   ],
+   "summary": "Những việc tốt bạn làm trong thầm lặng có thể chưa được ồn ào khen ngợi ngay, nhưng giá trị và phúc khí nó tạo ra là vô cùng bền vững.",
+   "details": {
+    "giaDao": "Sự hy sinh chăm lo âm thầm của bạn luôn được người thân cảm nhận.",
+    "congViec": "Tập trung làm tốt phần việc nền tảng, uy tín sẽ tự khẳng định theo thời gian.",
+    "taiLoc": "Ổn định, đủ đầy, tiền bạc sạch sẽ và an tâm.",
+    "sucKhoe": "Bình ổn, nhớ tự chăm sóc bản thân chứ đừng chỉ lo cho người khác.",
+    "tinhDuyen": "Sự chân thành không phô trương mang lại niềm tin sâu sắc.",
+    "xuatHanh": "Bình an, có dịp giúp đỡ người khác trên đường đi."
+   },
+   "advice": "Làm việc tốt mà không cầu phô trương, phúc báu ấy sâu bền nhất."
+  },
+  {
+   "id": 53,
+   "rank": "tinh_tam",
+   "rankLabel": "Tĩnh Tâm · Cảnh Tỉnh",
+   "title": "Cành Khô Trước Gió Đông",
+   "poem": [
+    "Mùa đông cây trút hết lá vàng,",
+    "Nhìn qua tưởng cỗi chẳng huy hoàng.",
+    "Nhựa sống vẫn ngầm nuôi rễ sâu,",
+    "Chờ xuân ấm áp lại sang trang."
+   ],
+   "summary": "Giai đoạn trầm lắng tạm thời không phải là thất bại, mà là lúc tích tụ nội lực ngầm. Đừng nản lòng; hãy tập trung củng cố gốc rễ.",
+   "details": {
+    "giaDao": "Kiên nhẫn động viên nhau vượt qua thời điểm bận rộn hoặc áp lực.",
+    "congViec": "Kết quả chưa thấy ngay nhưng đừng bỏ dở; hãy củng cố chuyên môn sâu hơn.",
+    "taiLoc": "Tiết kiệm, thắt chặt chi tiêu hợp lý để chuẩn bị cho chu kỳ mới.",
+    "sucKhoe": "Cần bồi bổ dinh dưỡng và nghỉ ngơi để nạp lại thể lực.",
+    "tinhDuyen": "Đừng vội thất vọng nếu cảm xúc tạm lắng; sự kiên trì sẽ giữ lửa ấm.",
+    "xuatHanh": "Nên hạn chế đi lại không cần thiết, dành thời gian ở nơi quen thuộc."
+   },
+   "advice": "Mùa đông nào cũng nuôi dưỡng mầm xuân, cứ bền gốc rồi sẽ xanh tươi trở lại."
+  },
+  {
+   "id": 54,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Bức Tranh Thủy Mặc Xưa",
+   "poem": [
+    "Nét mực đơn sơ vẽ núi mây,",
+    "Khoảng không để trống ý thêm dày.",
+    "Cuộc đời đừng nhồi cho quá chật,",
+    "Chừa chút thảnh thơi mới thấy hay."
+   ],
+   "summary": "Biết tối giản lịch trình và mong cầu sẽ giúp chất lượng cuộc sống tăng lên rõ rệt. Đừng lấp kín mọi phút giây bằng sự vội vã.",
+   "details": {
+    "giaDao": "Giản dị, ấm cúng, không cầu kỳ hình thức.",
+    "congViec": "Tinh gọn quy trình, bỏ bớt việc phụ không cần thiết để tập trung việc cốt lõi.",
+    "taiLoc": "Lối sống tối giản giúp bạn tiết kiệm được khoản đáng kể.",
+    "sucKhoe": "Tốt, tâm trí nhẹ nhàng khi bớt ôm đồm.",
+    "tinhDuyen": "Nhẹ nhàng, tinh tế, tôn trọng nhịp điệu của nhau.",
+    "xuatHanh": "Hành lý gọn nhẹ sẽ giúp chuyến đi thoải mái hơn nhiều."
+   },
+   "advice": "Chừa lại khoảng trống trong ngày cho sự tĩnh lặng và niềm vui giản đơn."
+  },
+  {
+   "id": 55,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Cơn Gió Mát Giữa Hè",
+   "poem": [
+    "Nắng hạ oi nồng giữa buổi trưa,",
+    "Bỗng đâu gió mát khẽ bay qua.",
+    "Đúng lúc cần người đưa tay giúp,",
+    "Nhẹ gánh âu lo thỏa lòng ta."
+   ],
+   "summary": "Sự trợ giúp kịp thời hoặc một giải pháp mới có thể đến đúng lúc bạn đang cần. Hãy mở lòng đón nhận để áp lực dịu dần.",
+   "details": {
+    "giaDao": "Có người thân san sẻ kịp thời việc nhà hoặc chuyện lo toan.",
+    "congViec": "Gặp quý nhân hướng dẫn hoặc đồng nghiệp hỗ trợ giải quyết việc gấp.",
+    "taiLoc": "Kịp thời xoay xở ổn thỏa, có nguồn thu đúng lúc cần.",
+    "sucKhoe": "Hạ nhiệt căng thẳng, tinh thần dễ chịu và khoan khoái.",
+    "tinhDuyen": "Một cử chỉ quan tâm đúng lúc làm tan chảy mọi mệt mỏi.",
+    "xuatHanh": "Gặp thuận lợi bất ngờ, hành trình mát mẻ dễ chịu."
+   },
+   "advice": "Biết ơn người giúp mình lúc cần, và sẵn lòng làm cơn gió mát cho người khác."
+  },
+  {
+   "id": 56,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Dàn Bầu Trĩu Quả Xanh",
+   "poem": [
+    "Giàn bầu trước ngõ quả sai cành,",
+    "Nắng chiếu rèm hoa lá biếc xanh.",
+    "Vun xới từ lâu nay hái quả,",
+    "Gia đình no ấm hưởng an lành."
+   ],
+   "summary": "Thời điểm thu hoạch những thành quả thiết thực từ sự chăm chỉ bền bỉ. Niềm vui giản dị mà tròn đầy.",
+   "details": {
+    "giaDao": "Sung túc, ấm no, không khí gia đình rất đầm ấm.",
+    "congViec": "Dự án kéo dài bắt đầu cho kết quả cụ thể, đo đếm được rõ ràng.",
+    "taiLoc": "Khá vượng, thu nhập tốt và đều đặn.",
+    "sucKhoe": "Tốt, chú ý duy trì bữa ăn gia đình đủ chất.",
+    "tinhDuyen": "Tình cảm chín muồi, gắn bó thiết thực trong đời sống hằng ngày.",
+    "xuatHanh": "Thuận lợi, dễ mang về thành quả hoặc quà vui cho người thân."
+   },
+   "advice": "Chia sẻ một phần trái ngọt với xung quanh để niềm vui được nhân đôi."
+  },
+  {
+   "id": 57,
+   "rank": "thuong_thuong",
+   "rankLabel": "Thượng Thượng · Đại Cát",
+   "title": "Cánh Chim Vượt Đại Dương",
+   "poem": [
+    "Cánh chim mạnh mẽ lướt trùng dương,",
+    "Vượt gió băng mây sáng nẻo đường.",
+    "Vạn dặm bình an không trở ngại,",
+    "Mở rộng chân trời đẹp yêu thương."
+   ],
+   "summary": "Rất tốt cho những hành trình lớn, tầm nhìn vươn xa, các chuyến bay và dự án quy mô. Khí thế rộng mở, mọi đường đi đều thông suốt.",
+   "details": {
+    "giaDao": "Tin vui từ phương xa, gia đình tự hào và ủng hộ bước tiến của bạn.",
+    "congViec": "Mở rộng quy mô, hợp tác quốc tế hoặc dự án trọng điểm đạt thắng lợi lớn.",
+    "taiLoc": "Rộng mở, cơ hội tài chính tầm cao và bền vững.",
+    "sucKhoe": "Sung mãn, dẻo dai, thích nghi tốt với môi trường mới.",
+    "tinhDuyen": "Khoảng cách không còn là rào cản, tâm hồn luôn đồng điệu.",
+    "xuatHanh": "Đại cát — thuận cho các chuyến bay, chuyến đi xa; chuẩn bị chu đáo để hành trình thêm trọn vẹn."
+   },
+   "advice": "Tầm nhìn vươn xa nhưng trái tim luôn giữ trọn sự bình an và trách nhiệm."
+  },
+  {
+   "id": 58,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Ngọn Đồi Phủ Hoa Lau",
+   "poem": [
+    "Đồi cao gió thổi sóng hoa lau,",
+    "Nghiêng ngả theo chiều chẳng gãy đâu.",
+    "Biết chiều hoàn cảnh mà giữ gốc,",
+    "Thong dong vượt hết mọi lo âu."
+   ],
+   "summary": "Hoàn cảnh bên ngoài có thể thay đổi linh hoạt, nhưng chỉ cần bạn giữ tâm mềm dẻo thích nghi thì chẳng có gì làm khó được.",
+   "details": {
+    "giaDao": "Hòa thuận nhờ mọi người biết nhường nhịn và thích nghi cùng nhau.",
+    "congViec": "Điều chỉnh nhẹ kế hoạch theo tình hình thực tế sẽ đạt hiệu quả tốt.",
+    "taiLoc": "Bình ổn, linh hoạt quản lý chi tiêu theo từng tháng.",
+    "sucKhoe": "Ổn định, thích hợp các bài tập dẻo dai như yoga hoặc đi bộ.",
+    "tinhDuyen": "Bớt cứng nhắc trong kỳ vọng, tình cảm sẽ tự nhiên thoải mái hơn.",
+    "xuatHanh": "An toàn, nên giữ lịch trình có độ linh hoạt nhất định."
+   },
+   "advice": "Mềm dẻo trước gió nhưng giữ chắc cội rễ của lòng mình."
+  },
+  {
+   "id": 59,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Mật Ong Từ Nghìn Hoa",
+   "poem": [
+    "Ong chăm gom nhặt phấn nghìn hoa,",
+    "Kết lại giọt mật ngọt đậm đà.",
+    "Chắt lọc điều hay từ cuộc sống,",
+    "Thành công tinh túy nở rộ ra."
+   ],
+   "summary": "Khả năng học hỏi và chắt lọc tinh hoa từ nhiều nguồn giúp bạn tạo ra kết quả chất lượng cao và khác biệt.",
+   "details": {
+    "giaDao": "Mọi người cùng góp sức làm nên chuyện vui chung.",
+    "congViec": "Tổng hợp thông tin tốt, đưa ra sản phẩm hoặc báo cáo rất sắc sảo.",
+    "taiLoc": "Tích lũy tốt từ nhiều nguồn nhỏ cộng lại thành khoản đáng quý.",
+    "sucKhoe": "Khỏe mạnh, nên bổ sung thực phẩm tự nhiên tốt cho sức đề kháng.",
+    "tinhDuyen": "Ngọt ngào, chân thành, được vun đắp từ nhiều kỷ niệm đẹp.",
+    "xuatHanh": "Học hỏi được nhiều điều bổ ích từ chuyến đi."
+   },
+   "advice": "Biết học điều hay từ mỗi người mình gặp, đời sẽ ngọt như mật ong."
+  },
+  {
+   "id": 60,
+   "rank": "tinh_tam",
+   "rankLabel": "Tĩnh Tâm · Cảnh Tỉnh",
+   "title": "Cửa Khép Tránh Gió Lùa",
+   "poem": [
+    "Chiều buông gió mạnh khép song thưa,",
+    "Giữ ấm gian nhà tránh bão mưa.",
+    "Chuyện chưa chắc chắn đừng vội hứa,",
+    "Đợi ngày tạnh ráo tính sau vừa."
+   ],
+   "summary": "Nên giữ kín kế hoạch khi chưa thành hình và cẩn trọng trước những lời hứa hẹn vội vàng. Sự thận trọng giúp bạn tránh được rắc rối không đáng có.",
+   "details": {
+    "giaDao": "Đóng cửa bảo nhau, giữ gìn sự riêng tư và yên ấm của gia đình.",
+    "congViec": "Không nên chia sẻ dự định quá sớm; làm xong chắc chắn rồi hãy công bố.",
+    "taiLoc": "Cẩn thận bảo mật thông tin tài chính, tránh các giao dịch vội vàng.",
+    "sucKhoe": "Đề phòng cảm lạnh, chú ý ăn chín uống sôi.",
+    "tinhDuyen": "Tránh hứa điều vượt quá khả năng, sự chân thật giản dị vẫn tốt hơn.",
+    "xuatHanh": "Hạn chế đi vào chỗ lạ khi trời tối, luôn báo lịch trình cho người thân."
+   },
+   "advice": "Cẩn trọng trước khi nói, chắc chắn trước khi làm — đó là nền tảng của chữ Tín."
+  },
+  {
+   "id": 61,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Chuông Gió Trước Hiên Nhà",
+   "poem": [
+    "Chuông gió leng keng trước mái hiên,",
+    "Gió qua khe khẽ gợi bình yên.",
+    "Chẳng cần tìm kiếm nơi xa xôi,",
+    "An lạc nằm ngay phút dịu hiền."
+   ],
+   "summary": "Một ngày êm ả với những niềm vui tinh tế. Hãy chú ý lắng nghe những tín hiệu nhỏ tích cực quanh mình.",
+   "details": {
+    "giaDao": "Yên bình, không khí trong nhà nhẹ nhàng, dễ chịu.",
+    "congViec": "Trôi chảy bình thường, phù hợp làm các việc đòi hỏi sự tỉ mỉ.",
+    "taiLoc": "Bình ổn, không có biến động lớn.",
+    "sucKhoe": "Tinh thần thư thái, cơ thể cân bằng.",
+    "tinhDuyen": "Nhẹ nhàng, lãng mạn qua những điều nhỏ bé.",
+    "xuatHanh": "Bình an, dễ chịu."
+   },
+   "advice": "Tận hưởng âm thanh trong trẻo của hiện tại thay vì lo chuyện chưa tới."
+  },
+  {
+   "id": 62,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Cột Gỗ Chắc Mái Đình",
+   "poem": [
+    "Cột lim vững chãi đỡ mái đình,",
+    "Trăm năm mưa nắng vẫn vẹn hình.",
+    "Uy tín xây nên từ chân thực,",
+    "Người gần kẻ xa thảy trọng tình."
+   ],
+   "summary": "Vị thế và uy tín của bạn ngày càng vững chắc. Bạn là chỗ dựa đáng tin cậy cho gia đình và tập thể.",
+   "details": {
+    "giaDao": "Vững vàng, nề nếp, con cháu noi gương tốt.",
+    "congViec": "Được giao việc quan trọng nhờ năng lực ổn định và tinh thần trách nhiệm cao.",
+    "taiLoc": "Vững bền, tích lũy dài hạn rất tốt.",
+    "sucKhoe": "Dẻo dai, sức chịu đựng tốt.",
+    "tinhDuyen": "Đáng tin cậy, mang lại cảm giác an toàn tuyệt đối cho người thương.",
+    "xuatHanh": "Vững vàng, an toàn, đạt đúng mục đích đề ra."
+   },
+   "advice": "Giữ chữ Tín như giữ cột trụ của ngôi nhà, càng lâu năm càng quý giá."
+  },
+  {
+   "id": 63,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Đom Đóm Sáng Bờ Ao",
+   "poem": [
+    "Đom đóm lập lòe ánh sáng xanh,",
+    "Đêm quê thanh vắng gió hiền lành.",
+    "Ánh đèn tuy nhỏ nhưng soi lối,",
+    "Từng bước kiên tâm ắt trọn thành."
+   ],
+   "summary": "Dù mục tiêu còn xa, những tín hiệu nhỏ tích cực đang chỉ đúng hướng cho bạn. Cứ đi từng bước chắc chắn, đừng sốt ruột.",
+   "details": {
+    "giaDao": "Bình yên, thắp thêm sự quan tâm nhỏ mỗi tối sẽ càng ấm cúng.",
+    "congViec": "Có ý tưởng nhỏ nhưng sáng giá, hãy nuôi dưỡng và phát triển thêm.",
+    "taiLoc": "Khoản lợi nhỏ nhưng đều, tích góp dần sẽ thành lớn.",
+    "sucKhoe": "Tránh thức quá khuya, giữ nhịp sinh học ổn định.",
+    "tinhDuyen": "Có tín hiệu thiện cảm nhẹ nhàng từ người xung quanh.",
+    "xuatHanh": "Bình an, cứ đi thong thả và quan sát kỹ."
+   },
+   "advice": "Đừng chê ánh sáng nhỏ, trong đêm tối chỉ một đốm sáng cũng đủ dẫn đường."
+  },
+  {
+   "id": 64,
+   "rank": "thuong_thuong",
+   "rankLabel": "Thượng Thượng · Đại Cát",
+   "title": "Sen Trắng Nở Liên Trì",
+   "poem": [
+    "Ao sen thanh khiết nở hoa ngà,",
+    "Hương tỏa bay xa khắp mọi nhà.",
+    "Tâm tịnh không vương điều tạp niệm,",
+    "Phúc lành tự đến đẹp như hoa."
+   ],
+   "summary": "Quẻ cát tường bậc nhất về sự thanh cao, bình an và sáng suốt. Mọi việc tiến hành bằng cái tâm trong sáng đều đạt kết quả mỹ mãn.",
+   "details": {
+    "giaDao": "Cực kỳ yên ấm, hòa thuận, tinh thần mọi người đều thư thái.",
+    "congViec": "Suôn sẻ, minh bạch, nhận được sự kính trọng và ủng hộ rộng rãi.",
+    "taiLoc": "Tài lộc sạch sẽ, dồi dào và bền lâu.",
+    "sucKhoe": "Thân tâm an lạc, khí sắc tươi tắn.",
+    "tinhDuyen": "Trong sáng, sâu nặng, đồng điệu tâm hồn.",
+    "xuatHanh": "Vô cùng bình an, thuận buồm xuôi gió."
+   },
+   "advice": "Giữ tâm trong sạch như đóa sen trắng, mọi sự tốt đẹp tự khắc quy tụ."
+  },
+  {
+   "id": 65,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Mầm Tre Xuyên Đất Cứng",
+   "poem": [
+    "Măng non phá đất vượt chông gai,",
+    "Vươn thẳng lên trời đón nắng mai.",
+    "Tích lũy bao mùa nay bứt phá,",
+    "Tương lai rộng mở bước đường dài."
+   ],
+   "summary": "Giai đoạn chuẩn bị âm thầm đã đủ độ chín để bạn bứt phá mạnh mẽ. Sự tăng trưởng sắp tới sẽ khiến chính bạn cũng bất ngờ.",
+   "details": {
+    "giaDao": "Có bước tiến mới tích cực trong đời sống gia đình.",
+    "congViec": "Khởi sắc mạnh, có cơ hội thăng tiến hoặc đảm nhận dự án mới đầy triển vọng.",
+    "taiLoc": "Có bước nhảy tích cực về thu nhập hoặc giá trị tích lũy.",
+    "sucKhoe": "Tràn đầy sức sống, tinh thần năng động.",
+    "tinhDuyen": "Tiến triển nhanh và rõ ràng theo hướng tốt đẹp.",
+    "xuatHanh": "Rất thuận lợi, mở ra nhiều cơ hội mới."
+   },
+   "advice": "Phát triển nhanh nhưng vẫn giữ lòng rỗng rang, khiêm tốn như thân tre."
+  },
+  {
+   "id": 66,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Ngồi Câu Bên Suối Lặng",
+   "poem": [
+    "Thả cần bên suối nước trong veo,",
+    "Chẳng vội giật dây lúc gió reo.",
+    "Kiên nhẫn chờ duyên không sốt ruột,",
+    "Cá lớn tự tìm đến chẳng nghèo."
+   ],
+   "summary": "Quẻ nhắc chữ **Nhẫn**. Càng nôn nóng càng dễ hỏng việc; ngược lại, giữ tâm tĩnh chờ đúng khoảnh khắc sẽ gặt hái kết quả ưng ý.",
+   "details": {
+    "giaDao": "Bình hòa, lắng nghe nhiều hơn nói.",
+    "congViec": "Đợi thêm thông tin đầy đủ trước khi chốt phương án cuối cùng.",
+    "taiLoc": "Chưa nên chốt vội, kiên nhẫn sẽ có mức giá hoặc cơ hội tốt hơn.",
+    "sucKhoe": "Tốt, tâm trạng điềm đạm giúp huyết áp và giấc ngủ ổn định.",
+    "tinhDuyen": "Để tình cảm tự nhiên chín muồi, không cần thúc ép.",
+    "xuatHanh": "Thong thả, tránh vội vàng."
+   },
+   "advice": "Kiên nhẫn không phải là đứng yên, mà là giữ tâm bình tĩnh khi chờ đúng thời cơ."
+  },
+  {
+   "id": 67,
+   "rank": "tinh_tam",
+   "rankLabel": "Tĩnh Tâm · Cảnh Tỉnh",
+   "title": "Bậc Đá Rêu Phong Trơn",
+   "poem": [
+    "Bậc thềm sau mưa đọng rêu xanh,",
+    "Chậm bước nhìn chân giữ an lành.",
+    "Quen lối nhưng đừng xem thường nhẹ,",
+    "Cẩn trọng từng bước mới trọn thành."
+   ],
+   "summary": "Đừng chủ quan ngay cả với những công việc hay con đường bạn đã quá quen thuộc. Sự tập trung và cẩn thận sẽ ngăn ngừa sai sót đáng tiếc.",
+   "details": {
+    "giaDao": "Chú ý an toàn sinh hoạt trong nhà, nhất là sàn trơn và điện nước.",
+    "congViec": "Không làm theo thói quen máy móc; kiểm tra kỹ lại từng bước quen thuộc.",
+    "taiLoc": "Xem kỹ trước khi chuyển khoản hoặc thanh toán, tránh nhầm lẫn.",
+    "sucKhoe": "Cẩn thận khi đi lại, tập thể dục cần khởi động kỹ.",
+    "tinhDuyen": "Đừng nghĩ đã quen lâu nên lơ là sự quan tâm dành cho nhau.",
+    "xuatHanh": "Đi chậm, quan sát kỹ đường sá, đặc biệt lúc trời mưa."
+   },
+   "advice": "Chánh niệm trong từng bước chân nhỏ là bí quyết của sự an toàn trọn vẹn."
+  },
+  {
+   "id": 68,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Phượng Hoàng Đậu Cành Ngô",
+   "poem": [
+    "Chim quý tìm về đậu cành cao,",
+    "Ánh nắng chan hòa tỏa ngọt ngào.",
+    "Chọn đúng môi trường cùng bạn tốt,",
+    "Tài năng phát sáng tựa vì sao."
+   ],
+   "summary": "Bạn đang ở hoặc sắp tìm thấy môi trường, cộng sự rất phù hợp để phát huy năng lực. Duyên gặp người tài đức rất vượng.",
+   "details": {
+    "giaDao": "Gia đình văn minh, tôn trọng và nâng đỡ nhau cùng phát triển.",
+    "congViec": "Hợp tác với người giỏi, môi trường làm việc chuyên nghiệp giúp bạn tiến bộ nhanh.",
+    "taiLoc": "Thuận lợi, cơ hội tốt đến từ những đối tác uy tín.",
+    "sucKhoe": "Tốt, môi trường sống sạch đẹp giúp tinh thần nâng cao.",
+    "tinhDuyen": "Gặp người xứng tầm, cùng chia sẻ giá trị sống đẹp.",
+    "xuatHanh": "Thuận lợi, gặp quý nhân và nơi chốn văn minh."
+   },
+   "advice": "Chọn bạn hiền mà chơi, chọn việc thiện mà làm, tự khắc gặp nhiều cát tường."
+  },
+  {
+   "id": 69,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Trống Chùa Vang Hồi Sớm",
+   "poem": [
+    "Tiếng trống vang lên rộn sớm mai,",
+    "Đánh thức tinh thần bước đường dài.",
+    "Quyết tâm hành động không trì hoãn,",
+    "Việc khó rồi ra cũng nhẹ vai."
+   ],
+   "summary": "Đã đến lúc biến ý tưởng thành hành động cụ thể. Chỉ cần bắt đầu bước đầu tiên, bạn sẽ thấy mọi việc trôi chảy bất ngờ.",
+   "details": {
+    "giaDao": "Tinh thần cả nhà phấn chấn, cùng bắt tay thực hiện kế hoạch chung.",
+    "congViec": "Bắt tay xử lý ngay việc bạn còn chần chừ sẽ đạt hiệu quả rất cao.",
+    "taiLoc": "Chủ động nắm bắt cơ hội chính đáng sẽ mang lại nguồn thu tốt.",
+    "sucKhoe": "Dậy sớm vận động giúp tinh thần sảng khoái suốt cả ngày.",
+    "tinhDuyen": "Mạnh dạn bày tỏ sự quan tâm, đừng ngại ngùng.",
+    "xuatHanh": "Khởi hành sớm mang lại nhiều thuận lợi."
+   },
+   "advice": "Một bước hành động chân thành giá trị hơn trăm lần dự định trên giấy."
+  },
+  {
+   "id": 70,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Ánh Trăng Qua Song Cửa",
+   "poem": [
+    "Trăng thanh ghé nhẹ qua song thưa,",
+    "Chiếu sáng gian phòng giấc ngủ trưa.",
+    "Giữ tâm yên tĩnh đêm thanh vắng,",
+    "Mọi chuyện rồi qua nhẹ tựa mưa."
+   ],
+   "summary": "Sự bình yên nội tâm là tài sản quý nhất hiện tại. Mọi việc diễn tiến êm đềm, không cần lo âu thái quá.",
+   "details": {
+    "giaDao": "Ấm cúng, nhẹ nhàng, tối về nhà thấy thật bình an.",
+    "congViec": "Ổn định, làm đều tay là hoàn thành đúng hạn.",
+    "taiLoc": "Bình thường, đủ chi tiêu hợp lý.",
+    "sucKhoe": "Nên ngủ sớm, giữ không gian phòng ngủ thoáng mát yên tĩnh.",
+    "tinhDuyen": "Dịu dàng, bình yên bên nhau.",
+    "xuatHanh": "An lành, phù hợp đi lại nhẹ nhàng."
+   },
+   "advice": "Khép lại lo âu của ngày cũ trước khi đi ngủ để đón bình minh thanh thản."
+  },
+  {
+   "id": 71,
+   "rank": "thuong_thuong",
+   "rankLabel": "Thượng Thượng · Đại Cát",
+   "title": "Hoa Đào Nở Rộ Xuân",
+   "poem": [
+    "Sắc đào thắm đượm nắng đầu xuân,",
+    "Chim hót líu lo rộn khắp sân.",
+    "Nhân duyên hội tụ niềm vui lớn,",
+    "Phúc lộc song toàn đẹp vạn phần."
+   ],
+   "summary": "Vận khí tươi sáng, duyên lành cực vượng trong cả tình cảm, gia đình lẫn các mối quan hệ xã hội. Đi đâu cũng được yêu quý, ủng hộ.",
+   "details": {
+    "giaDao": "Hân hoan, có thể đón tin hỷ sự hoặc niềm vui sum vầy lớn.",
+    "congViec": "Được tập thể tín nhiệm, các hoạt động giao tiếp và hợp tác thành công rực rỡ.",
+    "taiLoc": "Dồi dào, may mắn gõ cửa, chi tiêu vui vẻ mà vẫn dư dả.",
+    "sucKhoe": "Khí sắc hồng hào, tinh thần phơi phới.",
+    "tinhDuyen": "Đại cát — người độc thân dễ gặp ý trung nhân, người có đôi ngập tràn hạnh phúc.",
+    "xuatHanh": "Đi đâu cũng gặp người thiện chí và trải nghiệm đáng nhớ."
+   },
+   "advice": "Lan tỏa sự tử tế và ấm áp, bạn sẽ luôn sống giữa mùa xuân."
+  },
+  {
+   "id": 72,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Dòng Nước Rửa Cát Vàng",
+   "poem": [
+    "Đãi cát bên sông chọn hạt vàng,",
+    "Công phu tỉ mỉ chẳng vội vàng.",
+    "Loại bỏ phù hoa tìm giá trị,",
+    "Còn lại tinh hoa đẹp vững vàng."
+   ],
+   "summary": "Thời điểm thích hợp để chọn lọc — giữ lại những mối quan hệ, công việc và thói quen thật sự giá trị, gạt bỏ những thứ hình thức.",
+   "details": {
+    "giaDao": "Sống chân thực, bớt nặng nề lễ nghi hình thức để thêm gần gũi.",
+    "congViec": "Tập trung vào 20% đầu việc tạo ra 80% giá trị thật.",
+    "taiLoc": "Chọn lựa kỹ càng, ưu tiên chất lượng bền lâu hơn giá rẻ nhất thời.",
+    "sucKhoe": "Chọn thực phẩm sạch, lối sống lành thay vì chạy theo trào lưu.",
+    "tinhDuyen": "Thời gian giúp nhận ra ai là người thật lòng trân quý mình.",
+    "xuatHanh": "Chọn điểm đến chất lượng, phù hợp với nhu cầu nghỉ ngơi."
+   },
+   "advice": "Trân trọng giá trị thật hơn hào nhoáng bề ngoài."
+  },
+  {
+   "id": 73,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Cánh Diều Gặp Gió Cao",
+   "poem": [
+    "Diều giấy bay cao giữa nắng chiều,",
+    "Dây dài giữ chắc chẳng nghiêng siêu.",
+    "Bay xa nhưng vẫn còn điểm tựa,",
+    "Vừa thỏa ước mơ vừa vững nhiều."
+   ],
+   "summary": "Bạn có thể mạnh dạn vươn tới mục tiêu cao hơn nhờ đã có hậu phương và nền tảng vững vàng nâng đỡ.",
+   "details": {
+    "giaDao": "Gia đình là điểm tựa tinh thần tuyệt vời để bạn yên tâm phấn đấu.",
+    "congViec": "Mục tiêu cao hoàn toàn trong tầm với nếu giữ vững kỷ luật.",
+    "taiLoc": "Tăng trưởng tốt đi kèm kiểm soát rủi ro chặt chẽ.",
+    "sucKhoe": "Tinh thần bay bổng, lạc quan, cơ thể khỏe khoắn.",
+    "tinhDuyen": "Tin tưởng nhau giúp cả hai vừa tự do phát triển vừa gắn bó chặt chẽ.",
+    "xuatHanh": "Thuận lợi; cầu chúc bay cao bay xa, đi đến nơi về đến chốn."
+   },
+   "advice": "Bay cao đến đâu cũng luôn nhớ sợi dây kết nối với gia đình và giá trị cốt lõi."
+  },
+  {
+   "id": 74,
+   "rank": "tinh_tam",
+   "rankLabel": "Tĩnh Tâm · Cảnh Tỉnh",
+   "title": "Củi Ẩm Nhóm Lửa Chậm",
+   "poem": [
+    "Củi còn hơi ẩm lửa lên lâu,",
+    "Chớ vội bực mình bỏ dở đâu.",
+    "Kiên nhẫn quạt đều cho bén lửa,",
+    "Rồi bếp cũng hồng ấm trước sau."
+   ],
+   "summary": "Một việc nào đó đang tiến triển chậm hơn kỳ vọng ban đầu. Đừng nóng nảy bỏ ngang; sự kiên trì nhẹ nhàng sẽ giúp mọi thứ dần bắt nhịp.",
+   "details": {
+    "giaDao": "Kiên nhẫn khi hướng dẫn con nhỏ hoặc trao đổi với người lớn tuổi.",
+    "congViec": "Tiến độ hơi chậm ở khâu đầu, cần bình tĩnh xử lý từng vướng mắc nhỏ.",
+    "taiLoc": "Chưa thu hồi vốn hay lợi nhuận ngay được, cần kiên nhẫn thêm thời gian.",
+    "sucKhoe": "Tránh ăn uống thất thường vì bận rộn, giữ ấm bụng và nghỉ ngơi đều.",
+    "tinhDuyen": "Cần thêm thời gian để cảm xúc thực sự chín tới, không nên vội.",
+    "xuatHanh": "Có thể hơi chậm giờ hoặc chờ đợi một chút, hãy chuẩn bị tâm lý thoải mái."
+   },
+   "advice": "Lửa lớn cũng bắt đầu từ tia lửa nhỏ, chỉ cần đừng để sự nóng vội dập tắt nó."
+  },
+  {
+   "id": 75,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Đàn Tranh Khúc Ngũ Cung",
+   "poem": [
+    "Năm cung hòa nhịp tiếng đàn tranh,",
+    "Thanh thoát vang lên khúc nhạc lành.",
+    "Mọi việc phối hòa ăn ý đẹp,",
+    "Lòng người đồng điệu việc mau thành."
+   ],
+   "summary": "Sự hài hòa giữa các yếu tố đang đạt mức tuyệt đẹp. Phối hợp tập thể ăn ý, không khí làm việc và sinh hoạt vô cùng dễ chịu.",
+   "details": {
+    "giaDao": "Hòa hợp trên dưới, mỗi người một tay tạo nên bản nhạc êm ái.",
+    "congViec": "Làm việc nhóm cực kỳ trôi chảy, mọi người bổ trợ cho nhau rất tốt.",
+    "taiLoc": "Thuận lợi, các nguồn thu chi cân bằng đẹp mắt.",
+    "sucKhoe": "Tinh thần cân bằng, giấc ngủ ngon, cơ thể nhẹ nhõm.",
+    "tinhDuyen": "Tâm đầu ý hợp, nói một hiểu mười.",
+    "xuatHanh": "Đi cùng gia đình hoặc bạn bè sẽ có chuyến đi rất vui."
+   },
+   "advice": "Biết lắng nghe nhịp điệu của người khác để cùng tạo nên sự hòa âm đẹp."
+  },
+  {
+   "id": 76,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Bóng Mát Hàng Tre Làng",
+   "poem": [
+    "Lũy tre xanh mát bọc quanh làng,",
+    "Che nắng che mưa thật vững vàng.",
+    "Nương tựa tình thân cùng đồng đội,",
+    "Đường đời dù khó vẫn an khang."
+   ],
+   "summary": "Sức mạnh của cộng đồng và tình thân là tấm lá chắn bình an cho bạn. Đừng ngại chia sẻ hoặc nhờ cậy khi cần.",
+   "details": {
+    "giaDao": "Thân thiết, đùm bọc lẫn nhau.",
+    "congViec": "Dựa vào sức mạnh tập thể và quy trình chung sẽ rất an toàn.",
+    "taiLoc": "Ổn định, có chỗ dựa an tâm.",
+    "sucKhoe": "Tốt, nên dành thời gian gặp gỡ người thân bạn bè cho thêm vui.",
+    "tinhDuyen": "Tình cảm ấm áp, chân tình và gắn bó.",
+    "xuatHanh": "Bình an, đi có bạn có bè càng thêm yên tâm."
+   },
+   "advice": "Đùm bọc nhau lúc bình thường để luôn có bóng mát lúc nắng gió."
+  },
+  {
+   "id": 77,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Vườn Hoa Cúc Đón Sương",
+   "poem": [
+    "Sương thu se lạnh cúc thêm tươi,",
+    "Vàng rực bên hiên đón nắng trời.",
+    "Bản lĩnh giữ nguyên lòng son sắt,",
+    "Càng qua thử thách càng rạng ngời."
+   ],
+   "summary": "Phẩm chất bền bỉ và chính trực của bạn càng tỏa sáng rõ rệt trong những nhiệm vụ đòi hỏi bản lĩnh. Kết quả nhận lại rất đáng tự hào.",
+   "details": {
+    "giaDao": "Bền vững, gắn kết và tôn trọng lẫn nhau.",
+    "congViec": "Nhận được sự đánh giá cao về chuyên môn và sự điềm tĩnh trước áp lực.",
+    "taiLoc": "Khá tốt, tài sản giữ được giá trị bền vững.",
+    "sucKhoe": "Sức đề kháng tốt, tinh thần vững vàng.",
+    "tinhDuyen": "Chân thành, thủy chung, không đổi thay trước sóng gió nhỏ.",
+    "xuatHanh": "Thuận lợi, an toàn và hiệu quả."
+   },
+   "advice": "Giữ cốt cách ngay thẳng và dịu dàng như đóa hoa cúc mùa thu."
+  },
+  {
+   "id": 78,
+   "rank": "thuong_thuong",
+   "rankLabel": "Thượng Thượng · Đại Cát",
+   "title": "Thuyền Rồng Trẩy Hội Xuân",
+   "poem": [
+    "Trống hội rộn ràng rẽ sóng xanh,",
+    "Thuyền xuân lướt nhẹ gió trong lành.",
+    "Đồng lòng chung sức cùng tiến bước,",
+    "Thắng lợi vẻ vang trọn ước thành."
+   ],
+   "summary": "Vận hội lớn gắn với tập thể và sự đồng lòng. Các sự kiện, dự án lớn hoặc bước tiến chung đều đạt kết quả tưng bừng rực rỡ.",
+   "details": {
+    "giaDao": "Vui vẻ, rộn ràng, có dịp ăn mừng niềm vui chung của cả nhà.",
+    "congViec": "Thành công lớn trong dự án tập thể, ghi dấu ấn nổi bật.",
+    "taiLoc": "Vượng phát, có khoản thưởng hoặc thành quả lớn xứng đáng.",
+    "sucKhoe": "Sung sức, tinh thần phấn chấn tràn đầy năng lượng.",
+    "tinhDuyen": "Rộn rã niềm vui, nhận được lời chúc phúc từ nhiều người.",
+    "xuatHanh": "Đại cát, đi hội họp, công tác hay du lịch đều mỹ mãn."
+   },
+   "advice": "Khi cùng nhau hướng về điều thiện lành, sức mạnh tập thể có thể làm nên kỳ tích."
+  },
+  {
+   "id": 79,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Chiếc Bình Gốm Đất Nung",
+   "poem": [
+    "Đất sét qua tay hóa bình xinh,",
+    "Nung qua lửa đỏ mới nên hình.",
+    "Chịu rèn chịu luyện không than vãn,",
+    "Hữu ích cho đời trọn nghĩa tình."
+   ],
+   "summary": "Sự rèn luyện nghiêm túc hiện tại đang tạo nên giá trị bền bỉ cho bạn. Đừng ngại việc đòi hỏi độ chuẩn xác cao.",
+   "details": {
+    "giaDao": "Gia đình nền nếp, dạy bảo nhau bằng tình thương và kỷ luật nhẹ nhàng.",
+    "congViec": "Cần sự tỉ mỉ và chỉn chu, sản phẩm làm ra sẽ rất chất lượng.",
+    "taiLoc": "Ổn định, có xu hướng bền vững hơn về sau.",
+    "sucKhoe": "Duy trì luyện tập đều đặn giúp cơ thể dẻo dai.",
+    "tinhDuyen": "Qua thời gian tìm hiểu kỹ, tình cảm càng thêm sâu sắc.",
+    "xuatHanh": "Bình an, chuẩn bị chu đáo mọi khâu là yên tâm."
+   },
+   "advice": "Đón nhận sự rèn luyện bằng lòng biết ơn, đó là cách ta trở nên hữu ích hơn."
+  },
+  {
+   "id": 80,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Nắng Vàng Trên Mái Ngói",
+   "poem": [
+    "Mái ngói rêu phong tắm nắng vàng,",
+    "Đàn chim sẻ nhỏ ríu rít sang.",
+    "An cư yên ổn lòng thư thái,",
+    "Phúc đến nhẹ nhàng chẳng vội vàng."
+   ],
+   "summary": "Mọi điều quanh mái ấm và công việc đều đang ấm áp, an lành. Sự bình yên vững chắc tạo đà cho tài lộc và sức khỏe cùng đi lên.",
+   "details": {
+    "giaDao": "Rất tốt, bình an, hòa thuận, thuận lợi việc nhà cửa đất đai.",
+    "congViec": "Ổn định và phát triển đều, ít áp lực bất ngờ.",
+    "taiLoc": "Có tích lũy tốt, tài sản gia đình ngày càng vững.",
+    "sucKhoe": "Khỏe mạnh, tinh thần an vui.",
+    "tinhDuyen": "Ấm áp, bình dị mà hạnh phúc lâu dài.",
+    "xuatHanh": "Thuận lợi, đi đâu cũng bình an trở về."
+   },
+   "advice": "Chăm chút cho sự bình yên dưới mái nhà mình là cội nguồn của mọi thành công."
+  },
+  {
+   "id": 81,
+   "rank": "tinh_tam",
+   "rankLabel": "Tĩnh Tâm · Cảnh Tỉnh",
+   "title": "Ngã Ba Sương Sớm Phủ",
+   "poem": [
+    "Đứng trước ngã ba lối rẽ đôi,",
+    "Biển kia chưa rõ hãy khoan rời.",
+    "Hỏi thăm người trước thêm suy xét,",
+    "Chọn đúng đường lành bước thảnh thơi."
+   ],
+   "summary": "Bạn đang hoặc sắp đứng trước một lựa chọn quan trọng. Đừng quyết định theo cảm tính hay áp lực thời gian; hãy thu thập thêm dữ kiện và hỏi ý kiến người đi trước.",
+   "details": {
+    "giaDao": "Bàn bạc thống nhất cùng gia đình trước khi quyết định việc chung.",
+    "congViec": "So sánh kỹ ưu nhược điểm các phương án, tránh chọn vội kẻo phải sửa lại.",
+    "taiLoc": "Không nên rót tiền vào lĩnh vực mình chưa thực sự am hiểu.",
+    "sucKhoe": "Nghe theo tư vấn chuyên môn uy tín thay vì tự đoán.",
+    "tinhDuyen": "Lắng nghe trái tim và lý trí song hành trước khi đưa ra quyết định lớn.",
+    "xuatHanh": "Xem kỹ bản đồ, tuyến đường trước khi đi để tránh lạc hoặc tắc đường."
+   },
+   "advice": "Chậm lại để chọn đúng đường quan trọng hơn chạy nhanh trên đường chưa rõ."
+  },
+  {
+   "id": 82,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Mưa Rào Tưới Vườn Cây",
+   "poem": [
+    "Cơn mưa rào mát đổ chiều nay,",
+    "Rửa bụi trên cành mát lá cây.",
+    "Nhẹ gánh ưu tư lòng phơi phới,",
+    "Sinh khí tràn về đẹp tháng ngày."
+   ],
+   "summary": "Một sự thay đổi tích cực mang lại luồng sinh khí mới mẻ. Những bế tắc nhỏ được cuốn trôi nhanh chóng.",
+   "details": {
+    "giaDao": "Không khí tươi mới, mọi người vui vẻ và cởi mở hơn.",
+    "congViec": "Có luồng ý tưởng mới hoặc sự điều chỉnh giúp công việc trôi nhanh hơn hẳn.",
+    "taiLoc": "Dòng tiền lưu thông tốt, có dấu hiệu khởi sắc.",
+    "sucKhoe": "Mát mẻ, dễ chịu, tinh thần sảng khoái.",
+    "tinhDuyen": "Làm mới cảm xúc, xua tan sự nhàm chán trước đó.",
+    "xuatHanh": "Thuận lợi, chỉ cần mang theo áo mưa hoặc ô phòng thời tiết thay đổi."
+   },
+   "advice": "Đón nhận sự đổi mới tích cực với tâm thế cởi mở và nhẹ nhàng."
+  },
+  {
+   "id": 83,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Hòn Non Bộ Trong Sân",
+   "poem": [
+    "Non bộ thu gọn giữa sân nhà,",
+    "Nước chảy róc rách đẹp như hoa.",
+    "Biết sắp xếp hay dù việc nhỏ,",
+    "Cũng nên khung cảnh thật hài hòa."
+   ],
+   "summary": "Sự ngăn nắp và khả năng tổ chức khéo léo sẽ giúp bạn làm chủ mọi tình huống. Việc lớn bắt đầu từ sự gọn gàng trong những việc nhỏ.",
+   "details": {
+    "giaDao": "Sắp xếp lại nhà cửa, sinh hoạt khoa học mang lại nhiều niềm vui.",
+    "congViec": "Lập danh sách đầu việc rõ ràng giúp bạn hoàn thành nhẹ tênh.",
+    "taiLoc": "Phân bổ ngân sách hợp lý giúp bạn luôn dư dả và chủ động.",
+    "sucKhoe": "Tốt, lối sống có trật tự giúp giảm căng thẳng rõ rệt.",
+    "tinhDuyen": "Cân bằng tốt giữa thời gian cho công việc và cho người thương.",
+    "xuatHanh": "Lên kế hoạch gọn gàng sẽ có chuyến đi rất trọn vẹn."
+   },
+   "advice": "Sắp xếp bên ngoài gọn gàng cũng là cách làm cho tâm trí bên trong ngăn nắp."
+  },
+  {
+   "id": 84,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Quả Ngọt Cuối Mùa Thu",
+   "poem": [
+    "Vườn cây cuối vụ chín thơm lừng,",
+    "Ngọt lịm đầu môi thỏa nỗi mừng.",
+    "Đợi đủ ngày xanh không hái sớm,",
+    "Hương vị trọn vẹn đẹp vô cùng."
+   ],
+   "summary": "Sự chờ đợi kiên nhẫn của bạn đã đến ngày hái quả ngọt. Những gì đạt được lúc này vừa chín muồi, vừa bền vững.",
+   "details": {
+    "giaDao": "Ấm no, hạnh phúc, cùng chia sẻ niềm vui thành quả.",
+    "congViec": "Hoàn tất dự án dài hơi với chất lượng vượt mong đợi.",
+    "taiLoc": "Thu hoạch tốt từ nỗ lực tích lũy bền bỉ lâu dài.",
+    "sucKhoe": "Ổn định, tinh thần hài lòng và thư thái.",
+    "tinhDuyen": "Mối quan hệ chín chắn, thấu hiểu và ngọt ngào.",
+    "xuatHanh": "Thuận lợi, mang lại kết quả thực tế tốt đẹp."
+   },
+   "advice": "Quả chỉ ngọt nhất khi đủ nắng gió — sự kiên nhẫn luôn xứng đáng."
+  },
+  {
+   "id": 85,
+   "rank": "thuong_thuong",
+   "rankLabel": "Thượng Thượng · Đại Cát",
+   "title": "Ánh Bình Minh Trên Biển",
+   "poem": [
+    "Chân trời rực đỏ ánh bình minh,",
+    "Biển rộng mênh mông sóng lặng tình.",
+    "Trang mới mở ra đầy hy vọng,",
+    "Đường đời thênh thang sáng lung linh."
+   ],
+   "summary": "Một chương mới đầy rực rỡ và rộng mở đang bắt đầu. Tầm nhìn sáng rõ, năng lượng dồi dào, mọi khởi đầu mới đều rất cát tường.",
+   "details": {
+    "giaDao": "Đón vận khí mới tươi vui, mọi thành viên đều khỏe mạnh an yên.",
+    "congViec": "Khởi đầu dự án mới, vai trò mới hoặc hướng đi mới vô cùng thuận lợi.",
+    "taiLoc": "Rộng mở, nhiều triển vọng phát triển mạnh mẽ và bền vững.",
+    "sucKhoe": "Tràn đầy sinh lực, tinh thần hứng khởi mỗi sáng thức dậy.",
+    "tinhDuyen": "Tươi mới, trong sáng, tràn đầy hy vọng tốt đẹp.",
+    "xuatHanh": "Đại cát, đi đâu cũng quang đãng, thuận lợi và bình an."
+   },
+   "advice": "Mở lòng đón ngày mới như đón ánh bình minh — trong trẻo và tràn đầy tin yêu."
+  },
+  {
+   "id": 86,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Con Đường Làng Rải Nắng",
+   "poem": [
+    "Đường quê trải nắng bước thong dong,",
+    "Hai bên lúa biếc gió mênh mông.",
+    "Không vội tranh đua ai đi trước,",
+    "Mình bước đều chân cũng tới cùng."
+   ],
+   "summary": "Cứ đi đúng nhịp độ của bản thân. Đừng bị cuốn vào sự vội vã của người khác, sự bền bỉ đều bước sẽ đưa bạn tới đích an toàn.",
+   "details": {
+    "giaDao": "Êm ấm, bình dị, không sóng gió.",
+    "congViec": "Tiến độ đều đặn, làm chắc từng phần là đạt yêu cầu.",
+    "taiLoc": "Ổn định, tích lũy đều tay.",
+    "sucKhoe": "Tốt, đi bộ nhẹ nhàng mỗi chiều giúp thư giãn rất hiệu quả.",
+    "tinhDuyen": "Bình yên, chân thật, đồng hành nhẹ nhàng qua ngày tháng.",
+    "xuatHanh": "An toàn, cứ thong thả đi đúng tốc độ."
+   },
+   "advice": "Đời không phải cuộc đua tốc độ, mà là hành trình tận hưởng sự bình an."
+  },
+  {
+   "id": 87,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Nén Hương Thơm Tỏa Khói",
+   "poem": [
+    "Nén hương thành kính tỏa mây lành,",
+    "Gửi trọn lòng tin giữa điện thanh.",
+    "Tâm hướng điều ngay trời đất chứng,",
+    "Gia trung êm ấm vạn sự thành."
+   ],
+   "summary": "Lòng thành kính, hiếu thảo và hướng thiện của bạn tạo nên trường năng lượng an lành mạnh mẽ. Mọi việc diễn ra nhẹ nhàng, thuận ý.",
+   "details": {
+    "giaDao": "Rất an lành, kính trọng tổ tiên, trong nhà hòa thuận ấm êm.",
+    "congViec": "Làm việc có tâm và đúng chuẩn mực nên luôn được tin tưởng.",
+    "taiLoc": "Đủ đầy, ổn định, có duyên lành hỗ trợ khi cần.",
+    "sucKhoe": "Tâm an thân khỏe, ít ốm vặt.",
+    "tinhDuyen": "Gắn kết bền chặt nhờ sự tôn trọng và chân thành.",
+    "xuatHanh": "Bình an, đi lễ chùa hoặc thăm hỏi người thân rất tốt."
+   },
+   "advice": "Giữ lòng thành kính với cội nguồn và sự tử tế với mọi người quanh ta."
+  },
+  {
+   "id": 88,
+   "rank": "tinh_tam",
+   "rankLabel": "Tĩnh Tâm · Cảnh Tỉnh",
+   "title": "Bóng Mây Che Nắng Chốc",
+   "poem": [
+    "Đám mây bay ngang khuất ánh trời,",
+    "Chỉ là thoáng chốc sẽ tan thôi.",
+    "Chớ vì một chút lo âu nhỏ,",
+    "Mà để lòng mình hóa rối bời."
+   ],
+   "summary": "Có một chút trở ngại nhỏ hoặc tâm trạng chùng xuống thoáng qua, nhưng sẽ tan đi rất nhanh. Đừng phóng đại vấn đề hay suy diễn quá mức.",
+   "details": {
+    "giaDao": "Tránh để tâm trạng cá nhân làm ảnh hưởng không khí chung của gia đình.",
+    "congViec": "Một trục trặc nhỏ sẽ sớm qua nếu bạn giữ bình tĩnh xử lý từng bước.",
+    "taiLoc": "Có thể chậm trễ đôi chút nhưng không đáng lo, hãy giữ kế hoạch cũ.",
+    "sucKhoe": "Nghỉ ngơi ngắn, uống cốc nước ấm và hít thở sâu để cân bằng lại.",
+    "tinhDuyen": "Đừng suy nghĩ quá nhiều về một câu nói vô tình, cứ hỏi nhẹ là rõ.",
+    "xuatHanh": "Chờ qua cơn mưa nhỏ hoặc giờ cao điểm rồi hãy khởi hành."
+   },
+   "advice": "Mây có thể che mặt trời một lát, nhưng bầu trời xanh vẫn luôn ở đó."
+  },
+  {
+   "id": 89,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Chiếc Cầu Tre Vững Nhịp",
+   "poem": [
+    "Cầu tre lắc lẻo nhịp quen chân,",
+    "Bước vững không run hết ngại ngần.",
+    "Quen tay quen việc lòng thêm chắc,",
+    "Qua bờ bên ấy nắng trong ngần."
+   ],
+   "summary": "Sự tự tin và kinh nghiệm thực tế giúp bạn đi qua những việc đòi hỏi sự khéo léo. Tập trung giữ thăng bằng là sẽ tới bờ an toàn.",
+   "details": {
+    "giaDao": "Bình ổn, mọi người biết tự cân bằng công việc và gia đình.",
+    "congViec": "Giữ thăng bằng giữa tốc độ và chất lượng sẽ hoàn thành rất ổn.",
+    "taiLoc": "Quản lý dòng tiền cân đối, không nghiêng lệch quá mức.",
+    "sucKhoe": "Chú ý giữ cân bằng giữa làm việc và nghỉ ngơi.",
+    "tinhDuyen": "Cả hai cùng cố gắng dung hòa sẽ giữ nhịp điệu rất tốt.",
+    "xuatHanh": "Đi chậm chắc bước sẽ đến nơi an toàn."
+   },
+   "advice": "Giữ thăng bằng trong tâm là kỹ năng giúp ta đi qua mọi nhịp cầu đời."
+  },
+  {
+   "id": 90,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Hoa Lan Nở Trong Khe",
+   "poem": [
+    "Giữa rừng vắng lặng đóa lan thơm,",
+    "Chẳng đợi ai khen vẫn ngát hương.",
+    "Giá trị thật tâm không giấu nổi,",
+    "Người tinh tế gặp ắt yêu thương."
+   ],
+   "summary": "Tài năng và sự tận tụy âm thầm của bạn đang được những người tinh tường nhận ra và trân trọng. Không cần ồn ào vẫn tỏa sáng.",
+   "details": {
+    "giaDao": "Thanh nhã, yêu thương nhau sâu sắc.",
+    "congViec": "Chuyên môn sâu được ghi nhận, dễ nhận cơ hội tốt từ người hiểu giá trị của bạn.",
+    "taiLoc": "Khá tốt, thu nhập tương xứng với chất lượng công việc.",
+    "sucKhoe": "Tốt, tâm hồn thanh thản, ít bị chi phối bởi ồn ào bên ngoài.",
+    "tinhDuyen": "Gặp người thực sự hiểu và trân trọng con người thật của bạn.",
+    "xuatHanh": "Thuận lợi, dễ gặp người tri âm, đồng điệu."
+   },
+   "advice": "Cứ trau dồi hương thơm của chính mình, hữu xạ tự nhiên hương."
+  },
+  {
+   "id": 91,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Nồi Chè Đậu Ấm Lòng",
+   "poem": [
+    "Nồi chè nóng hổi ngọt hương quê,",
+    "Cả nhà quây quần buổi tối về.",
+    "Hạnh phúc đôi khi đơn giản thế,",
+    "Ấm lòng quên hết nỗi nhiêu khê."
+   ],
+   "summary": "Niềm vui lớn nhất thời gian này đến từ sự gắn kết gia đình, tình bạn ấm áp và sự sẻ chia chân thành.",
+   "details": {
+    "giaDao": "Rất ấm cúng, ngập tràn tình thân và sự chăm sóc.",
+    "congViec": "Môi trường thân thiện, đồng nghiệp quan tâm hỗ trợ nhau như người nhà.",
+    "taiLoc": "Đủ đầy, chi tiêu cho người thân mang lại cảm giác hạnh phúc.",
+    "sucKhoe": "Ăn ngon ngủ kỹ, tinh thần an vui.",
+    "tinhDuyen": "Ngọt ngào, gần gũi, đời thường mà sâu sắc.",
+    "xuatHanh": "Thuận lợi cho các chuyến về thăm gia đình hoặc tụ họp bạn cũ."
+   },
+   "advice": "Dành trọn một bữa cơm ấm áp không điện thoại bên người thân yêu."
+  },
+  {
+   "id": 92,
+   "rank": "thuong_thuong",
+   "rankLabel": "Thượng Thượng · Đại Cát",
+   "title": "Đàn Cò Trắng Bay Cao",
+   "poem": [
+    "Cò trắng từng đàn sải cánh bay,",
+    "Bầu trời xanh thẳm gió hây hây.",
+    "Thanh cao tự tại đường thênh thang,",
+    "Đón trọn an lành đẹp tháng ngày."
+   ],
+   "summary": "Tâm thế tự do, thanh cao và vận khí cực kỳ sáng sủa. Mọi ràng buộc cũ được tháo gỡ, mở ra giai đoạn thênh thang và nhiều niềm vui.",
+   "details": {
+    "giaDao": "An khang, hòa thuận, mọi người đều vui khỏe bình an.",
+    "congViec": "Hanh thông vượt bậc, làm việc hiệu quả mà vẫn giữ được sự nhẹ nhõm.",
+    "taiLoc": "Vượng phát, thuận lợi, dòng tiền dồi dào và sạch sẽ.",
+    "sucKhoe": "Rất khỏe mạnh, tinh thần phơi phới tự do.",
+    "tinhDuyen": "Thanh khiết, bền chặt, tràn đầy niềm vui và sự tôn trọng.",
+    "xuatHanh": "Đại cát, hành trình rộng mở, thượng lộ bình an."
+   },
+   "advice": "Giữ tâm thanh thản và rộng mở để đón nhận mọi điều tốt đẹp của cuộc sống."
+  },
+  {
+   "id": 93,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Con Kiến Tha Mồi Về",
+   "poem": [
+    "Kiến nhỏ chăm chỉ bước nối hàng,",
+    "Tích góp từng hạt lúc nắng vàng.",
+    "Có công chuẩn bị phòng khi cần,",
+    "Chẳng ngại đổi thay vẫn vững vàng."
+   ],
+   "summary": "Sự chuẩn bị chu đáo và thói quen tích lũy từng chút một sẽ giúp bạn luôn ở thế chủ động trong mọi hoàn cảnh.",
+   "details": {
+    "giaDao": "Quản lý đời sống gia đình khoa học, vững tâm về lâu dài.",
+    "congViec": "Cần mẫn giải quyết từng đầu việc nhỏ, cuối tuần nhìn lại sẽ thấy thành quả lớn.",
+    "taiLoc": "Rất tốt cho việc tiết kiệm và tích sản định kỳ.",
+    "sucKhoe": "Duy trì những thói quen nhỏ tốt cho sức khỏe mỗi ngày.",
+    "tinhDuyen": "Tích góp từng hành động quan tâm nhỏ làm nên tình yêu lớn.",
+    "xuatHanh": "Chuẩn bị đầy đủ vật dụng cần thiết sẽ rất an tâm."
+   },
+   "advice": "Tích tiểu thành đại — đừng bỏ qua sức mạnh của những việc tốt nhỏ bé."
+  },
+  {
+   "id": 94,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Chùa Cổ Giữa Rừng Thông",
+   "poem": [
+    "Ngôi chùa yên tĩnh giữa đồi thông,",
+    "Chuông sớm mõ chiều lắng cõi lòng.",
+    "Gửi hết âu lo vào gió núi,",
+    "Trở về thanh thản thỏa ước mong."
+   ],
+   "summary": "Sự tĩnh tâm và cân bằng tinh thần đang mang lại nguồn trí tuệ rất tốt cho bạn. Khi lòng yên, mọi việc bên ngoài tự khắc đi vào quỹ đạo thuận lợi.",
+   "details": {
+    "giaDao": "Yên ổn, chan hòa, tinh thần các thành viên đều an vui.",
+    "congViec": "Xử lý việc khó bằng cái đầu lạnh và trái tim ấm nên đạt kết quả rất cao.",
+    "taiLoc": "Ổn định và bền vững, không phải lo toan nhiều.",
+    "sucKhoe": "Tâm lý thư thái giúp cơ thể phục hồi rất tốt.",
+    "tinhDuyen": "Bình an, sâu lắng, hiểu nhau không cần nhiều lời.",
+    "xuatHanh": "Rất tốt cho những chuyến đi tìm sự bình yên, gần gũi thiên nhiên."
+   },
+   "advice": "Dành vài phút tĩnh lặng mỗi ngày để lắng nghe hơi thở và nuôi dưỡng sự bình an."
+  },
+  {
+   "id": 95,
+   "rank": "tinh_tam",
+   "rankLabel": "Tĩnh Tâm · Cảnh Tỉnh",
+   "title": "Đèn Pha Sương Lối Nhỏ",
+   "poem": [
+    "Đường sương mờ ảo sáng đèn soi,",
+    "Đi chậm giữ đều chớ vội thôi.",
+    "Quá nhanh dễ lỡ bao điều quý,",
+    "Thận trọng an toàn đẹp lẽ đời."
+   ],
+   "summary": "Lời nhắc nhở nhẹ nhàng về tốc độ và sự tỉnh táo. Dù công việc gấp gáp đến đâu, sự chính xác và an toàn luôn phải đặt lên hàng đầu.",
+   "details": {
+    "giaDao": "Chú ý giữ gìn sức khỏe và sự an toàn đi lại cho cả nhà.",
+    "congViec": "Rà soát kỹ quy trình an toàn, chất lượng trước khi bàn giao; đừng chạy theo tiến độ mà bỏ sót bước.",
+    "taiLoc": "Cẩn trọng trong các giao dịch lớn, kiểm tra kỹ thông tin hai lần.",
+    "sucKhoe": "Tránh làm việc quá khuya hoặc lái xe khi đang buồn ngủ.",
+    "tinhDuyen": "Chậm lại để lắng nghe cảm xúc thật của đối phương.",
+    "xuatHanh": "Đặt an toàn lên số một, tuân thủ lộ trình và không chạy vội."
+   },
+   "advice": "Chậm mà chắc, an toàn về đích mới là chiến thắng trọn vẹn nhất."
+  },
+  {
+   "id": 96,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Cánh Đồng Hoa Hướng Dương",
+   "poem": [
+    "Hướng dương rực rỡ đón vầng dương,",
+    "Vươn thẳng theo về ánh sáng thương.",
+    "Tâm hướng điều lành không lệch lạc,",
+    "Tự nhiên gặp phúc khắp muôn phương."
+   ],
+   "summary": "Năng lượng tích cực, lạc quan và hướng thiện của bạn đang dẫn đường rất đúng. Bạn truyền cảm hứng tốt cho cả những người xung quanh.",
+   "details": {
+    "giaDao": "Tươi vui, tràn đầy sức sống và sự động viên lẫn nhau.",
+    "congViec": "Tích cực, chủ động, được lãnh đạo và đồng nghiệp đánh giá rất cao.",
+    "taiLoc": "Khởi sắc, cơ hội tốt đến từ những dự án mang giá trị tích cực.",
+    "sucKhoe": "Tràn đầy sinh lực, tinh thần lạc quan yêu đời.",
+    "tinhDuyen": "Ấm áp, chân thành, rạng rỡ niềm vui.",
+    "xuatHanh": "Thuận lợi, gặp nhiều niềm vui và ánh nắng đẹp."
+   },
+   "advice": "Luôn hướng suy nghĩ về phía ánh sáng, bóng tối sẽ tự lùi lại sau lưng."
+  },
+  {
+   "id": 97,
+   "rank": "trung_binh",
+   "rankLabel": "Trung Bình · An Hòa",
+   "title": "Sông Êm Soi Bóng Núi",
+   "poem": [
+    "Mặt sông phẳng lặng in hình non,",
+    "Gió nhẹ mây bay cảnh vẹn tròn.",
+    "Giữ tâm cân bằng không chao đảo,",
+    "Chuyện đời êm ả, sáng lòng son."
+   ],
+   "summary": "Một trạng thái cân bằng tuyệt đẹp. Không có biến cố, không phải lo âu; mọi thứ đang vận hành êm ái đúng như mong muốn.",
+   "details": {
+    "giaDao": "Bình yên, hòa thuận, không có chuyện phải bận lòng.",
+    "congViec": "Trôi chảy đều đặn, hoàn thành gọn gàng theo kế hoạch.",
+    "taiLoc": "Cân bằng thu chi, an tâm ổn định.",
+    "sucKhoe": "Tốt, trạng thái thể chất và tinh thần đều điều hòa.",
+    "tinhDuyen": "Dịu dàng, bình ổn, cảm giác rất an toàn.",
+    "xuatHanh": "Bình an, thuận lợi."
+   },
+   "advice": "Giữ mặt hồ tâm phẳng lặng để phản chiếu trọn vẹn vẻ đẹp của cuộc đời."
+  },
+  {
+   "id": 98,
+   "rank": "thuong_cat",
+   "rankLabel": "Thượng Cát · Cát Tường",
+   "title": "Bức Thư Tay Đầy Nghĩa",
+   "poem": [
+    "Mực thơm nét chữ gửi lời lành,",
+    "Tình nghĩa bao năm vẫn vẹn xanh.",
+    "Nhớ ơn người cũ thêm bạn mới,",
+    "Phúc duyên nối tiếp đẹp an lành."
+   ],
+   "summary": "Các mối quan hệ chân tình cũ mang lại niềm vui hoặc cơ hội tốt bất ngờ. Sự trân trọng ân nghĩa giúp đường đời bạn luôn có người quý mến.",
+   "details": {
+    "giaDao": "Gắn kết họ hàng, nhận được tin vui hoặc lời hỏi thăm ấm áp.",
+    "congViec": "Nhận được sự giới thiệu, hỗ trợ quý báu từ người quen cũ hoặc đối tác tin cậy.",
+    "taiLoc": "Có lộc từ uy tín lâu năm và các mối quan hệ bền chặt.",
+    "sucKhoe": "Tinh thần ấm áp, vui vẻ.",
+    "tinhDuyen": "Dễ nối lại kỷ niệm đẹp hoặc thêm sâu sắc nhờ sự chân thành.",
+    "xuatHanh": "Thuận lợi cho các chuyến thăm hỏi, hội ngộ."
+   },
+   "advice": "Nhắn một lời hỏi thăm chân thành tới người đã từng giúp đỡ mình."
+  },
+  {
+   "id": 99,
+   "rank": "tinh_tam",
+   "rankLabel": "Tĩnh Tâm · Cảnh Tỉnh",
+   "title": "Tĩnh Tâm Trước Giờ Lớn",
+   "poem": [
+    "Chín mươi chín bước đã đi qua,",
+    "Chỉ một bước sau chạm đích nhà.",
+    "Đừng vội buông lơi giây phút cuối,",
+    "Trọn vẹn chu toàn mới nở hoa."
+   ],
+   "summary": "Bạn đã đi gần trọn chặng đường, nhưng chính bước cuối cùng lại cần sự tỉnh táo và chỉn chu nhất. Đừng chủ quan trước vạch đích; hoàn thiện nốt khâu cuối thật kỹ lưỡng.",
+   "details": {
+    "giaDao": "Chú ý giữ lời ăn tiếng nói nhẹ nhàng trong những dịp bận rộn chuẩn bị việc chung.",
+    "congViec": "Kiểm tra lại toàn bộ sản phẩm, hồ sơ lần cuối trước khi nộp hoặc công bố.",
+    "taiLoc": "Rà soát kỹ con số và điều khoản khi chốt giao dịch cuối.",
+    "sucKhoe": "Giữ sức bền cho chặng nước rút, không để kiệt sức ngay trước khi xong việc.",
+    "tinhDuyen": "Kiên nhẫn thêm một chút nữa sẽ thấy sự thấu hiểu trọn vẹn.",
+    "xuatHanh": "Chú ý giữ sự tập trung cao nhất ở đoạn đường gần về tới đích."
+   },
+   "advice": "Trăm bước đi phải đều cẩn trọng cả trăm — làm trọn vẹn đến phút cuối mới thật là bản lĩnh."
+  },
+  {
+   "id": 100,
+   "rank": "thuong_thuong",
+   "rankLabel": "Thượng Thượng · Đại Cát",
+   "title": "Vạn Dặm Bình An Viên Mãn",
+   "poem": [
+    "Trăm quẻ xoay vần tụ phúc lành,",
+    "Gió hòa nắng ấm bầu trời xanh.",
+    "Tâm an trí sáng thân khang kiện,",
+    "Vạn dặm bình an sự sự thành."
+   ],
+   "summary": "Quẻ số 100 — biểu trưng của sự viên mãn, trọn vẹn và đại bình an. Mọi nỗ lực, thiện tâm và sự bền bỉ của bạn kết thành phúc khí tròn đầy cho cả hiện tại lẫn chặng đường phía trước.",
+   "details": {
+    "giaDao": "Đại cát — trong ấm ngoài êm, cha mẹ an khang, vợ chồng hòa thuận, con cái ngoan hiền khỏe mạnh.",
+    "congViec": "Mọi dự án, kế hoạch đều đi tới thành công mỹ mãn, đồng đội đồng lòng, uy tín vững vàng.",
+    "taiLoc": "Sung túc, vững bền, đủ đầy cho gia đình và rộng lòng sẻ chia điều tốt đẹp.",
+    "sucKhoe": "Thân tâm an lạc, tinh thần sáng suốt, thể lực dẻo dai bền bỉ.",
+    "tinhDuyen": "Tròn đầy, sâu nặng, gắn bó thủy chung qua mọi mùa nắng gió.",
+    "xuatHanh": "Thượng lộ đại bình an — cầu chúc mọi hành trình, mọi chuyến bay thuận gió, an lành và tràn ngập niềm vui."
+   },
+   "advice": "Gìn giữ tâm bình an và lòng biết ơn mỗi ngày, bởi bình an chính là tài sản lớn nhất của đời người."
+  }
+ ]
+}

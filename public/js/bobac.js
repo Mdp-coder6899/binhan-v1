@@ -1,3 +1,4 @@
+import { makePet3D, animatePet, detailPet } from './thu3d.js';
 // =====================================================================
 // BỜ BẮC BÌNH AN TỰ (12/11/2026) — qua cầu vòm phía sau Chính điện:
 //  · Vườn hoa An Lạc (phía tây đầu cầu): thảm hoa ven sông (nhìn rõ từ thuyền), 3 luống hoa, giàn hoa giấy,
@@ -366,61 +367,6 @@ const SPEED = { dog: 1.15, cat: .7, dove: .45, turtle: .13 };
 export function createPets(ctx) {
   const { THREE, scene, mat, NB, world, getLamp, getCamera, getPlayer, toast, showModal, closeModal, esc, inNB, NB_PETS } = ctx;
   const W = world, rnd = (a, b) => a + Math.random() * (b - a);
-  const m = (c, r = .85) => mat(c, r);
-  function S(g, rx, ry, rz, mt, x, y, z, det = 1) { const o = new THREE.Mesh(new THREE.IcosahedronGeometry(1, det), mt); o.scale.set(rx, ry, rz); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; }
-  function C(g, rt, rb, h, mt, x, y, z, seg = 7) { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mt); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; }
-  function leg(g, x, y, z, len, r, mt) { const p = new THREE.Group(); p.position.set(x, y, z); g.add(p); const c = C(p, r, r * .85, len, mt, 0, -len / 2, 0, 6); c.castShadow = false; return p; }
-  const eye = (g, x, y, z, s = .022, col = '#1a1410') => { const e = S(g, s, s, s, m(col, .3), x, y, z, 1); e.castShadow = false; return e; };
-  const PINK = m('#e8828f', .6);
-  // Lưỡi (chó: liếm mũi; mèo: liếm chân) — ẩn, chỉ hiện trong hoạt ảnh phản ứng.
-  const tongue = (head, x, y, z, s) => { const t = S(head, s, s * .35, s * 1.3, PINK, x, y, z, 1); t.castShadow = false; t.visible = false; return t; };
-
-  function makeDog(p) {
-    const g = new THREE.Group(), A = m(p.c.a), B = m(p.c.b), Cc = m(p.c.c), body = new THREE.Group(); g.add(body);
-    S(body, .16, .15, .27, A, 0, .32, 0); S(body, .11, .1, .14, B, .07, .38, -.06); S(body, .11, .09, .18, Cc, 0, .26, .02);
-    const head = new THREE.Group(); head.position.set(0, .48, .24); body.add(head);
-    S(head, .14, .13, .13, A, 0, 0, 0); S(head, .07, .06, .08, Cc, 0, -.04, .11); S(head, .028, .022, .02, m('#1a1410', .3), 0, -.02, .19);
-    const eyes = [eye(head, -.055, .03, .11), eye(head, .055, .03, .11)];
-    for (const s of [-1, 1]) { const e = S(head, .045, .09, .025, B, s * .12, -.01, -.01); e.rotation.z = s * .35; }
-    const sc = new THREE.Mesh(new THREE.ConeGeometry(.1, .14, 3), m(p.scarf, .8)); sc.position.set(0, .38, .2); sc.rotation.x = Math.PI; sc.scale.set(1.2, 1, .45); body.add(sc);
-    const legs = [[-.08, .2], [.08, .2], [-.08, -.17], [.08, -.17]].map(([x, z]) => leg(body, x, .26, z, .26, .035, A));
-    const tail = new THREE.Group(); tail.position.set(0, .4, -.25); body.add(tail); const t = new THREE.Mesh(new THREE.ConeGeometry(.04, .2, 6), A); t.position.y = .09; t.rotation.x = -.5; tail.add(t);
-    return { g, body, head, legs, tail, eyes, tongue: tongue(head, 0, -.075, .15, .03), h: .5 };
-  }
-  function makeCat(p) {
-    const g = new THREE.Group(), A = m(p.c.a), B = m(p.c.b), Cc = m(p.c.c), body = new THREE.Group(); g.add(body);
-    S(body, .11, .1, .2, A, 0, .22, 0); if (p.c.b !== p.c.a) { S(body, .07, .06, .08, B, .05, .28, -.06); S(body, .05, .05, .06, Cc, -.05, .27, .06); }
-    if (p.chest) { S(body, .07, .075, .06, m(p.chest), 0, .25, .15); for (const x of [-.055, .055]) S(body, .03, .02, .035, m(p.chest), x, .012, .13, 0); } // ngực + đầu chân trắng (Mun)
-    const head = new THREE.Group(); head.position.set(0, .34, .17); body.add(head);
-    S(head, .1, .09, .09, A, 0, 0, 0); S(head, .045, .035, .03, m(p.c.a === '#24211f' ? '#2f2b28' : '#fbf6ee'), 0, -.03, .075);
-    const eyes = [eye(head, -.04, .015, .075, .018, p.eye || '#3f5a2a'), eye(head, .04, .015, .075, .018, p.eye || '#3f5a2a')];
-    for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.ConeGeometry(.04, .08, 4), s < 0 && p.c.b !== p.c.a ? B : A); e.position.set(s * .055, .085, -.01); e.rotation.z = -s * .25; head.add(e); }
-    const col = C(body, .07, .075, .025, m(p.collar, .6), 0, .3, .13, 10); col.rotation.x = .5; col.castShadow = false;
-    const legs = [[-.055, .13], [.055, .13], [-.055, -.12], [.055, -.12]].map(([x, z]) => leg(body, x, .17, z, .17, .025, A));
-    const tail = new THREE.Group(); tail.position.set(0, .26, -.19); body.add(tail); const t = C(tail, .022, .028, .26, p.c.b !== p.c.a ? B : A, 0, .12, -.03, 6); t.rotation.x = -.35;
-    return { g, body, head, legs, tail, eyes, tongue: tongue(head, 0, -.05, .085, .018), h: .36 };
-  }
-  function makeDove(p) {
-    const g = new THREE.Group(), A = m(p.c.a, .7), B = m(p.c.b, .7), body = new THREE.Group(); g.add(body);
-    S(body, .07, .07, .1, A, 0, .12, 0);
-    const head = new THREE.Group(); head.position.set(0, .19, .07); body.add(head); S(head, .045, .045, .045, A, 0, 0, 0);
-    const bk = new THREE.Mesh(new THREE.ConeGeometry(.012, .035, 5), m('#e3b3a8', .5)); bk.position.set(0, -.005, .05); bk.rotation.x = Math.PI / 2; head.add(bk);
-    const eyes = [eye(head, -.025, .01, .03, .009), eye(head, .025, .01, .03, .009)];
-    const wings = [-1, 1].map(s => { const w = new THREE.Group(); w.position.set(s * .05, .15, 0); body.add(w); S(w, .055, .016, .085, B, s * .045, 0, -.02); return w; });
-    const tl = new THREE.Mesh(new THREE.BoxGeometry(.07, .012, .07), B); tl.position.set(0, .12, -.12); body.add(tl);
-    const legs = [-.02, .02].map(x => leg(body, x, .06, 0, .06, .008, m(p.c.c, .6)));
-    if (p.ring) { const r = new THREE.Mesh(new THREE.TorusGeometry(.011, .004, 5, 10), m(p.ring, .5)); r.rotation.x = Math.PI / 2; r.position.y = -.035; legs[0].add(r); } // vòng chân theo ảnh
-    return { g, body, head, legs, wings, eyes, tail: null, h: .24 };
-  }
-  function makeTurtle(p) {
-    const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-    const sh = S(body, .19, .1, .23, m(p.c.a, .7), 0, .1, 0, 1); S(body, .17, .03, .2, m(p.c.c, .8), 0, .05, 0);
-    for (const [x, z] of [[0, 0], [.07, .07], [-.07, .07], [.07, -.08], [-.07, -.08]]) S(body, .045, .02, .045, m('#5a4a2a', .8), x, .19, z, 0);
-    const head = new THREE.Group(); head.position.set(0, .1, .24); body.add(head); S(head, .055, .05, .07, m(p.c.b, .8), 0, 0, .02); const eyes = [eye(head, -.03, .015, .06, .01), eye(head, .03, .015, .06, .01)];
-    const legs = [[-.14, .13], [.14, .13], [-.14, -.12], [.14, -.12]].map(([x, z]) => { const l = new THREE.Group(); l.position.set(x, .05, z); body.add(l); S(l, .05, .03, .06, m(p.c.b, .8), 0, 0, 0); return l; });
-    return { g, body, head, legs, eyes, tail: null, h: .22, shell: sh };
-  }
-  const MAKE = { dog: makeDog, cat: makeCat, dove: makeDove, turtle: makeTurtle };
   const root = new THREE.Group(); scene.add(root);
 
   // Điểm trong sân: chọn ngẫu nhiên theo loài (chó nửa đông, mèo nửa tây, chim quanh chuồng, rùa trong hồ).
@@ -437,7 +383,7 @@ export function createPets(ctx) {
     return [pet.x, pet.z];
   }
   const pets = PET_LIST.map((p, i) => {
-    const mdl = MAKE[p.sp](p); root.add(mdl.g);
+    const mdl = makePet3D(p.id); root.add(mdl.g);
     const pet = { ...p, ...mdl, x: 0, z: 0, y: 0, yaw: rnd(0, 6.28), st: 'idle', t: rnd(.5, 3), tx: 0, tz: 0, ph: rnd(0, 6), wag: 0, sleepSpot: null, act: null, cool: 0, flyT: 0, from: null, to: null };
     [pet.x, pet.z] = pickTarget(pet); pet.tx = pet.x; pet.tz = pet.z;
     return pet;
@@ -468,8 +414,6 @@ export function createPets(ctx) {
   function setState(p, st, t) { p.st = st; p.t = t; p.age = 0; }
   // prefers-reduced-motion: biên độ nhỏ hơn, bỏ thở / bẹo má (co giãn).
   const RM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const ease = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
-  const pulse = (a, b, x) => Math.sin(Math.PI * ease(a, b, x)); // 0 → 1 → 0 trong khoảng [a, b]
   function goTo(p, x, z, st = 'walk') { p.tx = x; p.tz = z; setState(p, st, 30); }
   function update(dt, now) {
     const cam = getCamera(); if (!cam) return;
@@ -512,47 +456,15 @@ export function createPets(ctx) {
   function startFly(p, x, z, y, after) { p.from = [p.x, p.z, p.y]; p.to = [x, z, y]; p.flyT = 0; p.after = after; p.st = 'fly'; }
   function happy(p) { const pl = getPlayer(); if (pl) p.yaw = Math.atan2(pl.position.x - p.x, pl.position.z - p.z); for (let i = 0; i < 3; i++) setTimeout(() => heart(p.x, (p.y || 0) + p.h + .15, p.z), i * 350); }
   function animate(p, t, dt, moving) {
-    const g = p.g; g.position.set(p.x, p.y || 0, p.z); g.rotation.y = p.yaw;
-    const ph = p.ph + t * (p.sp === 'dog' ? 11 : p.sp === 'cat' ? 8 : p.sp === 'dove' ? 12 : 3);
-    p.legs.forEach((l, i) => { l.rotation.x = moving ? Math.sin(ph + (i % 2 ? Math.PI : 0) + (i > 1 ? Math.PI / 2 : 0)) * (p.sp === 'turtle' ? .5 : .55) : 0; });
-    const b = p.body; b.position.y = 0; b.rotation.set(0, 0, 0); b.scale.set(1, 1, 1); p.head.rotation.set(0, 0, 0);
-    if (moving && p.sp !== 'turtle') b.position.y = Math.abs(Math.sin(ph)) * (p.sp === 'dog' ? .025 : .015);
-    if (p.st === 'happy') { b.position.y = Math.abs(Math.sin(t * 9)) * (p.sp === 'turtle' ? .02 : .12); if (p.sp === 'cat') p.head.rotation.z = Math.sin(t * 6) * .25; }
-    if (p.st === 'eat' || p.st === 'peck') p.head.rotation.x = .55 + Math.sin(t * (p.st === 'peck' ? 9 : 5)) * .2;
-    if (p.st === 'sit' && p.sp === 'cat') { b.rotation.x = -.35; b.position.y = -.03; }
-    if (p.st === 'sleep') { if (p.sp === 'dove') { /* đậu yên */ } else { b.scale.set(1.05, .72, 1); b.position.y = -.05; p.head.rotation.x = .35; } }
-    if (p.st === 'idle' && p.sp === 'dog') p.head.rotation.y = Math.sin(t * .8 + p.ph) * .4;
-    if (p.tail) { const wag = p.st === 'happy' || p.st === 'come' ? 18 : p.st === 'sleep' ? 0 : 4; p.tail.rotation.y = Math.sin(t * wag + p.ph) * (p.sp === 'dog' ? .55 : .25); p.tail.rotation.x = p.sp === 'cat' ? -.3 + Math.sin(t * 1.5 + p.ph) * .15 : 0; }
-    if (p.wings) { const fl = p.st === 'fly' ? Math.sin(t * 28) * .9 : 0; p.wings[0].rotation.z = fl; p.wings[1].rotation.z = -fl; }
-    react(p, t);
-  }
-  // Phản ứng theo loài khi được vuốt ve ('happy', ~2.2 s) / cho ăn ('eat' 4.5 s, 'peck'), cộng thêm nhịp thở + chớp mắt khi nghỉ.
-  // Mỗi động tác 0,5–1,5 s rồi về nghỉ; nhẹ nhàng, không rung mạnh, không biến dạng mặt (bẹo má = co giãn đầu ≤ 6 %).
-  function react(p, t) {
-    const b = p.body, h = p.head, a = p.age || 0, k = RM ? .5 : 1, sp = p.sp;
-    if (p.eyes) { const blink = p.st === 'sleep' || ((t + p.ph * 3) % 4.6) < .11 || (sp === 'cat' && p.st === 'happy' && a > 1.0 && a < 1.45);
-      for (const e of p.eyes) { e.userData.sy ??= e.scale.y; e.scale.y = e.userData.sy * (blink ? .15 : 1); } }
-    if (!RM && p.st !== 'sleep') b.scale.y *= 1 + Math.sin(t * 2.2 + p.ph) * .012; // thở rất nhẹ
-    if (p.tongue) p.tongue.visible = false;
-    if (sp === 'turtle' && h.userData.z0 === undefined) h.userData.z0 = h.position.z;
-    if (sp === 'dove' && h.userData.z0 === undefined) h.userData.z0 = h.position.z;
-    if (p.st === 'happy') {
-      b.position.y = pulse(0, .6, a) * (sp === 'turtle' ? .01 : .04) * k; // nhún một nhịp nhỏ khi tới cạnh khách
-      if (sp === 'dog') { h.rotation.z = pulse(0, .9, a) * .3 * k; // nghiêng đầu
-        if (a > .9 && a < 1.35) { p.tongue.visible = true; p.tongue.position.y = -.075 + pulse(.9, 1.35, a) * .05; } // liếm mũi một lần
-        if (!RM) { const s = pulse(1.4, 1.85, a) * .06; h.scale.set(1 + s, 1 - s, 1); } }
-      else if (sp === 'cat') { h.rotation.z = Math.sin(a * 5) * .25 * (1 - ease(.7, 1, a)) * k; b.rotation.z = Math.sin(a * 5) * .07 * (1 - ease(.7, 1, a)) * k; // dụi má
-        const g = pulse(1.45, 2.2, a); if (g > 0) { p.legs[0].rotation.x = -1.1 * g; h.rotation.x = .4 * g; h.rotation.z = -.25 * g; p.tongue.visible = g > .4; } // liếm chân trước
-        if (!RM) { const s = pulse(.8, 1.0, a) * .05; h.scale.set(1 + s, 1 - s, 1); } }
-      else if (sp === 'dove') { h.position.z = h.userData.z0 + Math.sin(a * 12) * .012 * (1 - ease(.8, .9, a)) * k; // gật đầu
-        const r = pulse(.9, 1.5, a); if (r > 0) { h.rotation.z = -.5 * r; p.wings[0].rotation.z = Math.sin(a * 22) * .25 * r * k; p.wings[1].rotation.z = -p.wings[0].rotation.z; if (!RM) b.scale.set(1 + .04 * r, b.scale.y, 1 + .04 * r); } } // rỉa cánh, xù nhẹ
-      else if (sp === 'turtle') { h.position.z = h.userData.z0 - .07 * pulse(0, .7, a) + .06 * ease(.7, 1.3, a) * (1 - ease(1.8, 2.2, a)); // rụt rồi vươn
-        if (!RM && p.shell) { const s = pulse(.25, .55, a) * .04; p.shell.scale.y = .1 * (1 - s); } }
-    } else if (p.shell) p.shell.scale.y = .1;
-    if (sp === 'turtle' && p.st === 'eat') { h.position.z = h.userData.z0 + .06 * ease(0, .6, a); h.rotation.x = .25 + Math.sin(a * 7) * .12 * k; } // vươn cổ nhấm rau
-    else if (sp === 'turtle' && p.st !== 'happy') h.position.z = h.userData.z0;
-    if (sp === 'dove' && p.st !== 'happy') h.position.z = h.userData.z0;
-    if (p.st !== 'happy' && h.scale.x !== 1) h.scale.set(1, 1, 1);
+    p.g.position.set(p.x, p.y || 0, p.z);
+    p.g.rotation.y = p.yaw;
+    const cam = getCamera();
+    if (cam) {
+      const dist = Math.hypot(cam.position.x - p.x, cam.position.z - p.z);
+      detailPet(p, dist > (p.far ? 6.4 : 7.4));
+    }
+    const state = moving ? (p.st === 'come' ? 'run' : 'walk') : p.st;
+    animatePet(p, t + p.ph, dt, state, p.age || 0, RM);
   }
 
   // ------------------------- TƯƠNG TÁC -------------------------

@@ -1,8 +1,14 @@
 {
   "schemaVersion": 1,
   "sourceDirectory": "C:\\Users\\ACV\\Desktop\\ACV.BINHAN\\SÁCH",
-  "rightsHelp": "rights: \"review\" = chưa xác nhận quyền (chỉ hiện thông tin thư mục, KHÔNG đưa toàn văn lên bản công khai) · \"approved\" = đã xác nhận được phép phát hành toàn văn · \"private\" = chỉ giữ ở kho riêng. Đổi xong chạy lại: node tools/build-library.mjs",
+  "rightsHelp": "rights: \"review\" = chưa xác nhận quyền (chỉ hiện thông tin thư mục, KHÔNG đưa toàn văn lên bản công khai) · \"approved\" = đã xác nhận được phép phát hành toàn văn · \"private\" = chỉ giữ ở kho riêng · \"removed\" = gỡ hẳn khỏi thư viện (không hiện cả nhan đề). Đổi xong chạy lại: node tools/build-library.mjs",
   "groups": [
+    {
+      "id": "phathoc",
+      "title": "Phật học",
+      "icon": "🪷",
+      "color": "#b8862f"
+    },
     {
       "id": "kinh",
       "title": "Kinh & nghi thức",
@@ -40,248 +46,248 @@
       "group": "kinh",
       "file": "10 Bài giảng Kinh phật Bát Đạt Nhân Giác - Hòa Thượng THÍCH TINH VÂN.epub",
       "title": "10 Bài giảng Kinh phật Bát Đạt Nhân Giác - Hòa Thượng THÍCH TINH VÂN",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: Hòa thượng Tinh Vân, bản dịch Thích Minh Quang (2001)"
     },
     {
       "id": "an-do-va-phat-thich-ca",
       "group": "truyen",
       "file": "Ấn Độ và Phật Thích Ca - Will Durant.epub",
       "title": "Ấn Độ và Phật Thích Ca - Will Durant",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: Will Durant, bản dịch Nguyễn Hiến Lê"
     },
     {
       "id": "an-lac-tren-tung-buoc-chan",
       "group": "thien",
       "file": "An lạc trên từng bước chân - Thích Nhất Hạnh.epub",
       "title": "An lạc trên từng bước chân - Thích Nhất Hạnh",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: Thích Nhất Hạnh"
     },
     {
       "id": "ba-thien-su",
       "group": "thien",
       "file": "Ba Thiền Sư - John Stevens.epub",
       "title": "Ba Thiền Sư - John Stevens",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: John Stevens (1993), bản dịch Nguyên Giác (2003)"
     },
     {
       "id": "cau-chuyen-phat-giao",
       "group": "truyen",
       "file": "Câu chuyện Phật giáo - nguyễn sinh.epub",
       "title": "Câu chuyện Phật giáo - Nguyễn Sinh",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: tác giả \"nguyễn sinh\", không rõ nguồn"
     },
     {
       "id": "cuoc-doi-duc-phat",
       "group": "truyen",
       "file": "Cuộc Đời Đức Phật - Tiến Sĩ Đavi J- Kalupahana.epub",
       "title": "Cuộc Đời Đức Phật - Tiến Sĩ Đavi J- Kalupahana",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: D. J. Kalupahana, bản dịch từ sách in sau 1982"
     },
     {
       "id": "dao-phat-doi-song-hien-dai",
       "group": "doisong",
       "file": "Đạo phật và đời sống hiện đại - Ven. Dr K. Sri Dhammananda.epub",
       "title": "Đạo Phật và đời sống hiện đại - Ven. Dr K. Sri Dhammananda",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: K. Sri Dhammananda, bản dịch Thích Tâm Quang"
     },
     {
       "id": "dao-phat-va-tuoi-tre",
       "group": "doisong",
       "file": "Đạo Phật và Tuổi Trẻ - Thích Thanh Từ.epub",
       "title": "Đạo Phật và Tuổi Trẻ - Thích Thanh Từ",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: Thích Thanh Từ"
     },
     {
       "id": "dia-tang-vuong-bo-tat-bon-nguyen-kinh",
       "group": "kinh",
       "file": "Địa Tạng Vương Bồ Tát Bổn Nguyện Kinh - Kinh Phật.epub",
       "title": "Địa Tạng Vương Bồ Tát Bổn Nguyện Kinh - Kinh Phật",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: bản dịch không ghi tên dịch giả, không rõ nguồn"
     },
     {
       "id": "khung-bo-va-xung-dot-giua-cac-nen-van-minh",
       "group": "vanhoa",
       "file": "Khủng bố và Xung đột giữa các nền Văn minh - Nguyên Nguyên.epub",
       "title": "Khủng bố và Xung đột giữa các nền Văn minh - Nguyên Nguyên",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: Nguyên Nguyên, bài đăng 2005"
     },
     {
       "id": "kinh-dieu-phap-lien-hoa",
       "group": "kinh",
       "file": "Kinh Diệu Pháp Liên Hoa - Thích Trí Tịnh dịch.epub",
       "title": "Kinh Diệu Pháp Liên Hoa - Thích Trí Tịnh dịch",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: bản dịch Hòa thượng Trí Tịnh"
     },
     {
       "id": "kinh-nghiem-niem-phat-va-chuyen-luan-hoi",
       "group": "kinh",
       "file": "Kinh Nghiệm Niệm Phật và Những Chuyện Luân Hồi - H.T. Thích Giác Hạnh chứng minh.epub",
       "title": "Kinh Nghiệm Niệm Phật và Những Chuyện Luân Hồi - H.T. Thích Giác Hạnh chứng minh",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: tuyển tập hiện đại"
     },
     {
       "id": "long-tu-bi-va-con-nguoi",
       "group": "doisong",
       "file": "Lòng Từ Bi và Con Người - Dalai Lama.epub",
       "title": "Lòng Từ Bi và Con Người - Dalai Lama",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: Dalai Lama, bản dịch Mỹ Thanh"
     },
     {
       "id": "luoc-truyen-tien-than-duc-phat",
       "group": "truyen",
       "file": "Lược truyện tiền thân Đức Phật - Hòa thượng Thích Ðức Niệm.epub",
       "title": "Lược truyện tiền thân Đức Phật - Hòa thượng Thích Đức Niệm",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: Hòa thượng Thích Đức Niệm"
     },
     {
       "id": "dac-diem-van-hoa-phat-giao",
       "group": "doisong",
       "file": "Những đặc điêm của văn hóa Phật Giáo - Hòa thượng Thích Thắng Hoan.epub",
       "title": "Những đặc điểm của văn hóa Phật Giáo - Hòa thượng Thích Thắng Hoan",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: Hòa thượng Thích Thắng Hoan"
     },
     {
       "id": "nhung-mau-truyen-hay-cua-phat-giao",
       "group": "truyen",
       "file": "Những mẩu truyện hay của Phật giáo - Nhiều tác giả.epub",
       "title": "Những mẩu truyện hay của Phật giáo - Nhiều tác giả",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: nhiều tác giả hiện đại, bản dịch Phạm Huê"
     },
     {
       "id": "nhung-net-ve-hoi-giao",
       "group": "vanhoa",
       "file": "Những nét về Hồi Gíáo - Nguyễn Quý Ðại.epub",
       "title": "Những nét về Hồi Giáo - Nguyễn Quý Đại",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: Nguyễn Quý Đại"
     },
     {
       "id": "phat-giao-trong-mach-song-dan-toc",
       "group": "doisong",
       "file": "Phật giáo trong mạch sống dân tộc - Thích Thanh Từ.epub",
       "title": "Phật giáo trong mạch sống dân tộc - Thích Thanh Từ",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: Thích Thanh Từ"
     },
     {
       "id": "phat-giao-va-su-tien-hoa-tu-tuong-nhan-loai",
       "group": "doisong",
       "file": "Phật giáo và sự tiến hóa tư tưởng nhân loại - Trần Chung Ngọc.epub",
       "title": "Phật giáo và sự tiến hóa tư tưởng nhân loại - Trần Chung Ngọc",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: Trần Chung Ngọc"
     },
     {
       "id": "phat-phap-cho-moi-nguoi",
       "group": "doisong",
       "file": "Phật Pháp cho mọi người - nhiều tác giả.epub",
       "title": "Phật Pháp cho mọi người - Nhiều tác giả",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: NXB Văn hóa Sài Gòn 2009, bản dịch Diệu Ngộ – Mỹ Thanh, Diệu Liên – Lý Thu Linh"
     },
     {
       "id": "phep-la-cua-su-tinh-thuc",
       "group": "thien",
       "file": "Phép lạ của sự tỉnh thức - Thích Nhất Hạnh.epub",
       "title": "Phép lạ của sự tỉnh thức - Thích Nhất Hạnh",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: Thích Nhất Hạnh"
     },
     {
       "id": "phuong-phap-hai-hoa-xa-hoi",
       "group": "doisong",
       "file": "Phương pháp đưa đến sự hài hòa xã hội - Venerable Pyinnyathiha.epub",
       "title": "Phương pháp đưa đến sự hài hòa xã hội - Venerable Pyinnyathiha",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: Pyinnyathiha, bản dịch Mỹ Thanh"
     },
     {
       "id": "song-dao-truong-thanh",
       "group": "vanhoa",
       "file": "Sống đạo trưởng thành - Lm. Joseph Nguyễn văn Thư.epub",
       "title": "Sống đạo trưởng thành - Lm. Joseph Nguyễn Văn Thư",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: Lm. Joseph Nguyễn Văn Thư"
     },
     {
       "id": "su-tich-phat-a-di-da-va-bay-vi-bo-tat",
-      "group": "truyen",
+      "group": "phathoc",
       "file": "Sự tích Phật A Di Đà và bảy vị Bồ Tát - Khuyết Danh.epub",
       "title": "Sự tích Phật A Di Đà và bảy vị Bồ Tát - Khuyết Danh",
       "rights": "approved",
-      "rightsNote": ""
+      "rightsNote": "khuyết danh, trích tạp chí Từ Bi Âm (thập niên 1930–1940) → quá 75 năm từ khi công bố; năm ra số 200–204 cần đối chiếu thêm"
     },
     {
       "id": "than-phan-tri-thuc",
       "group": "vanhoa",
       "file": "Thân phận trí thức - Vũ Tài Lục.epub",
       "title": "Thân phận trí thức - Vũ Tài Lục",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: Vũ Tài Lục"
     },
     {
       "id": "thien-la-gi",
       "group": "thien",
       "file": "Thiền là gì - Venerable Ajahn Sumedho.epub",
       "title": "Thiền là gì - Venerable Ajahn Sumedho",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: Ajahn Sumedho, bản dịch Mỹ Thanh"
     },
     {
       "id": "ton-giao-cung-ton-tai",
       "group": "vanhoa",
       "file": "Tôn giáo cùng tồn tại trong quá trình xây dựng chủ nghĩa xã hội - Nguyễn Đức Lữ.epub",
       "title": "Tôn giáo cùng tồn tại trong quá trình xây dựng chủ nghĩa xã hội - Nguyễn Đức Lữ",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: Nguyễn Đức Lữ, Tạp chí Cộng sản"
     },
     {
       "id": "tu-do-binh-dang-va-tinh-huynh-de",
       "group": "doisong",
       "file": "Tự Do, Bình Đẳng và Tình Huynh Đệ - Hoà Thượng P.A Payutto.epub",
       "title": "Tự Do, Bình Đẳng và Tình Huynh Đệ - Hòa Thượng P.A Payutto",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: P. A. Payutto, bản dịch Mỹ Thanh"
     },
     {
       "id": "tu-nha",
       "group": "thien",
       "file": "Tu nhà - Thích Chân Tính.epub",
       "title": "Tu nhà - Thích Chân Tính",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: Thích Chân Tính"
     },
     {
       "id": "tuyen-tap-truyen-co-phat-giao",
       "group": "truyen",
       "file": "Tuyển Tập Truyện Cổ Phật Giáo - Thích Minh Chiếu.epub",
       "title": "Tuyển Tập Truyện Cổ Phật Giáo - Thích Minh Chiếu",
-      "rights": "approved",
-      "rightsNote": ""
+      "rights": "removed",
+      "rightsNote": "Gỡ 30/11/2026 – chưa có căn cứ được phép: Thích Minh Chiếu sưu tập"
     },
     {
       "id": "vu-tru-quan-phat-giao",
-      "group": "doisong",
+      "group": "phathoc",
       "file": "Vũ trụ quan Phật giáo - Ven. Thích Thiện Hoa.epub",
       "title": "Vũ trụ quan Phật giáo - Ven. Thích Thiện Hoa",
       "rights": "approved",
-      "rightsNote": ""
+      "rightsNote": "Thích Thiện Hoa mất 1973 → hết hạn bảo hộ 31/12/2023 (Điều 27 khoản 2 Luật SHTT)"
     }
   ]
 }

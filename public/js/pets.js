@@ -1,120 +1,8 @@
-// =====================================================================
-// VƯỜN THÚ BÌNH AN — mô hình 4 loài (mèo, chó, bồ câu, rùa), trang phục, hoạt ảnh, đi theo chủ, giao diện chăm sóc / nhận nuôi.
-// Dựng hoàn toàn bằng hình khối Three.js gộp màu đỉnh (như avatar.js), tham chiếu tạo hình: thu-cung-concept-sheet.png
-// (mèo tam thể vòng cổ lục lạc, chó vàng khăn hoa sen, bồ câu trắng vòng chân sen, rùa cảnh quai yên xanh).
-// Mỗi bé ~8–12 lần vẽ; hình học lưu đệm theo (bé, trang phục) nên nhiều người nuôi cùng bé dùng chung trên GPU.
-// Hướng trước của mô hình là −z (giống nhân vật): rotation.y = yaw của chủ là cùng hướng nhìn.
-// =====================================================================
+// Vườn thú Bình An • dùng chung bề mặt với Mái ấm. Trục nhìn −Z cho thú đi theo.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { makePet3D, wearPet, animatePet } from './thu3d.js';
 import { ITEMS, PET_SPECIES, PET_FUND, ACTIONS, petWearFits, PET_NAME_MAX } from './catalog.js';
-
 const PI = Math.PI, V3 = THREE.Vector3;
-const M = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) =>
-  new THREE.Matrix4().compose(new V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new V3(sx, sy, sz));
-const P = {
-  sph: new THREE.SphereGeometry(1, 12, 9), lo: new THREE.SphereGeometry(1, 8, 6), cyl: new THREE.CylinderGeometry(1, 1, 1, 10),
-  cone: new THREE.ConeGeometry(1, 1, 10), tri: new THREE.ConeGeometry(1, 1, 3), box: new THREE.BoxGeometry(1, 1, 1),
-  half: new THREE.SphereGeometry(1, 16, 8, 0, PI * 2, 0, PI / 2), tor: new THREE.TorusGeometry(1, .16, 6, 20), arch: new THREE.TorusGeometry(1, .05, 5, 16, PI)
-};
-const MATV = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78 });
-const MATG = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .35, metalness: .45 }); // kim loại (chuông, khóa)
-const _c = new THREE.Color(), geoCache = new Map();
-function merged(parts) {
-  const list = parts.map(([geo, m, c]) => { const g = (geo.index ? geo.toNonIndexed() : geo.clone()).applyMatrix4(m);
-    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
-    _c.set(c); const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = _c.r; a[i * 3 + 1] = _c.g; a[i * 3 + 2] = _c.b; }
-    g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; });
-  const out = mergeGeometries(list, false); list.forEach(g => g.dispose()); out.computeBoundingSphere(); return out;
-}
-// Một khớp (pivot) + mesh gộp; key để lưu đệm hình học.
-function joint(parent, key, parts, x = 0, y = 0, z = 0, gold = null) {
-  const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
-  if (parts.length) { let geo = geoCache.get(key); if (!geo) { geo = merged(parts); geoCache.set(key, geo); } const m = new THREE.Mesh(geo, MATV); m.castShadow = true; g.add(m); }
-  if (gold?.length) { const k2 = key + '|g'; let geo = geoCache.get(k2); if (!geo) { geo = merged(gold); geoCache.set(k2, geo); } g.add(new THREE.Mesh(geo, MATG)); }
-  return g;
-}
-const EYE = '#2a2220', WHITE = '#ffffff', PINK = '#f2a7b0';
-const eyes = (x, y, z, r, iris = EYE) => [-1, 1].flatMap(s => [[P.sph, M(s * x, y, z, 0, 0, 0, r, r * 1.12, r * .7), iris], [P.lo, M(s * x - s * r * .25, y + r * .4, z - r * .55, 0, 0, 0, r * .34), WHITE]]);
-
-// ------------------------------------------------------------------ dựng từng loài
-// Trả về { root, body, head, tail, legs[], wings[], neck, bodyY, anchor{neck, back} } — trang phục gắn vào các khớp này.
-function buildCat(L, key) {
-  const root = new THREE.Group(), body = joint(root, key + 'b', [
-    [P.sph, M(0, .26, .02, 0, 0, 0, .15, .14, .21), L.a], [P.sph, M(0, .25, -.12, 0, 0, 0, .115, .12, .09), L.b], [P.sph, M(0, .19, .02, 0, 0, 0, .12, .08, .16), L.b],
-    ...(L.calico ? [[P.sph, M(.07, .33, .07, 0, 0, 0, .1, .07, .11), L.c], [P.sph, M(-.08, .31, -.03, 0, 0, 0, .08, .07, .09), L.d], [P.sph, M(-.05, .3, .14, 0, 0, 0, .07, .06, .07), L.c]] : []),
-    ...(L.stripe ? [-.09, 0, .09].map(z => [P.box, M(0, .395, z, 0, 0, 0, .16, .02, .035), L.c]) : [])]);
-  const head = joint(body, key + 'h', [
-    [P.sph, M(0, 0, 0, 0, 0, 0, .17, .155, .15), L.a], [P.sph, M(0, -.045, -.11, 0, 0, 0, .1, .07, .06), L.b],
-    ...[-1, 1].flatMap(s => [[P.cone, M(s * .1, .135, -.01, 0, 0, -s * .35, .058, .115, .04), s < 0 && L.calico ? L.d : L.a], [P.cone, M(s * .1, .128, -.03, 0, 0, -s * .35, .035, .08, .02), PINK]]),
-    ...(L.calico ? [[P.sph, M(-.075, .07, -.01, 0, 0, 0, .1, .08, .1), L.d], [P.sph, M(.085, .06, .01, 0, 0, 0, .08, .075, .08), L.c]] : []),
-    ...(L.stripe ? [[P.box, M(0, .13, -.04, 0, 0, 0, .025, .04, .08), L.c], [P.box, M(-.05, .12, -.04, 0, 0, .3, .02, .04, .07), L.c], [P.box, M(.05, .12, -.04, 0, 0, -.3, .02, .04, .07), L.c]] : []),
-    ...eyes(.065, .02, -.135, .032, L.eye), [P.sph, M(0, -.022, -.168, 0, 0, 0, .02, .014, .012), '#e98a95'], [P.sph, M(0, -.07, -.15, 0, 0, 0, .025, .012, .015), '#e47c8a']], 0, .42, -.17);
-  const tail = joint(body, key + 't', [[P.cyl, M(0, .11, .05, -.45, 0, 0, .03, .25, .03), L.calico ? L.c : L.a], [P.sph, M(0, .23, .11, 0, 0, 0, .036), L.calico ? L.d : L.c]], 0, .3, .2);
-  const legs = [[-.08, -.11], [.08, -.11], [-.08, .11], [.08, .11]].map(([x, z], i) => joint(root, key + 'l', [[P.cyl, M(0, -.075, 0, 0, 0, 0, .042, .15, .042), L.a], [P.sph, M(0, -.14, -.012, 0, 0, 0, .047, .03, .055), L.b]], x, .15, z));
-  return { root, body, head, tail, legs, wings: [], bodyY: .26, anchor: { neck: [0, .35, -.15], neckR: .1, coat: [.15, .14, .21, .26] } };
-}
-function buildDog(L, key) {
-  const root = new THREE.Group(), body = joint(root, key + 'b', [
-    [P.sph, M(0, .3, .02, 0, 0, 0, .17, .155, .25), L.a], [P.sph, M(0, .28, -.15, 0, 0, 0, .13, .135, .1), L.b], [P.sph, M(0, .22, .03, 0, 0, 0, .13, .08, .19), L.b],
-    ...(L.spots ? [[.09, .39, .05, .06], [-.1, .36, -.04, .05], [-.04, .41, .14, .045], [.12, .3, .15, .04]].map(([x, y, z, r]) => [P.sph, M(x, y, z, 0, 0, 0, r, r * .7, r), L.spots]) : [])]);
-  const head = joint(body, key + 'h', [
-    [P.sph, M(0, 0, 0, 0, 0, 0, .19, .175, .17), L.a], [P.sph, M(0, .03, -.11, 0, 0, 0, .06, .11, .07), L.b], [P.sph, M(0, -.055, -.15, 0, 0, 0, .1, .08, .1), L.b],
-    [P.sph, M(0, -.025, -.245, 0, 0, 0, .036, .028, .026), '#2a201c'], [P.sph, M(0, -.115, -.2, .3, 0, 0, .04, .012, .05), '#e7838f'],
-    ...[-1, 1].map(s => [P.sph, M(s * .165, -.01, .0, 0, 0, s * .28, .055, .12, .085), L.ear]), ...eyes(.07, .035, -.145, .034, L.eye),
-    ...(L.spots ? [[P.sph, M(.09, .08, -.02, 0, 0, 0, .07, .06, .07), L.spots]] : [])], 0, .5, -.21);
-  const tail = joint(body, key + 't', [[P.sph, M(0, .08, .03, .4, 0, 0, .075, .11, .07), L.a], [P.sph, M(0, .16, -.02, 0, 0, 0, .06), L.b]], 0, .38, .23);
-  const legs = [[-.1, -.14], [.1, -.14], [-.1, .15], [.1, .15]].map(([x, z]) => joint(root, key + 'l', [[P.cyl, M(0, -.09, 0, 0, 0, 0, .052, .18, .052), L.a], [P.sph, M(0, -.175, -.015, 0, 0, 0, .058, .035, .068), L.b]], x, .19, z));
-  return { root, body, head, tail, legs, wings: [], bodyY: .3, anchor: { neck: [0, .41, -.19], neckR: .12, coat: [.17, .155, .25, .3] } };
-}
-function buildPigeon(L, key) {
-  const root = new THREE.Group(), body = joint(root, key + 'b', [
-    [P.sph, M(0, .2, .01, -.15, 0, 0, .12, .12, .17), L.a], [P.sph, M(0, .21, -.09, 0, 0, 0, .1, .1, .08), L.a],
-    [P.box, M(0, .18, .19, .35, 0, 0, .1, .02, .13), L.b], ...(L.neck ? [[P.sph, M(0, .27, -.09, 0, 0, 0, .085, .05, .075), L.neck]] : []),
-    ...(L.dots ? [[-.05, .26, -.11], [.05, .26, -.11], [0, .25, -.13], [-.07, .24, -.06], [.07, .24, -.06]].map(([x, y, z]) => [P.lo, M(x, y, z, 0, 0, 0, .012), L.dots]) : [])]);
-  const head = joint(body, key + 'h', [[P.sph, M(0, 0, 0, 0, 0, 0, .085, .085, .085), L.a], [P.cone, M(0, -.012, -.105, -PI / 2, 0, 0, .022, .06, .022), L.beak],
-    [P.lo, M(0, .008, -.075, 0, 0, 0, .022, .016, .02), '#f4ecea'], ...eyes(.048, .018, -.06, .02, L.eye)], 0, .33, -.1);
-  const wings = [-1, 1].map(s => joint(body, key + 'w', [[P.sph, M(0, -.03, .05, 0, 0, 0, .025, .085, .15), L.b], [P.sph, M(0, -.02, .0, 0, 0, 0, .028, .07, .1), L.a]], s * .115, .25, 0));
-  const legs = [-1, 1].map(s => joint(root, key + 'l', [[P.cyl, M(0, -.045, 0, 0, 0, 0, .011, .09, .011), L.beak], [P.box, M(0, -.09, -.02, 0, 0, 0, .04, .008, .05), L.beak]], s * .04, .1, 0));
-  return { root, body, head, tail: null, legs, wings, bodyY: .2, anchor: { neck: [0, .28, -.09], neckR: .07, leg: true } };
-}
-function buildTurtle(L, key) {
-  const root = new THREE.Group(), body = joint(root, key + 'b', [
-    [P.half, M(0, .07, 0, 0, 0, 0, .24, .18, .3), L.b], [P.cyl, M(0, .07, 0, 0, 0, 0, .255, .035, .315), L.c], [P.sph, M(0, .055, 0, 0, 0, 0, .22, .04, .28), '#d9c992'],
-    ...[[0, .245, 0, .07], [-.11, .2, -.1, .055], [.11, .2, -.1, .055], [-.11, .2, .1, .055], [.11, .2, .1, .055], [0, .22, -.17, .05], [0, .22, .17, .05]].map(([x, y, z, r]) => [P.sph, M(x, y, z, 0, 0, 0, r, .022, r), L.c])]);
-  const head = joint(body, key + 'h', [[P.cyl, M(0, 0, -.04, PI / 2 - .25, 0, 0, .05, .12, .05), L.a], [P.sph, M(0, .035, -.12, 0, 0, 0, .085, .075, .09), L.a], ...eyes(.05, .055, -.18, .02, L.eye),
-    [P.sph, M(0, .01, -.205, 0, 0, 0, .025, .008, .012), '#c46a6a']], 0, .11, -.28);
-  const tail = joint(body, key + 't', [[P.cone, M(0, 0, .04, PI / 2, 0, 0, .03, .08, .03), L.a]], 0, .07, .3);
-  const legs = [[-.18, -.17], [.18, -.17], [-.18, .17], [.18, .17]].map(([x, z]) => joint(root, key + 'l', [[P.sph, M(0, -.025, 0, 0, 0, 0, .065, .04, .075), L.a]], x, .06, z));
-  return { root, body, head, tail, legs, wings: [], bodyY: .07, anchor: { shell: true } };
-}
-const BUILD = { meo: buildCat, cho: buildDog, bocau: buildPigeon, rua: buildTurtle };
-
-// Trang phục: gắn thêm mesh vào khớp của bé (lớp mỹ phẩm rời, không che đặc điểm loài).
-function addWear(m, wearId, key) {
-  const W = ITEMS[wearId]; if (!W) return null; const L = W.look, A = m.anchor, k = key + '|' + wearId;
-  // Mỗi trang phục là MỘT khớp gắn vào thân / chân; trả về khớp đó để tháo ra khi đổi đồ.
-  const g = { add: j => { g.j = j; }, j: null };
-  if (wearId === 'tp_vongluc' || wearId === 'tp_khansen') {
-    const [x, y, z] = A.neck, r = A.neckR, parts = [[P.tor, M(x, y, z, PI / 2 - .35, 0, 0, r, r, r * 1.6), L.a]];
-    if (wearId === 'tp_khansen') parts.push([P.tri, M(x, y - .075, z - .06, PI - .3, 0, 0, r * .95, r * 1.1, r * .35), L.a], [P.lo, M(x, y - .07, z - .1, 0, 0, 0, .022), L.b]);
-    g.add(joint(m.body, k, parts, 0, 0, 0, wearId === 'tp_vongluc' ? [[P.sph, M(x, y - r * .75, z - r * .55, 0, 0, 0, .028), L.b]] : null));
-  } else if (wearId === 'tp_aolen') {
-    const [rx, ry, rz, y] = A.coat;
-    g.add(joint(m.body, k, [[P.half, M(0, y + .005, .03, 0, 0, 0, rx * 1.08, ry * 1.12, rz * .8), L.a], [P.cyl, M(0, y + .01, .03, 0, 0, 0, rx * 1.1, .02, rz * .82), L.b]]));
-  } else if (wearId === 'tp_vongchan') {
-    g.add(joint(m.legs[0], k, [[P.tor, M(0, -.06, 0, PI / 2, 0, 0, .02, .02, .03), L.a], [P.lo, M(.012, -.07, -.018, 0, 0, 0, .014), L.b]]));
-  } else if (wearId === 'tp_nocobc') {
-    const [x, y, z] = A.neck; g.add(joint(m.body, k, [[P.cone, M(x - .035, y - .01, z - .05, 0, 0, PI / 2, .025, .05, .018), L.a], [P.cone, M(x + .035, y - .01, z - .05, 0, 0, -PI / 2, .025, .05, .018), L.a], [P.lo, M(x, y - .01, z - .055, 0, 0, 0, .016), L.b]]));
-  } else if (wearId === 'tp_hoamai') {
-    g.add(joint(m.body, k, [...Array.from({ length: 7 }, (_, i) => { const a = i / 7 * PI * 2; return [P.sph, M(Math.cos(a) * .045, .275, Math.sin(a) * .045, Math.sin(a) * .5, 0, -Math.cos(a) * .5, .028, .05, .02), L.a]; }), [P.lo, M(0, .28, 0, 0, 0, 0, .03), L.b]]));
-  } else if (wearId === 'tp_yenrua') {
-    g.add(joint(m.body, k, [-.09, .09].map(z => [P.arch, M(0, .07, z, 0, 0, 0, .258, .195, 1), L.a]), 0, 0, 0, [-.09, .09].flatMap(z => [-1, 1].map(s => [P.box, M(s * .2, .15, z, 0, 0, s * .6, .035, .035, .02), L.b]))));
-  }
-  return g.j;
-}
-
-// ------------------------------------------------------------------ bé (mô hình + hoạt ảnh + đi theo)
 const SPEC = {
   meo: { off: [-.8, .55], walk: 2.1, run: 4.8, near: .38, scale: 1.15 },
   cho: { off: [.85, .45], walk: 2.3, run: 5.2, near: .4, scale: 1.12 },
@@ -124,15 +12,15 @@ const SPEC = {
 export class PetActor {
   constructor(item, wear = null) { this.item = item; this.sp = ITEMS[item].species; this.cfg = SPEC[this.sp]; this.pos = new V3(); this.yaw = 0; this.phase = Math.random() * 6;
     this.idle = 0; this.act = null; this.air = 0; this.flying = false; this.sit = 0; this.next = 2 + Math.random() * 3; this.home = null; this.bowl = null; this.wear = null; this.puff = 0;
-    const m = BUILD[this.sp](ITEMS[item].look, item); this.m = m; this.obj = m.root; m.root.scale.setScalar(this.cfg.scale); m.root.userData.pet = this; this.setWear(wear); }
-  setWear(w) { if (this.wearObj) { this.wearObj.parent?.remove(this.wearObj); this.wearObj = null; } this.wear = w && petWearFits(w, this.item) ? w : null; if (this.wear) this.wearObj = addWear(this.m, this.wear, this.item); }
+    const m = makePet3D(item, true); this.m = m; this.obj = m.root; m.root.scale.setScalar(this.cfg.scale); m.root.userData.pet = this; this.setWear(wear); }
+  setWear(w) { if (this.wearObj) { this.wearObj.parent?.remove(this.wearObj); this.wearObj = null; } this.wear = w && petWearFits(w, this.item) ? w : null; if (this.wear) this.wearObj = wearPet(this.m, this.wear, ITEMS[this.wear].look); }
   place(x, z, yaw = this.yaw, y = 0) { this.pos.set(x, y, z); this.yaw = yaw; this.sync(); }
   sync() { this.obj.position.set(this.pos.x, this.pos.y + this.air, this.pos.z); this.obj.rotation.y = this.yaw; }
   doAct(kind, dur) { this.act = { kind, t: 0, dur }; if (kind === 'eat') this.showBowl(true); }
   showBowl(on) { if (on && !this.bowl) { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(.13, .1, .06, 14), new THREE.MeshStandardMaterial({ color: '#c9a86a', roughness: .6 }));
       const f = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .02, 14), new THREE.MeshStandardMaterial({ color: this.sp === 'bocau' ? '#e9d48a' : this.sp === 'rua' ? '#7fae5a' : '#b0724a', roughness: .9 }));
       b.position.y = .03; f.position.y = .055; g.add(b, f); this.bowl = g; this.obj.parent?.add(g); }
-    if (this.bowl) { this.bowl.visible = !!on; if (on) { const fx = -Math.sin(this.yaw) * .32 * this.cfg.scale, fz = -Math.cos(this.yaw) * .32 * this.cfg.scale; this.bowl.position.set(this.pos.x + fx, this.pos.y, this.pos.z + fz); } } }
+    if (this.bowl) { this.bowl.visible = !!on; if (on) { const reach = ({cho:.53,meo:.45,bocau:.34,rua:.42})[this.sp] * this.cfg.scale, fx = -Math.sin(this.yaw) * reach, fz = -Math.cos(this.yaw) * reach; this.bowl.position.set(this.pos.x + fx, this.pos.y, this.pos.z + fz); } } }
   dispose() { this.obj.parent?.remove(this.obj); this.bowl?.parent?.remove(this.bowl); }
 
   // owner: { x, z, yaw, hold } (hold = chủ đang ở nơi bé không theo vào: trong Chính điện, trên thuyền, đang ngồi…)
@@ -151,6 +39,7 @@ export class PetActor {
     if (target && !this.act) {
       const dx = target.x - this.pos.x, dz = target.z - this.pos.z, d = Math.hypot(dx, dz);
       if (sp === 'bocau' && owner && d > 3.2) this.flying = true;
+      if (this.flying && d < 1e-6) this.flying = false;
       if (this.flying) { const s = Math.min(d, c.fly * dt); this.pos.x += dx / d * s; this.pos.z += dz / d * s; this.turn(Math.atan2(-dx, -dz), dt * 8); moving = 2;
         this.air = Math.min(1.3, this.air + dt * 3); if (d < .5) this.flying = false; }
       else if (d > c.near) {
@@ -178,27 +67,15 @@ export class PetActor {
 
   // Hoạt ảnh: bước chân, nhún thân, vẫy đuôi, ngồi (mèo / chó), mổ hạt (bồ câu), rướn cổ (rùa), ăn, vui khi được vuốt ve.
   pose(dt, moving) {
-    const m = this.m, t = this.phase, sp = this.sp, a = this.act?.kind, at = this.act ? this.act.t : 0;
-    const f = moving === 2 ? 13 : 8, sw = moving ? (moving === 2 ? .7 : .45) : 0;
-    m.legs.forEach((l, i) => { l.rotation.x = sw * Math.sin(t * f + (i === 0 || i === 3 ? 0 : PI)); });
-    const wantSit = !moving && !this.act && ((sp === 'meo' && this.idle > 1.2) || (sp === 'cho' && this.idle > 5));
-    this.sit += ((wantSit ? 1 : 0) - this.sit) * Math.min(1, dt * 4);
-    m.body.rotation.x = this.sit * .38; m.body.rotation.z = 0; // ngồi: ngực nâng, mông hạ
-    m.body.position.y = -this.sit * .04 + (moving ? Math.abs(Math.sin(t * f)) * .025 : 0); // đặt lại mỗi khung (các hoạt ảnh bên dưới chỉ cộng thêm)
-    if (m.legs.length === 4) { m.legs[2].rotation.x += this.sit * 1.1; m.legs[3].rotation.x += this.sit * 1.1; }
-    m.head.rotation.set(0, 0, 0); if (m.tail) m.tail.rotation.set(0, 0, 0); m.wings.forEach(w => w.rotation.set(0, 0, 0));
-    if (sp === 'cho') { m.tail.rotation.z = Math.sin(t * (a === 'happy' ? 26 : 14)) * (a === 'happy' ? .7 : .45); m.head.rotation.x = moving ? 0 : Math.sin(t * 1.3) * .06; }
-    if (sp === 'meo') { m.tail.rotation.z = Math.sin(t * 1.6) * .35; m.tail.rotation.x = -this.sit * .4 + (a === 'happy' ? -.5 : 0); m.head.rotation.z = Math.sin(t * .7) * .08; }
-    if (sp === 'bocau') { m.head.position.z = -.1 + (moving === 1 ? Math.sin(t * f) * .02 : 0);
-      if (this.flying || this.air > .05) m.wings.forEach((w, i) => { w.rotation.z = (i ? -1 : 1) * (.5 + Math.sin(t * 22) * .9); });
-      else if (!moving && !a) { const peck = (t % 3.4) < .5 ? Math.sin((t % 3.4) / .5 * PI) : 0; m.head.rotation.x = peck * .9; m.head.position.z = -.1 - peck * .02; } }
-    if (sp === 'rua') { m.head.position.z = -.28 - (moving ? .02 : (Math.sin(t * .6) * .5 + .5) * .05); m.tail.rotation.y = Math.sin(t * 2) * .3; }
-    if (a === 'eat') { const k = Math.sin(at * 9) * .5 + .5; m.head.rotation.x = .45 + k * .25 + (sp === 'bocau' ? .5 : 0); if (sp === 'rua') m.head.position.z = -.33; }
-    if (a === 'happy') { const k = Math.sin(at * PI / this.act.dur);
-      if (sp === 'cho') { m.body.position.y += Math.abs(Math.sin(at * 9)) * .09; m.head.rotation.z = Math.sin(at * 8) * .2; }
-      if (sp === 'meo') { m.head.rotation.z = Math.sin(at * 5) * .35; m.body.rotation.z = Math.sin(at * 5) * .08; }
-      if (sp === 'bocau') { m.wings.forEach((w, i) => { w.rotation.z = (i ? -1 : 1) * (.4 + Math.abs(Math.sin(at * 14)) * .9); }); m.body.position.y += k * .08; }
-      if (sp === 'rua') { m.head.position.z = -.36; m.head.rotation.x = -.3 * k; m.body.position.y += Math.abs(Math.sin(at * 6)) * .02; } }
+    const sp = this.sp, t = this.phase;
+    let state = this.act?.kind || (moving === 2 ? 'run' : moving ? 'walk' : 'idle');
+    if (this.flying || this.air > .05) state = 'fly';
+    else if (state === 'idle') {
+      if ((sp === 'meo' && this.idle > 1.2) || (sp === 'cho' && this.idle > 5)) state = 'sit';
+      if (sp === 'bocau' && t % 5 < .65) state = 'peck';
+    }
+    animatePet(this.m, t, dt, state, this.act?.t ?? 0);
+    this.sit = this.m.sit;
     if (this.puff > 0) { this.puff = Math.max(0, this.puff - dt); const s = this.cfg.scale * (1 - this.puff * .8); this.obj.scale.setScalar(s); } else this.obj.scale.setScalar(this.cfg.scale);
     this.sync();
   }

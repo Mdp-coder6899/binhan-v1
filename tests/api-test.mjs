@@ -157,9 +157,9 @@ check('người khác đăng ký → số người tăng', (await su(B.token, { 
 sg = await su(A.token, { choice: 'vo', on: false });
 check('hủy đăng ký một lớp', sg.counts.vo === 1 && sg.mine.join() === 'tu', sg);
 check('lớp / đợt không hợp lệ bị từ chối', (await su(A.token, { choice: 'xx' })).status === 400 && (await call(A.token, 'POST', 'signups', { campaign: 'zz', choice: 'vo' })).status === 400);
-{ const keep = clock; clock = Date.UTC(2026, 11, 19, 17); // 0 giờ 20/12 giờ Việt Nam
-  check('hết ngày 19/12/2026 (giờ VN) → khóa sổ', (await su(B.token, { choice: 'tu' })).error === 'closed' && (await call(null, 'GET', 'signups?c=' + SU)).closed === true);
-  clock = Date.UTC(2026, 11, 19, 16, 59); check('23:59 ngày 19/12 giờ VN vẫn nhận', (await call(null, 'GET', 'signups?c=' + SU)).closed === false); clock = keep; }
+{ const keep = clock; clock = Date.UTC(2026, 11, 31, 17); // 0 giờ 01/01/2027 giờ Việt Nam
+  check('hết ngày 31/12/2026 (giờ VN) → khóa sổ', (await su(B.token, { choice: 'tu' })).error === 'closed' && (await call(null, 'GET', 'signups?c=' + SU)).closed === true);
+  clock = Date.UTC(2026, 11, 31, 16, 59); check('23:59 ngày 31/12 giờ VN vẫn nhận', (await call(null, 'GET', 'signups?c=' + SU)).closed === false); clock = keep; }
 check('đăng ký ủng hộ tác giả (loại ungho) gửi được', (await call(A.token, 'POST', 'feedback', { category: 'ungho', text: '[Ủng hộ chi phí máy chủ] Tôi muốn ủng hộ nâng cấp máy chủ', contact: 'zalo 09xx' })).ok);
 
 console.log('9b. Người chơi đang ở chùa');

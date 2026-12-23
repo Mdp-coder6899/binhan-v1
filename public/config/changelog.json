@@ -2,6 +2,17 @@
   "_huong_dan": "Bảng 'Có gì mới' hiện MỘT lần cho mỗi người khi có bản cập nhật mới (đợt mới nhất đặt ĐẦU danh sách, id không trùng). Người chơi lần đầu không thấy. Xem lại ở ☰ → Có gì mới. Mỗi dòng ngắn gọn, viết cho người chơi, không nói chuyện kỹ thuật.",
   "updates": [
     {
+      "id": "2026-11-30-xin-xam",
+      "date": "30/11/2026",
+      "title": "Lầu Xin Quẻ · 100 quẻ xăm bình an",
+      "items": [
+        { "icon": "🎋", "text": "Lầu Xin Quẻ có thêm 100 quẻ xăm thuần Việt: chọn điều cầu hỏi, lắc ống xăm, xin keo âm dương rồi mở lá xăm. Mỗi ngày một quẻ chính, muốn vui có thể xin thêm." },
+        { "icon": "🀄", "text": "Quẻ đầu tháng 64 quẻ Kinh Dịch vẫn giữ nguyên, nằm cùng chỗ ở Lầu Xin Quẻ." },
+        { "icon": "📜", "text": "Lá xăm đã xin lưu trong Sổ Cầu An (50 lá gần nhất), xem lại và lưu ảnh chia sẻ được. Nội dung để tham khảo, giải trí." },
+        { "icon": "❄️", "text": "iPhone, iPad có chế độ mát máy: vẽ thưa hơn khi đứng yên, mở bảng, đọc sách. Bật tắt ở ☰ → Cài đặt." }
+      ]
+    },
+    {
       "id": "2026-11-13-diem-danh",
       "date": "13/11/2026",
       "title": "Điểm danh 7 ngày · Hào quang cấp cao",
@@ -31,7 +42,7 @@
       "date": "12/11/2026",
       "title": "Thư Hiên Bình An · đọc sách thư giãn",
       "items": [
-        { "icon": "📚", "text": "Thư Hiên Bình An bên cây đa, phía tây Chính điện: 31 đầu sách Kinh, Thiền, Truyện Phật giáo, Phật giáo & đời sống. Mở nhanh ở ☰ Menu → 📚 Thư viện." },
+        { "icon": "📚", "text": "Thư Hiên Bình An bên cây đa, phía tây Chính điện: tủ sách chọn lọc để đọc thư giãn. Mở nhanh ở ☰ Menu → 📚 Thư viện." },
         { "icon": "🪑", "text": "Sân đọc có 10 ghế gỗ: làm xong nhiệm vụ, có thời gian rảnh thì ngồi xuống đọc thong thả. Bấm “Đọc tiếp” là về đúng trang đang đọc dở." },
         { "icon": "🪷", "text": "Mỗi đoạn mới đọc đủ 20 giây được +10 búp sen, tối đa 100 búp sen mỗi ngày." },
         { "icon": "🔤", "text": "Trang đọc lật từng trang hoặc cuộn, chỉnh cỡ chữ, giãn dòng, nền giấy vàng / kem / trắng / nâu đêm, độ sáng và màu chữ; có mục lục và đánh dấu trang." },
@@ -59,7 +70,7 @@
         { "icon": "🪷", "text": "Dâng lễ: 10 kệ lễ dùng chung — bình hoa sen, mâm quả chay, khay trà, đèn nhỏ; mọi người trong chùa cùng thấy lễ dâng trong 10 phút." },
         { "icon": "📜", "text": "Nghi văn trong Chính điện: Văn sám hối, Tri ân, Phát nguyện, Cầu an, Bát Nhã Tâm Kinh và Kệ hồi hướng để đọc theo." },
         { "icon": "🚣", "text": "Thuyền vòng quanh Tự đi dưới bốn cầu vòm: chọn chuyến 4 khách 20 · 2–3 khách 50 · một mình 150 búp sen. Chờ lâu thì kêu gọi trên kênh Cộng đồng." },
-        { "icon": "🎫", "text": "Quầy vé xe điện Sân bay Long Thành và Bích Liên Bảo Tháp: đặt chỗ trước 300 búp sen/lượt, từ 19/12/2026 giá 500. Quầy mở 07:45–16:30; xem vé ở ☰ → Vé của tôi." },
+        { "icon": "🎫", "text": "Quầy vé xe điện Sân bay Long Thành và Bích Liên Bảo Tháp: đặt chỗ trước 300 búp sen/lượt; giá chính thức 500 từ 31/12/2026 (Bảo Tháp) và 01/06/2027 (Sân bay), vé đã mua giữ nguyên hiệu lực. Quầy mở 07:45–16:30; xem vé ở ☰ → Vé của tôi." },
         { "icon": "🌳", "text": "Cảnh quan mới: gió lay cây, mặt nước gợn sóng, lá rơi, cây đa cổ thụ, Tịnh viện; đoàn quét sân lúc 9h, 12h và 15h." }
       ]
     },
@@ -68,7 +79,7 @@
       "date": "10/11/2026",
       "title": "Cập nhật 10/11",
       "items": [
-        { "icon": "📝", "text": "Đăng ký lớp ở khuôn viên mới: Học võ Thiếu Lâm, luyện khí công hoặc Khóa tu xuất gia gieo duyên — nhận đến hết 19/12/2026, lớp nào đông hơn Thầy Trụ trì tổ chức trước." },
+        { "icon": "📝", "text": "Đăng ký lớp ở khuôn viên mới: Học võ Thiếu Lâm, luyện khí công hoặc Khóa tu xuất gia gieo duyên — nhận đến hết 31/12/2026, lớp nào đông hơn Thầy Trụ trì tổ chức trước." },
         { "icon": "📲", "text": "Đưa Bình An Tự ra màn hình chính iPhone / Android, mở toàn màn hình như ứng dụng — xem hướng dẫn ở đầu ☰ Menu." },
         { "icon": "✏️", "text": "Đổi pháp danh ngay trong game: ☰ → Tài khoản → Đổi pháp danh. Nút 🎲 gợi ý tên còn trống." },
         { "icon": "🪪", "text": "Pháp danh là duy nhất, không ai trùng ai (không phân biệt hoa / thường)." },

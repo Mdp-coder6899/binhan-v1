@@ -53,7 +53,8 @@ export function initQueThang(ctx) {
       <button class="main-btn" id="qMore">📖 Xem luận giải</button><div id="qDetail" hidden>${details(c)}</div>
       ${hist.length ? `<h4>Quẻ các tháng trước</h4><div class="chips">${hist.map(([k, n]) => `<button class="chip" data-qh="${esc(k)}">${esc(monthLabel(k))} · quẻ ${Number(n)}</button>`).join('')}</div>` : ''}
       <p class="note">Mỗi tháng rút một quẻ để chiêm nghiệm; quẻ tháng mới mở vào ngày 1 tháng sau. Đây là diễn giải văn hóa, không phải dự báo hay bảo đảm kết quả.</p>
-      <button class="small-btn ghost" id="qWish">🎋 Xin lời chúc bình an</button>`);
+      <button class="small-btn ghost" id="qWish">🎋 Xin lời chúc bình an</button><button class="small-btn ghost" id="qHub">‹ Lầu Xin Quẻ</button>`);
+    $('#qHub').onclick = () => ctx.openHub();
     // Ảnh riêng của quẻ không tải được (mạng chập chờn) → thay bằng ảnh nền chung.
     if (imgOf(c) !== BG) { const im = preloadImg(c); im.onerror = () => { const el = $('#qCard'); if (el) el.style.backgroundImage = `${SHADE},url(${BG})`; }; }
     $('#qMore').onclick = () => { const d = $('#qDetail'); d.hidden = !d.hidden; $('#qMore').textContent = d.hidden ? '📖 Xem luận giải' : '▲ Thu gọn luận giải'; if (!d.hidden) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -74,7 +75,8 @@ export function initQueThang(ctx) {
         <p id="xamText">Đầu ${esc(monthLabel(mk))}, mời đạo hữu tĩnh tâm, thở chậm ba hơi, thành tâm lắc ống quẻ cho đến khi một thẻ rơi ra.</p>
         <p class="note">Ống có 64 thẻ ứng với 64 quẻ Kinh Dịch; thẻ nào rơi ra là ngẫu nhiên, không có quẻ tốt hay xấu. Đây là nghi thức văn hóa để tự soi chiếu, không dự đoán tương lai, sức khỏe hay tài lộc.</p></div>
       <button class="main-btn noselect" id="qDraw">🙏 Giữ để lắc ống quẻ</button><p class="note" id="xamShakeNote" style="text-align:center;margin:6px 0 0" hidden>📱 Có thể lắc nhẹ điện thoại</p>
-      <button class="small-btn ghost" id="qWish">🎋 Xin lời chúc bình an</button>`);
+      <button class="small-btn ghost" id="qWish">🎋 Xin lời chúc bình an</button><button class="small-btn ghost" id="qHub">‹ Lầu Xin Quẻ</button>`);
+    $('#qHub').onclick = () => ctx.openHub();
     const btn = $('#qDraw'), xam = $('#xam'), bar = $('#xamBar');
     let holding = false, progress = 0, raf = 0, last = 0, clackAt = 0, kickUntil = 0, done = false, motionOn = false, lastShake = 0;
     const clack = now => { if (now - clackAt < 95) return; clackAt = now; ctx.tone(1050 + Math.random() * 500, .035, 'triangle', .045); if (Math.random() < .5) ctx.tone(700 + Math.random() * 300, .03, 'square', .015); };
@@ -120,5 +122,7 @@ export function initQueThang(ctx) {
   }
   // Nhắc nhẹ một lần mỗi phiên nếu tháng này chưa rút quẻ.
   function monthHint() { if (hinted || store()[monthKey()]) return; hinted = true; toast(`🀄 ${monthLabel(monthKey())[0].toUpperCase()}${monthLabel(monthKey()).slice(1)} · ghé Lầu xin quẻ để rút quẻ đầu tháng`); }
-  return { open, monthHint, preload: () => load().catch(() => {}) };
+  /** Số quẻ của tháng này, hoặc 0 nếu chưa rút. */
+  const current = () => { const n = Number(store()[monthKey()]); return n >= 1 && n <= 64 ? n : 0; };
+  return { open, current, monthHint, preload: () => load().catch(() => {}) };
 }

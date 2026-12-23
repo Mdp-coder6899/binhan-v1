@@ -68,8 +68,11 @@ Kích thước gom ở hằng `HALL` trong `public/index.html`: nền x ±18, z 
 - **Hai quầy** cạnh hai bãi xe (`TICKET_BOOTHS` trong `public/index.html`): "VÉ SÂN BAY LONG THÀNH" `(-6.2, 81)` và "VÉ BÍCH LIÊN BẢO THÁP"
   `(-73.8, 1.7)`; mỗi quầy một nhân viên áo dài đỏ, bên cạnh có bảng thông báo riêng (vẽ lại khi qua mốc giá). Quầy Sân bay quay mặt
   ra lối đi chính (đông), bảng thông báo ở phía nam quầy; quầy nằm sát rìa bản đồ nên có vùng đi được riêng `TICKET_YARD`.
-- **Mốc ngày**: hiện tại đặt chỗ trước · 19/12/2026 mở bán chính thức · 24/12/2026 vận hành (các bảng thông báo xe điện / Bảo Tháp giữ 24/12).
-- **Giá** (`TICKETS` trong `public/js/catalog.js`): trước 00:00 ngày 19/12/2026 (giờ VN) đặt chỗ trước 300 búp sen/lượt; từ đó 500. Vé đặt trước
+- **Mốc ngày** (mỗi điểm đến một mốc, `TICKETS.dest.*.openAt` ghi đè mốc chung `TICKETS.openAt`; `runText` = ngày xe chạy):
+  Bích Liên Bảo Tháp đặt chỗ trước đến hết 30/12/2026 · 31/12/2026 mở bán chính thức · 25/01/2027 xe chạy.
+  Sân bay Long Thành đặt chỗ trước đến hết 31/05/2027 · 01/06/2027 mở bán chính thức · tháng 9/2027 xe chạy.
+  Vé đã mua luôn giữ hiệu lực và giá đã trả. Đổi mốc thì sửa cả bảng thông báo trong `public/config/notices.json`.
+- **Giá** (`TICKETS` trong `public/js/catalog.js`): trước mốc mở bán của từng điểm đến (00:00 giờ VN) đặt chỗ trước 300 búp sen/lượt; từ đó 500. Vé đặt trước
   giữ nguyên giá, vẫn dùng được sau ngày mở bán. Mỗi vé 1 người, 1 lượt, 1 điểm đến. Chưa có hủy/hoàn vé.
 - **Giờ làm việc** 07:45–16:30 giờ VN (`TICKETS.hours = [7.75, 16.5]`, chữ hiển thị `TICKETS.hoursText`) cho cả 4 nhân viên (2 quầy vé +
   2 quầy Lễ Phẩm): ngoài giờ nhân viên rời quầy, quầy báo "Quầy mở cửa từ 07:45 đến 16:30", máy chủ cũng từ chối bán (409).
@@ -133,7 +136,7 @@ Mỗi bãi có 4 ô đỗ kẻ vạch, làn chờ riêng 3 xe, khoảng quay đ�
 - **Sân đọc**: 10 ghế gỗ (`LIB_CHAIRS`, 2 hàng trên sân lát đá `LIB_COURT` phía bắc hiên). Trạm "🪑 Sân đọc" → chọn ghế, hoặc đứng trước ghế → "Ngồi đọc sách"; nhân vật tự tìm đường (`libPath`) rồi ngồi; bảng ghế có Mở tủ sách / Đọc tiếp / Đứng dậy. Kiểm thử: `window.__binhAn.goToReadSeat(id)`, `libChairTaken()`.
 - **Mở từ menu**: ☰ → 📚 Thư viện (`data-m="library"`, tách riêng với 📖 Sổ cầu an `data-m="book"`).
 - **Danh mục**: `library/sach.json` (anh sửa: nhóm, file EPUB, `rights`). Chạy `node tools/build-library.mjs` (hoặc `npm run library`) → đọc metadata EPUB thật (nhan đề, tác giả, mục lục, bìa), sinh `public/config/library.json`, toàn văn `books/<id>.json` và `server/library-index.js`.
-- **Quyền sử dụng**: `rights: "review"` (mặc định cả 31 cuốn) = chỉ hiện thông tin thư mục, toàn văn nằm ở `library/private/` (không thuộc `public/` → không bị deploy). Đổi thành `"approved"` khi đã xác nhận được phép phát hành → chạy lại công cụ → toàn văn vào `public/books/`. Máy thử: `node dev-server.mjs --private-books` để đọc cả sách chưa xác nhận.
+- **Quyền sử dụng**: `rights: "removed"` = gỡ hẳn, không hiện cả nhan đề (29 cuốn từ 30/11/2026); `"review"` = chỉ hiện thông tin thư mục, toàn văn nằm ở `library/private/` (không thuộc `public/` → không bị deploy). Đổi thành `"approved"` khi đã xác nhận được phép phát hành → chạy lại công cụ → toàn văn vào `public/books/`. Máy thử: `node dev-server.mjs --private-books` để đọc cả sách chưa xác nhận.
 - **Trình đọc** (`public/js/library.js`): lật trang (cột CSS, vuốt / chạm lề / phím ←→) hoặc cuộn cả chương; mục lục, đánh dấu, tiến độ; cỡ chữ, giãn dòng, 4 nền (giấy vàng, kem sáng, trắng ngà, nâu đêm), độ sáng vùng đọc, màu chữ, kiểu chữ; toàn màn hình (iPhone: ẩn thanh công cụ). Tiến độ + cài đặt lưu `data.libRead` / `data.libPrefs`, đồng bộ theo tài khoản.
 - **Thưởng** (`ACTIONS.doc`): đoạn đọc ~700 ký tự có mã nội dung cố định `"<chương>-<đoạn>"`; đoạn chiếm phần lớn vùng đọc đủ 20 giây → +10 búp sen (13/11; trước là +5), mỗi đoạn một lần / tài khoản (ledger ref `doc:<sách>:<đoạn>`), tối đa 10 đoạn (100 búp sen) / ngày. `library/start` → `library/claim` do máy chủ đo giờ; mỗi tài khoản chỉ một đoạn đang đo (bảng `reading_open`, migration 0014). Bộ đếm dừng khi app ở nền, mở bảng khác, không thao tác 3 phút. Ngoại tuyến không tính sen.
 
